@@ -1,0 +1,54 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dremio-config
+data:
+  {{- tpl ($.Files.Glob "config/*").AsConfig . | nindent 2 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dremio-hive2-config
+data:
+  {{- tpl ($.Files.Glob "config/hive2/*").AsConfig . | nindent 2 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dremio-hive3-config
+data:
+  {{- tpl ($.Files.Glob "config/hive3/*").AsConfig . | nindent 2 }}
+---
+{{- $originalValues := mustDeepCopy $.Values -}}
+{{- range $engine := keys (default (dict) $.Values.executor.engineOverride) -}}
+{{- if has $engine $.Values.executor.engines -}}
+{{- $_ := mustMergeOverwrite $.Values $originalValues -}}
+{{- $engineAwareConfig := mustDeepCopy $.Values -}}
+{{- $_ := set $engineAwareConfig "currentEngine" $engine }}
+{{- $_ := mustMergeOverwrite $engineAwareConfig.executor (get $.Values.executor.engineOverride $engine) -}}
+{{- $_ := mustMergeOverwrite $.Values $engineAwareConfig -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dremio-config-{{ $engine }}
+data:
+  {{- tpl ($.Files.Glob "config/*").AsConfig $ | nindent 2 }}
+---
+{{- end -}}
+{{- end -}}
