@@ -49,6 +49,17 @@ podLabels: {}
 nodeSelector: {}
 tolerations: []
 
+# Initialization of the cluster before any other.
+tls:
+  enabled: false
+  jobName: dremio-tls
+  serviceAccountName: dremio-tls
+  tlsCertsSecretName: tls-certs
+  rootCertificateFileName: root-ca
+  certificateFileName: cert
+  # Comman-separated domain names to include in the cert.
+  domainNames: opensearch-cluster-master.default.svc.cluster.local
+
 # Dremio Coordinator
 coordinator:
   # CPU & Memory
