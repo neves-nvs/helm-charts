@@ -1,0 +1,71 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+# Dremio Enterprise components
+image: gcr.io/dremio-1093/dremio-ee
+imageTag: dremio-release-master-10590
+imagePullPolicy: Always
+runAsUser: 999
+runAsGroup: 999
+tls:
+  enabled: true
+service:
+  annotations:
+    networking.gke.io/load-balancer-type: "Internal"
+coordinator:
+  cpu: "2"
+  memory: "4096"
+  serviceAccount: dremio-bagpipe
+  volumeSize: 4Gi
+  extraStartParams: ""
+distStorage:
+  gcp:
+    bucketName: bagpipe-preview
+    path: /dremio
+  type: gcp
+executor:
+  cloudCache:
+    volumes:
+    - size: "4Gi"
+  cpu: "2"
+  memory: "4096"
+  serviceAccount: dremio-bagpipe
+  volumeSize: "4Gi"
+zookeeper:
+  serviceAccount: dremio-bagpipe
+  volumeSize: "1Gi"
+
+# Catalog server components
+catalog:
+  serviceAccount:
+    name: dremio-bagpipe
+    create: false
+  image:
+    repository: gcr.io/dremio-1093/dremio-ee-bagpipe-server
+    tag: dremio-release-master-10590
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: "2"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "2Gi"
+  catalog:
+    enabled: true
+    iceberg:
+      objectStoresHealthCheckEnabled: false
+      defaultWarehouse: bagpipe-s3
+      warehouses:
+      - name: bagpipe-s3
+        location: s3://bagpipe-preview/dremio-catalog/warehouse
+    storage:
+      s3:
+        buckets:
+        - name: bagpipe-preview
+          region: us-west-2
+          accessKeySecret:
+            name: bagpipe-rest-s3
+            awsAccessKeyId: awsAccessKeyId
+            awsSecretAccessKey: awsSecretAccessKey

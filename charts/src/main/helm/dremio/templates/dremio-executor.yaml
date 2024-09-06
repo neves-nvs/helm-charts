@@ -14,9 +14,10 @@
 # limitations under the License.
 #
 
-{{- if not $.Values.DremioAdmin -}}
-{{- range $engineIndex, $engineName := $.Values.executor.engines -}}
-{{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") -}}
+{{- if not $.Values.DremioAdmin }}
+{{- $releaseName  := .Release.Name }}
+{{- range $engineIndex, $engineName := $.Values.executor.engines }}
+{{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -48,13 +49,15 @@ spec:
       {{- include "dremio.executor.kubernetes.terminationGracePeriodSeconds" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.nodeSelector" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.tolerations" (list $ $engineName) | nindent 6}}
+      {{- include "dremio.podSecurityContext" $ | nindent 6 }}
       containers:
       - name: dremio-executor
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
           requests:
-            cpu: {{ template "dremio.executor.cpu" (list $ $engineName) }}
+            cpu: "{{ template "dremio.executor.cpu" (list $ $engineName) }}"
             memory: "{{ template "dremio.executor.memory" (list $ $engineName) }}Mi"
         volumeMounts:
         - name: {{ template "dremio.executor.volumeClaimName" (list $ $engineName) }}
@@ -86,6 +89,8 @@ spec:
             -Dservices.executor.enabled=true
             -Dservices.conduit.port=45679
             -Dservices.node-tag={{ $engineName }}
+            -Dservices.bagpipe.nessie-port=9000
+            -Dservices.bagpipe.nessie-uri={{ $releaseName }}-catalog
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE
@@ -106,7 +111,7 @@ spec:
       {{- include "dremio.executor.log.volumeMountInitContainer" (list $ $engineName) | nindent 6 }}
       - name: chown-data-directory
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         securityContext:
           runAsUser: 0
         volumeMounts:
@@ -116,6 +121,7 @@ spec:
         args: ["dremio:dremio", "/opt/dremio/data"]
       {{- include "dremio.executor.cloudCache.initContainers" (list $ $engineName) | nindent 6 }}
       - name: wait-for-zookeeper
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: busybox
         command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
       volumes:

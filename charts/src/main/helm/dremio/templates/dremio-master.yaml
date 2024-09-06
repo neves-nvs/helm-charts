@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 
-{{- if not $.Values.DremioAdmin -}}
+{{- if not $.Values.DremioAdmin }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -33,6 +33,7 @@ spec:
       labels:
         app: dremio-coordinator
         role: dremio-cluster-pod
+        app-group: dremio
         diagnostics-collector-role: dremio-coordinator
         {{- include "dremio.coordinator.podLabels" $ | nindent 8}}
       annotations:
@@ -53,13 +54,15 @@ spec:
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
+      {{- include "dremio.podSecurityContext" $ | nindent 6 }}
       containers:
       - name: dremio-master-coordinator
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
           requests:
-            cpu: {{ $.Values.coordinator.cpu }}
+            cpu: "{{ $.Values.coordinator.cpu }}"
             memory: {{ $.Values.coordinator.memory }}Mi
         volumeMounts:
         - name: dremio-master-volume
@@ -92,6 +95,8 @@ spec:
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
+            -Dservices.bagpipe.nessie-port=9000
+            -Dservices.bagpipe.nessie-uri={{ .Release.Name }}-catalog
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE
@@ -137,14 +142,16 @@ spec:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
       {{- include "dremio.coordinator.log.volumeMountInitContainer" $ | nindent 6 }}
       - name: start-only-one-dremio-master
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: busybox
         command: ["sh", "-c", "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
       - name: wait-for-zookeeper
         image: busybox
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
       - name: chown-data-directory
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         securityContext:
           runAsUser: 0
         volumeMounts:
@@ -155,8 +162,9 @@ spec:
         - "dremio:dremio"
         - "/opt/dremio/data"
       - name: upgrade-task
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
         - name: dremio-master-volume
           mountPath: /opt/dremio/data
@@ -167,8 +175,9 @@ spec:
         - "upgrade"
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls
@@ -179,8 +188,9 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls
@@ -191,8 +201,9 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls

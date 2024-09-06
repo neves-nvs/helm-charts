@@ -31,6 +31,11 @@
 # the cluster.
 image: dremio/dremio-oss
 imageTag: latest
+imagePullPolicy: IfNotPresent
+
+# The UID and GID for Dremio coordinator and executor pods.
+runAsUser: 999
+runAsGroup: 999
 
 # Annotations, labels, node selectors, and tolerations
 #
@@ -564,3 +569,76 @@ service:
 # https://kubernetes.io/docs/concepts/containers/images/#specifying-imagepullsecrets-on-a-pod
 # imagePullSecrets:
 #  - secretname
+
+# Catalog server configuration
+catalog:
+  versionStoreType: MONGODB
+  # imagePullSecrets:
+  #  - secretname
+  # TODO: DX-95000 Remove custom Bagpipe security contexts from Dremio EE charts
+  podSecurityContext:
+    fsGroup: 10001
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 10000
+    runAsGroup: 10001
+    capabilities:
+      drop:
+        - ALL
+  resources:
+    requests:
+      cpu: "4"
+      memory: "4Gi"
+    limits:
+      cpu: "8"
+      memory: "8Gi"
+  service:
+    type: ClusterIP
+    ports:
+      nessie-server: 19120
+      nessie-grpc: 9000
+      nessie-mgmt: 9001
+  authentication:
+    enabled: true
+  authorization:
+    enabled: false # bagpipe uses its own authorization mechanism
+  mongodb:
+    name: bagpipe
+    connectionString: "mongodb+srv://{{ .Release.Name }}-mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+    secret:
+      name: "{{ .Release.Name }}-mongodb"
+      username: ""
+      password: mongodb-passwords
+  catalog:
+    enabled: false
+  podLabels:
+    app: dremio-bagpipe
+    app-group: dremio
+  advancedConfig:
+    quarkus.mongodb.credentials.username: dremio
+    bagpipe.authorization.type: RBAC
+    quarkus.grpc.clients."roles":
+      host: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
+      # Must be set to the port used by the Conduit Service
+      port: "45679"
+    quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local:9047/.well-known/jwks.json"
+
+# MongoDB configuration
+mongodb:
+  architecture: replicaset
+  replicaCount: 2
+  arbiter:
+    enabled: true
+  persistence:
+    size: 8Gi
+  auth:
+    usernames:
+      - dremio
+    databases:
+      - bagpipe

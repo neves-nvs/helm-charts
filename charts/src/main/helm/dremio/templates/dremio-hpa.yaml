@@ -14,8 +14,8 @@
 # limitations under the License.
 #
 
-{{- range $engineIndex, $engineName := $.Values.executor.engines -}}
-{{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") -}}
+{{- range $engineIndex, $engineName := $.Values.executor.engines }}
+{{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") }}
 {{ $isEnabled := include "dremio.hpa.isEnabled" (list $ $engineName) }}
 {{ if eq $isEnabled "true" }}
 ---

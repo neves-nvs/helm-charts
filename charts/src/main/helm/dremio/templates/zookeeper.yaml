@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 
-{{- if not $.Values.DremioAdmin -}}
+{{- if not $.Values.DremioAdmin }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -93,7 +93,7 @@ spec:
       {{- include "dremio.zookeeper.tolerations" $ | nindent 6 }}
       containers:
       - name: kubernetes-zookeeper
-        imagePullPolicy: Always
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         command:
         - bash
         - -ec
@@ -127,7 +127,7 @@ spec:
         image: "{{ $.Values.zookeeper.image }}:{{ $.Values.zookeeper.imageTag }}"
         resources:
           requests:
-            cpu: {{ $.Values.zookeeper.cpu }}
+            cpu: "{{ $.Values.zookeeper.cpu }}"
             memory: {{ $.Values.zookeeper.memory }}Mi
         ports:
         - containerPort: 2181

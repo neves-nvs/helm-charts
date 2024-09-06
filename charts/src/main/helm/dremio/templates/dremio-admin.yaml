@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 
-{{- if $.Values.DremioAdmin -}}
+{{- if $.Values.DremioAdmin }}
 # dremio-admin pod is used to run offline commands like
 # clean, restore or set-password against the Dremio cluster.
 # The Dremio cluster should be shutdown before attempting to
@@ -29,10 +29,12 @@ metadata:
   {{- include "dremio.admin.podLabels" $ | nindent 2}}
 spec:
   {{- include "dremio.admin.serviceAccount" $ | nindent 2 }}
+  {{- include "dremio.podSecurityContext" $ | nindent 2 }}
   containers:
   - name: dremio-admin
+    {{- include "dremio.containerSecurityContext" $ | nindent 4 }}
     image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-    imagePullPolicy: IfNotPresent
+    imagePullPolicy: {{ $.Values.imagePullPolicy }}
     stdin: true
     tty: true
     resources:

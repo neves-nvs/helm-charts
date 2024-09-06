@@ -33,8 +33,11 @@ spec:
   - port: {{ $.Values.coordinator.flight.port | default 32010 }}
     targetPort: flight
     name: flight
+  - port: {{ index $.Values.catalog.service.ports "nessie-server" }}
+    targetPort: nessie-server
+    name: bagpipe
   selector:
-    app: dremio-coordinator
+    app-group: dremio
   type: {{ $.Values.service.type }}
   {{- if and (eq $.Values.service.type "LoadBalancer") $.Values.service.loadBalancerIP }}
   loadBalancerIP: {{ $.Values.service.loadBalancerIP }}
