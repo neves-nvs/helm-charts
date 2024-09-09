@@ -79,7 +79,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.opensearch.preInstallServiceAccountName }}
-    namespace: default
+    namespace: {{ .Release.Namespace }}
 ---
 # Config map to store the security configuration file template to update in the job.
 apiVersion: v1
