@@ -1,0 +1,221 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+#
+# To use Kubernetes service account JWT with OpenSearch, OpenSearch security config must
+# include public portion of the signing key used by the Kubernetes API server. The designers of
+# Open/Elastic search chose to pass this public key as a configuration parameter rather
+# than getting it dynamically from the "iss" URL from the header of JWT and configuring allowed
+# issuers in the security config. Moreover, the signing key must be formatted in two lines: BEGIN
+# header on the first line and rest of the PEM on the second line.
+#
+# Config parameter: https://github.com/opensearch-project/security/blob/d2daa9870ca586d80588428d90caacd9739de583/config/config.yml#L133
+# Key format: https://github.com/opensearch-project/security/blob/d2daa9870ca586d80588428d90caacd9739de583/src/main/java/org/opensearch/security/util/KeyUtils.java#L56
+#
+# The code below:
+#   - Creates service account with permissions to modify secrets and to read config maps from Kubernetes.
+#   - Read JWKS from /openid/v1/jwks Kubernetes API endpoint, use kubectl proxy to auth.
+#   - Read modulus and exponent from JWKS, format them into hexed base64 string with padding.
+#   - Create PEM file with the key using openssl, and then format it into a single line required by KeyUtils.java.
+#   - Replace placeholder in the security config with the resulting value.
+#   - Finally, store a secret where OpenSearch will read the security config from.
+#  The temporary service account, role, rolebinding, configmap are deleted after the job is done.
+
+{{- if $.Values.opensearch.enabled }}
+
+# Cluster role for reading config maps and creating/updating secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Values.opensearch.preInstallServiceAccountName }}-role
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-10"
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "create", "delete"]
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get"]
+---
+# Service account to run the pre-install hook with.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.opensearch.preInstallServiceAccountName }}
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-10"
+---
+# Cluster role binding to give the service account access to secrets and config maps.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.opensearch.preInstallServiceAccountName }}-rolebinding
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-10"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Values.opensearch.preInstallServiceAccountName }}-role
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.opensearch.preInstallServiceAccountName }}
+    namespace: default
+---
+# Config map to store the security configuration file template to update in the job.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temp-opensearch-pre-install
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-10"
+data:
+  config.yml: |-
+{{ .Files.Get "config/opensearch/security-config.yaml" | indent 4 }}
+  install_tools.sh: |-
+{{ .Files.Get "scripts/opensearch/install_tools.sh" | indent 4 }}
+  generate_security_config.sh: |-
+{{ .Files.Get "scripts/opensearch/generate_security_config.sh" | indent 4 }}
+  generate_tls_cert.sh: |-
+{{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | indent 4 }}
+---
+# OpenSearch security config generator job.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.opensearch.preInstallJobName }}
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "0"
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      serviceAccountName: {{ .Values.opensearch.preInstallServiceAccountName }}
+      volumes:
+        - name: temp-opensearch-pre-install
+          configMap:
+            name: temp-opensearch-pre-install
+            items:
+              - key: config.yml
+                path: config.yml
+              - key: install_tools.sh
+                path: install_tools.sh
+              - key: generate_security_config.sh
+                path: generate_security_config.sh
+              - key: generate_tls_cert.sh
+                path: generate_tls_cert.sh
+      containers:
+        - name: config-generator
+          image: ubuntu:22.04
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: temp-opensearch-pre-install
+              mountPath: /opensearch-pre-install
+
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+
+              # Copy scripts from read-only volume and make them executable.
+              mkdir /opensearch
+              cp /opensearch-pre-install/* /opensearch
+              chmod +x /opensearch/*.sh
+
+              # Install tools.
+              /opensearch/install_tools.sh
+
+              # Generate TLS certificate.
+              TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
+              ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}
+              CERT_FILE_NAME={{ .Values.opensearch.certificateFileName }}
+              DOMAIN_NAMES={{ .Values.opensearch.domainNames }}
+              /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$ROOT_CA_FILE_NAME" "$CERT_FILE_NAME" "$DOMAIN_NAMES"
+
+              # Generate security config.
+              CONFIG_SECRET_NAME={{ .Values.opensearch.securityConfig.configSecret }}
+              CONFIG_TEMPLATE_PATH="/opensearch/config.yml"
+              /opensearch/generate_security_config.sh "$CONFIG_SECRET_NAME" "$CONFIG_TEMPLATE_PATH"
+      restartPolicy: OnFailure
+---
+# Secret with role mapping to give coordinator access to OpenSearch.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.opensearch.securityConfig.rolesMappingSecret }}
+type: Opaque
+stringData:
+  # Role mappings provided by opensearch by default are defined in:
+  #   https://github.com/opensearch-project/security/blob/d2daa9870ca586d80588428d90caacd9739de583/config/roles_mapping.yml
+  # Below adds coordinator service account to all_access role.
+  roles_mapping.yml: |
+    _meta:
+      type: "config"
+      config_version: 2
+
+    # Maps coordinator service account to admin role.
+    all_access:
+      reserved: false
+      backend_roles:
+      - "admin"
+      users:
+        - system:serviceaccount:default:{{ .Values.coordinator.serviceAccount }}
+      description: "Maps admin to all_access"
+
+    own_index:
+      reserved: false
+      users:
+      - "*"
+      description: "Allow full access to an index named like the username"
+
+    logstash:
+      reserved: false
+      backend_roles:
+      - "logstash"
+
+    kibana_user:
+      reserved: false
+      backend_roles:
+      - "kibanauser"
+      description: "Maps kibanauser to kibana_user"
+
+    readall:
+      reserved: false
+      backend_roles:
+      - "readall"
+
+    manage_snapshots:
+      reserved: false
+      backend_roles:
+      - "snapshotrestore"
+
+    kibana_server:
+      reserved: true
+      users:
+      - "kibanaserver"
+
+# End of opensearch.enabled if.
+{{- end }}

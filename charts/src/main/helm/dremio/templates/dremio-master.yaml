@@ -14,7 +14,8 @@
 # limitations under the License.
 #
 
-{{- if not $.Values.DremioAdmin }}
+{{- if not $.Values.DremioAdmin -}}
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -80,6 +81,10 @@ spec:
         {{- if or $.Values.coordinator.web.tls.enabled (or $.Values.coordinator.client.tls.enabled $.Values.coordinator.flight.tls.enabled) }}
         - name: dremio-tls
           mountPath: /opt/dremio/tls
+        {{- end }}
+        {{- if $.Values.opensearch.enabled }}
+        - name: {{ .Values.opensearch.tlsCertsSecretName }}
+          mountPath: {{ .Values.opensearch.dremioCertsMountPath }}
         {{- end }}
         {{- include "dremio.coordinator.extraVolumeMounts" $ | nindent 8 }}
         {{- include "dremio.coordinator.log.volumeMount" $ | nindent 8 }}
@@ -255,6 +260,14 @@ spec:
             path: tls.key
           - key: tls.crt
             path: tls.crt
+      {{- end }}
+      {{- if $.Values.opensearch.enabled }}
+      - name: {{ .Values.opensearch.tlsCertsSecretName }}
+        secret:
+          secretName: {{ .Values.opensearch.tlsCertsSecretName }}
+          items:
+          - key: {{ .Values.opensearch.certificateFileName }}.pem
+            path: cert.pem
       {{- end }}
       {{- include "dremio.coordinator.extraVolumes" $ | nindent 6 }}
       {{- include "dremio.imagePullSecrets" $ | nindent 6 }}

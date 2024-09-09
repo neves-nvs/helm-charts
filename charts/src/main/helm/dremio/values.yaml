@@ -54,17 +54,6 @@ podLabels: {}
 nodeSelector: {}
 tolerations: []
 
-# Initialization of the cluster before any other.
-tls:
-  enabled: false
-  jobName: dremio-tls
-  serviceAccountName: dremio-tls
-  tlsCertsSecretName: tls-certs
-  rootCertificateFileName: root-ca
-  certificateFileName: cert
-  # Comman-separated domain names to include in the cert.
-  domainNames: opensearch-cluster-master.default.svc.cluster.local
-
 # Dremio Coordinator
 coordinator:
   # CPU & Memory
@@ -86,7 +75,7 @@ coordinator:
 
   # Kubernetes Service Account
   # Uncomment below to use a custom Kubernetes service account for the coordinator.
-  #serviceAccount: ""
+  serviceAccount: dremio-coordinator
 
   # Uncomment the lines below to use a custom set of extra startup parameters for the coordinator.
   #extraStartParams: >-
@@ -642,3 +631,112 @@ mongodb:
       - dremio
     databases:
       - bagpipe
+
+# Open Search configuration.
+opensearch:
+  enabled: true
+
+  # Pre-install hook job parameters.
+  preInstallJobName: opensearch-pre-install
+  preInstallServiceAccountName: dremio-opensearch-pre-install
+  tlsCertsSecretName: opensearch-tls-certs
+  rootCertificateFileName: root-ca
+  certificateFileName: cert
+  # Comma-separated domain names to include in the cert.
+  domainNames: opensearch-cluster-master.default.svc.cluster.local
+  # The certificate directory in dremio container.
+  dremioCertsMountPath: /opt/dremio/opensearch-tls
+
+
+  # This enables basic auth for http calls to OpenSearch, useful for debugging opensearch
+  # from inside its pod with curl.
+  basic_auth_http_enabled: false
+  extraEnvs:
+    # Disable demo security config.
+    - name: DISABLE_INSTALL_DEMO_CONFIG
+      value: "true"
+  replicas: 1
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "100Mi"
+
+  # Volumes and volume mounts, certificates for TLS go here.
+  extraVolumes:
+    - name: certs
+      secret:
+        # This matches: tlsCertsSecretName.
+        secretName: opensearch-tls-certs
+  extraVolumeMounts:
+    - name: certs
+      mountPath: /usr/share/opensearch/config/certs
+      readOnly: true
+
+  securityConfig:
+    # Secret with securiuty config.
+    configSecret: opensearch-security-config
+    # Secret with role mappings.
+    rolesMappingSecret: opensearch-roles-mapping
+
+  config:
+    log4j2.properties: |
+      status = error
+
+      appender.console.type = Console
+      appender.console.name = console
+      appender.console.layout.type = PatternLayout
+      appender.console.layout.pattern = [%d{ISO8601}][%-5p][%-25c{1.}] [%node_name]%marker %m%n
+
+      rootLogger.level = info
+      rootLogger.appenderRef.console.ref = console
+
+    opensearch.yml: |
+      # Same as the first part of the domain name in domainNames.
+      cluster.name: opensearch-cluster
+
+      # All nodes have the same roles.
+      node.roles: [ cluster_manager, data, ml, ingest ]
+
+      # Bind to all interfaces because it is not known what IP address will be assigned to OpenSearch.
+      network.host: 0.0.0.0
+
+      # Disable running models on dedicated 'ml' nodes.
+      plugins.ml_commons.only_run_on_ml_node: false
+
+      # Search thread pool parameters.
+      thread_pool.search.queue_size: 1000
+      thread_pool.search.size: 30
+
+      ######## Start OpenSearch Security Configuration ########
+      # Certificate names match certificateFileName.
+      plugins.security.disabled: false
+      # Node-to-node TLS.
+      plugins.security.ssl.transport.pemcert_filepath: certs/cert.pem
+      plugins.security.ssl.transport.pemkey_filepath: certs/cert-key.pem
+      plugins.security.ssl.transport.pemtrustedcas_filepath: certs/root-ca.pem
+      plugins.security.ssl.transport.enforce_hostname_verification: false
+      # Http TLS.
+      plugins.security.ssl.http.enabled: true
+      plugins.security.ssl.http.pemcert_filepath: certs/cert.pem
+      plugins.security.ssl.http.pemkey_filepath: certs/cert-key.pem
+      plugins.security.ssl.http.pemtrustedcas_filepath: certs/root-ca.pem
+      plugins.security.allow_unsafe_democertificates: false
+      plugins.security.allow_default_init_securityindex: true
+      plugins.security.authcz.admin_dn: ['CN=kirk,OU=client,O=client,L=test,C=de']
+      plugins.security.audit.type: internal_opensearch
+      plugins.security.enable_snapshot_restore_privilege: true
+      plugins.security.check_snapshot_restore_write_privileges: true
+      plugins.security.restapi.roles_enabled: [all_access, security_rest_api_access]
+      plugins.security.system_indices.enabled: true
+      # Allowed system indices.
+      plugins.security.system_indices.indices: [.plugins-ml-agent, .plugins-ml-config, .plugins-ml-connector,
+        .plugins-ml-controller, .plugins-ml-model-group, .plugins-ml-model, .plugins-ml-task,
+        .plugins-ml-conversation-meta, .plugins-ml-conversation-interactions, .plugins-ml-memory-meta,
+        .plugins-ml-memory-message, .plugins-ml-stop-words, .opendistro-alerting-config,
+        .opendistro-alerting-alert*, .opendistro-anomaly-results*, .opendistro-anomaly-detector*,
+        .opendistro-anomaly-checkpoints, .opendistro-anomaly-detection-state, .opendistro-reports-*,
+        .opensearch-notifications-*, .opensearch-notebooks, .opensearch-observability, .ql-datasources,
+        .opendistro-asynchronous-search-response*, .replication-metadata-store, .opensearch-knn-models,
+        .geospatial-ip2geo-data*, .plugins-flow-framework-config, .plugins-flow-framework-templates,
+        .plugins-flow-framework-state]
+      ######## End OpenSearch Security Configuration ########

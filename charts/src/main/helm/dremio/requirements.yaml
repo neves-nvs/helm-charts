@@ -28,3 +28,8 @@ dependencies:
   - name: mongodb
     version: 15.6.21
     repository: https://charts.bitnami.com/bitnami
+
+  - condition: opensearch.enabled
+    name : opensearch
+    version: 2.22.0
+    repository:  https://opensearch-project.github.io/helm-charts/

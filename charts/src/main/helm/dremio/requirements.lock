@@ -5,5 +5,8 @@ dependencies:
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
   version: 15.6.21
-digest: sha256:6167940aa3b93bcbf37d055b478290b32b8bf82d0b16676ed2cf5322af603d1b
-generated: "2024-09-04T13:29:35.631444+02:00"
+- name: opensearch
+  repository: https://opensearch-project.github.io/helm-charts/
+  version: 2.22.0
+digest: sha256:fc1c5577767a72c8cc1f5916dcc9bfaef9f797a3e01c36d817908cb4aebce195
+generated: "2024-09-06T14:28:57.741853274-06:00"
