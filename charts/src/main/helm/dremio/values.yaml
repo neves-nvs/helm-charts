@@ -653,8 +653,11 @@ opensearch:
   tlsCertsSecretName: opensearch-tls-certs
   rootCertificateFileName: root-ca
   certificateFileName: cert
-  # Comma-separated domain names to include in the cert.
-  domainNames: opensearch-cluster-master.default.svc.cluster.local
+  # Set to true to use your own certificate stored in the above secret.
+  disableTlsCertGeneration: false
+  # Comma-separated domain names to include in the cert, use NAMESPACE as
+  # a placeholder for release namespace.
+  domainNames: opensearch-cluster-master.NAMESPACE.svc.cluster.local
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch-tls
 

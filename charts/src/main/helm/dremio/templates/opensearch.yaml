@@ -148,12 +148,14 @@ spec:
               # Install tools.
               /opensearch/install_tools.sh
 
+              {{- if $.Values.opensearch.disableTlsCertGeneration }}
               # Generate TLS certificate.
               TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
               ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}
               CERT_FILE_NAME={{ .Values.opensearch.certificateFileName }}
-              DOMAIN_NAMES={{ .Values.opensearch.domainNames }}
+              DOMAIN_NAMES="{{ .Values.opensearch.domainNames | replace "NAMESPACE" .Release.Namespace }}"
               /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$ROOT_CA_FILE_NAME" "$CERT_FILE_NAME" "$DOMAIN_NAMES"
+              {{- end }}
 
               # Generate security config.
               CONFIG_SECRET_NAME={{ .Values.opensearch.securityConfig.configSecret }}
@@ -182,7 +184,7 @@ stringData:
       backend_roles:
       - "admin"
       users:
-        - system:serviceaccount:default:{{ .Values.coordinator.serviceAccount }}
+        - system:serviceaccount:{{ .Release.Namespace }}:{{ .Values.coordinator.serviceAccount }}
       description: "Maps admin to all_access"
 
     own_index:

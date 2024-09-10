@@ -33,18 +33,21 @@ zookeeper:
 distStorage:
   type: "gcp"
   # Run with this command:
-  #   ~/repos/dremio/charts/src/main/helm/dremio$ helm install dremio -n dremio \
-  #                                       -f values.yaml \
-  #                                       -f ../../../test/helm/dremio/values-minikube.yaml \
-  #                                        --set distStorage.gcp.bucketName=<bucket-name> .
+  #   helm install dremio \
+  #     -n dremio \
+  #     -f values.yaml \
+  #     -f ../../../test/helm/dremio/values-minikube.yaml \
+  #     --set distStorage.gcp.bucketName=<bucket-name> .
   gcp:
     bucketName: "<your-bucket-name>"
 
 extraVolumes:
   - name: google-cloud-credentials
     secret:
-      # Pre-requisite:
-      #   kubectl create secret generic google-cloud-credentials --from-file=key.json=$HOME/.config/gcloud/application_default_credentials.json
+      # Pre-requisite: secret in the release namespace.
+      #   kubectl create secret generic google-cloud-credentials \
+      #   -n dremio \
+      #   --from-file=key.json=$HOME/.config/gcloud/application_default_credentials.json
       secretName: google-cloud-credentials
 
 extraVolumeMounts:
