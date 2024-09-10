@@ -126,6 +126,16 @@ Coordinator - Pod Extra Volumes
 {{- end -}}
 
 {{/*
+Coordinator - Pod Extra Envs
+*/}}
+{{- define "dremio.coordinator.extraEnvs" -}}
+{{- $coordinatorExtraEnvs := coalesce $.Values.coordinator.extraEnvs $.Values.extraEnvs -}}
+{{- if $coordinatorExtraEnvs -}}
+{{ toYaml $coordinatorExtraEnvs }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Coordinator - Storage Class
 */}}
 {{- define "dremio.coordinator.storageClass" -}}

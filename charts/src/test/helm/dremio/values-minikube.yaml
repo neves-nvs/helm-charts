@@ -1,0 +1,60 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+# To use in minikube:
+#   - Set up environment for using minikube docker daemon:
+#     eval $(minikube docker-env)
+#   - Configure docker credentials helper:
+#     gcloud auth login
+#     gcloud auth configure-docker
+#   - Pull/build desired image, for example:
+#     docker pull gcr.io/dremio-1093/dremio-ee:dremio-release-master-10610
+#   Now, the image is available for use in minikube.
+image: gcr.io/dremio-1093/dremio-ee
+imageTag: dremio-release-master-10610
+
+coordinator:
+  cpu: 0.2
+  memory: 4100
+
+  extraStartParams: >-
+    -Ddremio.debug.sysopt.opensearch.enable=true
+
+executor:
+  cpu: 0.2
+  memory: 4100
+  count: 1
+
+zookeeper:
+  cpu: 0.1
+  count: 1
+
+distStorage:
+  type: "gcp"
+  # Run with this command:
+  #   ~/repos/dremio/charts/src/main/helm/dremio$ helm install dremio -n dremio \
+  #                                       -f values.yaml \
+  #                                       -f ../../../test/helm/dremio/values-minikube.yaml \
+  #                                        --set distStorage.gcp.bucketName=<bucket-name> .
+  gcp:
+    bucketName: "<your-bucket-name>"
+
+extraVolumes:
+  - name: google-cloud-credentials
+    secret:
+      # Pre-requisite:
+      #   kubectl create secret generic google-cloud-credentials --from-file=key.json=$HOME/.config/gcloud/application_default_credentials.json
+      secretName: google-cloud-credentials
+
+extraVolumeMounts:
+  - name: google-cloud-credentials
+    mountPath: /var/secrets/google
+    readOnly: true
+
+extraEnvs:
+  - name: GOOGLE_APPLICATION_CREDENTIALS
+    value: /var/secrets/google/key.json
+
+opensearch:
+  enabled: true

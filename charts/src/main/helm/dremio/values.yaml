@@ -96,6 +96,10 @@ coordinator:
   # Uncomment below to use a custom set of extra volume mounts for the coordinator.
   #extraVolumeMounts: []
 
+  # Extra Envs
+  # Uncomment below to use a custom set of extra env variables for the coordinator.
+  #extraEnvs: []
+
   # Uncomment this value to use a different storage class for the coordinator.
   #storageClass:
 
@@ -207,6 +211,10 @@ executor:
   # Extra Volume Mounts
   # Uncomment below to use a custom set of extra volume mounts for executors.
   #extraVolumeMounts: []
+
+  # Extra Envs
+  # Uncomment below to use a custom set of extra env variables for the executor.
+  #extraEnvs: []
 
   # Uncomment this value to use a different storage class for executors.
   #storageClass:
@@ -520,6 +528,9 @@ extraVolumes: []
 # Array to add extra volume mounts to all Dremio resources, normally used in conjunction wtih extraVolumes.
 extraVolumeMounts: []
 
+# Extra env variables to add to all Dremio resources.
+extraEnvs: []
+
 # Uncomment this value to write logs to a file on disk for all Dremio resources.
 #writeLogsToFile: true
 
@@ -634,7 +645,7 @@ mongodb:
 
 # Open Search configuration.
 opensearch:
-  enabled: true
+  enabled: false
 
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install

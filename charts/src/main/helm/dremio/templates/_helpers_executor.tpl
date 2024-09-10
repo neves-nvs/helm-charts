@@ -113,7 +113,7 @@ Executor - Pod Extra Volume Mounts
 {{- end -}}
 
 {{/*
-Executor - Pod Extra Volume Mounts
+Executor - Pod Extra Volumes
 */}}
 {{- define "dremio.executor.extraVolumes" -}}
 {{- $context := index . 0 -}}
@@ -122,6 +122,16 @@ Executor - Pod Extra Volume Mounts
 {{- $engineExtraVolumes := coalesce $engineConfiguration.extraVolumes $context.Values.executor.extraVolumes $context.Values.extraVolumes -}}
 {{- if $engineExtraVolumes -}}
 {{ toYaml $engineExtraVolumes }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Executor - Pod Extra Envs
+*/}}
+{{- define "dremio.executor.extraEnvs" -}}
+{{- $executorExtraEnvs := coalesce $.Values.executor.extraEnvs $.Values.extraEnvs -}}
+{{- if $executorExtraEnvs -}}
+{{ toYaml $executorExtraEnvs }}
 {{- end -}}
 {{- end -}}
 
