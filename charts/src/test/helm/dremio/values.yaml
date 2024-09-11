@@ -4,12 +4,10 @@
 
 # Dremio Enterprise components
 image: gcr.io/dremio-1093/dremio-ee
-imageTag: dremio-release-master-10590
+imageTag: dremio-release-master-10616
 imagePullPolicy: Always
 runAsUser: 999
 runAsGroup: 999
-tls:
-  enabled: true
 service:
   annotations:
     networking.gke.io/load-balancer-type: "Internal"
@@ -43,7 +41,7 @@ catalog:
     create: false
   image:
     repository: gcr.io/dremio-1093/dremio-ee-bagpipe-server
-    tag: dremio-release-master-10590
+    tag: dremio-release-master-10616
     pullPolicy: Always
   resources:
     requests:
@@ -69,3 +67,9 @@ catalog:
             name: bagpipe-rest-s3
             awsAccessKeyId: awsAccessKeyId
             awsSecretAccessKey: awsSecretAccessKey
+
+# FIXME deploying opensearch in dev environments fail with:
+# opensearch ERROR: [1] bootstrap checks failed
+# opensearch [1]: max virtual memory areas vm.max_map_count [65530] is too low, increase to at least [262144]
+opensearch:
+  enabled: false

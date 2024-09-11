@@ -61,3 +61,18 @@ extraEnvs:
 
 opensearch:
   enabled: true
+
+catalog:
+  serviceAccount:
+    name: dremio-bagpipe
+    create: false
+  image:
+    repository: gcr.io/dremio-1093/dremio-ee-bagpipe-server
+    tag: dremio-release-master-10610
+  resources:
+    requests:
+      cpu: "0.5"
+      memory: "400Mi"
+    limits:
+      cpu: "0.5"
+      memory: "400Mi"
