@@ -649,6 +649,12 @@ opensearch:
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch-tls
 
+  # Default max_map_count on Linux is 65536, OpenSearch requires 2^18.
+  #   https://github.com/opensearch-project/OpenSearch/blob/92d7fe89755dc87cbc16e220473c7faae055afd6/server/src/main/java/org/opensearch/bootstrap/BootstrapChecks.java#L467
+  #   https://git.ti.com/cgit/ti-linux-kernel/ti-linux-kernel/tree/Documentation/sysctl/vm.txt?id=5e7719058079a1423ccce56148b0aaa56b2df821
+  sysctlInit:
+    enabled: true
+  sysctlVmMaxMapCount: 524288
 
   # This enables basic auth for http calls to OpenSearch, useful for debugging opensearch
   # from inside its pod with curl.
