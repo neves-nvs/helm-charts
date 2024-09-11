@@ -9,7 +9,7 @@
     <firstLine>{{/**</firstLine>
     <endLine>**/}}EOL</endLine>
     <firstLineDetectionPattern>\{\{/\*\*.*</firstLineDetectionPattern>
-    <lastLineDetectionPattern>\*\*/\}\}EOL</lastLineDetectionPattern>
+    <lastLineDetectionPattern>\*\*/\}\}</lastLineDetectionPattern>
     <allowBlankLines>false</allowBlankLines>
     <multiLine>true</multiLine>
   </go_template>

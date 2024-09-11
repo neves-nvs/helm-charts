@@ -34,25 +34,14 @@
         <configuration>
           <licenseSets>
             <licenseSet>
-              <header>asl-header.txt</header>
-              <includes combine.self="override">
-                <include>src/main/helm/**</include>
-              </includes>
+              <inlineHeader>Copyright (C) ${project.inceptionYear} ${owner}. This file is confidential and private property.</inlineHeader>
               <excludes>
+                <exclude>**/LICENSE</exclude>
                 <exclude>**/*.md</exclude>
                 <exclude>**/charts/*.tgz</exclude>
                 <exclude>**/requirements.lock</exclude>
                 <exclude>**/Chart.lock</exclude>
                 <exclude>**/.helmignore</exclude>
-                <exclude>**/LICENSE</exclude>
-              </excludes>
-            </licenseSet>
-            <licenseSet>
-              <inlineHeader>Copyright (C) ${project.inceptionYear} ${owner}. This file is confidential and private property.</inlineHeader>
-              <excludes>
-                <exclude>src/main/helm/**</exclude>
-                <exclude>asl-header.txt</exclude>
-                <exclude>README.md</exclude>
               </excludes>
             </licenseSet>
           </licenseSets>
