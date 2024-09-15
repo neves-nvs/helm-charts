@@ -76,8 +76,8 @@ spec:
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
-            -Dservices.bagpipe.nessie-port=9000
-            -Dservices.bagpipe.nessie-uri={{ .Release.Name }}-catalog
+            -Dservices.lakehouse.catalog.nessie-port=9000
+            -Dservices.lakehouse.catalog.nessie-uri={{ .Release.Name }}-catalog
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

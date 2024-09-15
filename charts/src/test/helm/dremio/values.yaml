@@ -14,12 +14,12 @@ service:
 coordinator:
   cpu: "2"
   memory: "4096"
-  serviceAccount: dremio-bagpipe
+  serviceAccount: dremio-lakehouse-catalog
   volumeSize: 4Gi
   extraStartParams: ""
 distStorage:
   gcp:
-    bucketName: bagpipe-preview
+    bucketName: lakehouse-catalog-preview
     path: /dremio
   type: gcp
 executor:
@@ -28,19 +28,19 @@ executor:
     - size: "4Gi"
   cpu: "2"
   memory: "4096"
-  serviceAccount: dremio-bagpipe
+  serviceAccount: dremio-lakehouse-catalog
   volumeSize: "4Gi"
 zookeeper:
-  serviceAccount: dremio-bagpipe
+  serviceAccount: dremio-lakehouse-catalog
   volumeSize: "1Gi"
 
 # Catalog server components
 catalog:
   serviceAccount:
-    name: dremio-bagpipe
+    name: dremio-lakehouse-catalog
     create: false
   image:
-    repository: gcr.io/dremio-1093/dremio-ee-bagpipe-server
+    repository: gcr.io/dremio-1093/dremio-ee-lakehouse-catalog-server
     tag: dremio-release-master-10616
     pullPolicy: Always
   resources:
@@ -54,17 +54,17 @@ catalog:
     enabled: true
     iceberg:
       objectStoresHealthCheckEnabled: false
-      defaultWarehouse: bagpipe-s3
+      defaultWarehouse: lakehouse-catalog-s3
       warehouses:
-      - name: bagpipe-s3
-        location: s3://bagpipe-preview/dremio-catalog/warehouse
+      - name: lakehouse-catalog-s3
+        location: s3://lakehouse-catalog-preview/dremio-catalog/warehouse
     storage:
       s3:
         buckets:
-        - name: bagpipe-preview
+        - name: lakehouse-catalog-preview
           region: us-west-2
           accessKeySecret:
-            name: bagpipe-rest-s3
+            name: lakehouse-catalog-rest-s3
             awsAccessKeyId: awsAccessKeyId
             awsSecretAccessKey: awsSecretAccessKey
 

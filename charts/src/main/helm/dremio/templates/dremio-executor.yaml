@@ -77,8 +77,8 @@ spec:
             -Dservices.executor.enabled=true
             -Dservices.conduit.port=45679
             -Dservices.node-tag={{ $engineName }}
-            -Dservices.bagpipe.nessie-port=9000
-            -Dservices.bagpipe.nessie-uri={{ $releaseName }}-catalog
+            -Dservices.lakehouse.catalog.nessie-port=9000
+            -Dservices.lakehouse.catalog.nessie-uri={{ $releaseName }}-catalog
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

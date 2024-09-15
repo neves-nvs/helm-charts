@@ -23,7 +23,7 @@ spec:
     name: flight
   - port: {{ index $.Values.catalog.service.ports "nessie-server" }}
     targetPort: nessie-server
-    name: bagpipe
+    name: lakehouse-catalog
   selector:
     app-group: dremio
   type: {{ $.Values.service.type }}

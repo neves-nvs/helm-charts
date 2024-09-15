@@ -563,7 +563,7 @@ catalog:
   versionStoreType: MONGODB
   # imagePullSecrets:
   #  - secretname
-  # TODO: DX-95000 Remove custom Bagpipe security contexts from Dremio EE charts
+  # TODO: DX-95000 Remove custom Dremio Catalog security contexts from Dremio EE charts
   podSecurityContext:
     fsGroup: 10001
     fsGroupChangePolicy: OnRootMismatch
@@ -595,9 +595,9 @@ catalog:
   authentication:
     enabled: true
   authorization:
-    enabled: false # bagpipe uses its own authorization mechanism
+    enabled: false # Dremio Catalog uses its own authorization mechanism
   mongodb:
-    name: bagpipe
+    name: lakehouse-catalog
     connectionString: "mongodb+srv://{{ .Release.Name }}-mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
     secret:
       name: "{{ .Release.Name }}-mongodb"
@@ -606,11 +606,11 @@ catalog:
   catalog:
     enabled: false
   podLabels:
-    app: dremio-bagpipe
+    app: dremio-lakehouse-catalog
     app-group: dremio
   advancedConfig:
     quarkus.mongodb.credentials.username: dremio
-    bagpipe.authorization.type: RBAC
+    lakehouse.catalog.authorization.type: RBAC
     quarkus.grpc.clients."roles":
       host: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
       # Must be set to the port used by the Conduit Service
@@ -629,7 +629,7 @@ mongodb:
     usernames:
       - dremio
     databases:
-      - bagpipe
+      - lakehouse-catalog
 
 # Open Search configuration.
 opensearch:
