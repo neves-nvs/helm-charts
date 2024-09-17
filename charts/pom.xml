@@ -35,18 +35,14 @@
           <licenseSets>
             <licenseSet>
               <inlineHeader>Copyright (C) ${project.inceptionYear} ${owner}. This file is confidential and private property.</inlineHeader>
-              <excludes>
-                <exclude>**/LICENSE</exclude>
-                <exclude>**/*.md</exclude>
+              <excludes combine.children="append">
                 <exclude>**/charts/*.tgz</exclude>
                 <exclude>**/requirements.lock</exclude>
                 <exclude>**/Chart.lock</exclude>
-                <exclude>**/.helmignore</exclude>
               </excludes>
             </licenseSet>
           </licenseSets>
           <mapping>
-            <md>SCRIPT_STYLE</md>
             <dremio-env>SCRIPT_STYLE</dremio-env>
             <tpl>GO_TEMPLATE</tpl>
           </mapping>
