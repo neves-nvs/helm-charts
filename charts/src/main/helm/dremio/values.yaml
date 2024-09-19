@@ -560,25 +560,10 @@ service:
 
 # Catalog server configuration
 catalog:
+  fullnameOverride: dremio-lakehouse-catalog-server
   versionStoreType: MONGODB
   # imagePullSecrets:
   #  - secretname
-  # TODO: DX-95000 Remove custom Dremio Catalog security contexts from Dremio EE charts
-  podSecurityContext:
-    fsGroup: 10001
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
-  securityContext:
-    privileged: false
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: false
-    runAsNonRoot: true
-    runAsUser: 10000
-    runAsGroup: 10001
-    capabilities:
-      drop:
-        - ALL
   resources:
     requests:
       cpu: "4"
@@ -598,9 +583,9 @@ catalog:
     enabled: false # Dremio Catalog uses its own authorization mechanism
   mongodb:
     name: lakehouse-catalog
-    connectionString: "mongodb+srv://{{ .Release.Name }}-mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+    connectionString: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
     secret:
-      name: "{{ .Release.Name }}-mongodb"
+      name: "mongodb"
       username: ""
       password: mongodb-passwords
   catalog:
@@ -619,6 +604,7 @@ catalog:
 
 # MongoDB configuration
 mongodb:
+  fullnameOverride: mongodb
   architecture: replicaset
   replicaCount: 2
   arbiter:

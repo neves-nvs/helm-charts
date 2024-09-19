@@ -3,11 +3,11 @@
 #
 
 # After changing this file, run:
-# helm dependency update charts/src/main/dremio
+# helm dependency update charts/src/main/helm/dremio
 dependencies:
 
   - name: nessie
-    version: 0.95.0
+    version: 0.97.1
     repository: https://charts.projectnessie.org/
     alias: catalog
 

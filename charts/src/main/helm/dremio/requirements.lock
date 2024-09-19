@@ -1,12 +1,12 @@
 dependencies:
 - name: nessie
   repository: https://charts.projectnessie.org/
-  version: 0.95.0
+  version: 0.97.1
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
   version: 15.6.21
 - name: opensearch
   repository: https://opensearch-project.github.io/helm-charts/
   version: 2.22.0
-digest: sha256:da18fe0c4eea9c839a4d75265a4f7063702fd7bead31900b29a89143af5faca6
-generated: "2024-09-09T15:09:12.677053296-06:00"
+digest: sha256:64c3f8bc608c2efa51a9a02fec86909818dd2c41674199d6544fdd55075a93b2
+generated: "2024-09-19T14:23:42.954179+02:00"

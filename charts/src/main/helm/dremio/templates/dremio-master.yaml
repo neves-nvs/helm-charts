@@ -88,7 +88,7 @@ spec:
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
             -Dservices.lakehouse.catalog.nessie-port=9000
-            -Dservices.lakehouse.catalog.nessie-uri={{ .Release.Name }}-catalog
+            -Dservices.lakehouse.catalog.nessie-uri=dremio-lakehouse-catalog-server
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

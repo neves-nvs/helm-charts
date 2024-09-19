@@ -3,7 +3,6 @@
 #
 
 {{- if not $.Values.DremioAdmin }}
-{{- $releaseName  := .Release.Name }}
 {{- range $engineIndex, $engineName := $.Values.executor.engines }}
 {{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") }}
 ---
@@ -78,7 +77,7 @@ spec:
             -Dservices.conduit.port=45679
             -Dservices.node-tag={{ $engineName }}
             -Dservices.lakehouse.catalog.nessie-port=9000
-            -Dservices.lakehouse.catalog.nessie-uri={{ $releaseName }}-catalog
+            -Dservices.lakehouse.catalog.nessie-uri=dremio-lakehouse-catalog-server
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

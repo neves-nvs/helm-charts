@@ -4,7 +4,7 @@
 
 # Dremio Enterprise components
 image: gcr.io/dremio-1093/dremio-ee
-imageTag: dremio-release-master-10616
+imageTag: dremio-release-master-10706
 imagePullPolicy: Always
 runAsUser: 999
 runAsGroup: 999
@@ -13,10 +13,12 @@ service:
     networking.gke.io/load-balancer-type: "Internal"
 coordinator:
   cpu: "2"
-  memory: "4096"
+  memory: "4500" # when set to 4096, dremio admin CLI complains: "Dremio requires at least 4 GB memory to run. 3892 MB is too low."
   serviceAccount: dremio-lakehouse-catalog
-  volumeSize: 4Gi
-  extraStartParams: ""
+  volumeSize: 2Gi
+  extraEnvs:
+  - name: DREMIO_GC_LOGS_ENABLED
+    value: "no"
 distStorage:
   gcp:
     bucketName: lakehouse-catalog-preview
@@ -25,11 +27,11 @@ distStorage:
 executor:
   cloudCache:
     volumes:
-    - size: "4Gi"
+    - size: "2Gi"
   cpu: "2"
-  memory: "4096"
+  memory: "4500"
   serviceAccount: dremio-lakehouse-catalog
-  volumeSize: "4Gi"
+  volumeSize: "2Gi"
 zookeeper:
   serviceAccount: dremio-lakehouse-catalog
   volumeSize: "1Gi"
@@ -41,7 +43,7 @@ catalog:
     create: false
   image:
     repository: gcr.io/dremio-1093/dremio-ee-lakehouse-catalog-server
-    tag: dremio-release-master-10616
+    tag: dremio-release-master-10706
     pullPolicy: Always
   resources:
     requests:
@@ -67,6 +69,10 @@ catalog:
             name: lakehouse-catalog-rest-s3
             awsAccessKeyId: awsAccessKeyId
             awsSecretAccessKey: awsSecretAccessKey
+
+mongodb:
+  persistence:
+    size: 2Gi
 
 # FIXME deploying opensearch in dev environments fail with:
 # opensearch ERROR: [1] bootstrap checks failed
