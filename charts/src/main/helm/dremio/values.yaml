@@ -561,7 +561,7 @@ service:
 # Catalog server configuration
 catalog:
   fullnameOverride: dremio-lakehouse-catalog-server
-  versionStoreType: MONGODB
+  versionStoreType: MONGODB2
   # imagePullSecrets:
   #  - secretname
   resources:
