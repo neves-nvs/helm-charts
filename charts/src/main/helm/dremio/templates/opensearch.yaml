@@ -136,7 +136,7 @@ spec:
               # Install tools.
               /opensearch/install_tools.sh
 
-              {{- if $.Values.opensearch.disableTlsCertGeneration }}
+              {{- if not $.Values.opensearch.disableTlsCertGeneration }}
               # Generate TLS certificate.
               TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
               ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}

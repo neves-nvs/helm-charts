@@ -642,9 +642,6 @@ opensearch:
     enabled: true
   sysctlVmMaxMapCount: 524288
 
-  # This enables basic auth for http calls to OpenSearch, useful for debugging opensearch
-  # from inside its pod with curl.
-  basic_auth_http_enabled: false
   extraEnvs:
     # Disable demo security config.
     - name: DISABLE_INSTALL_DEMO_CONFIG
