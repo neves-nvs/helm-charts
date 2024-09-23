@@ -731,3 +731,12 @@ opensearch:
         .geospatial-ip2geo-data*, .plugins-flow-framework-config, .plugins-flow-framework-templates,
         .plugins-flow-framework-state]
       ######## End OpenSearch Security Configuration ########
+
+nats:
+  enabled: false
+  config:
+    jetstream:
+      enabled: true
+    cluster:
+      enabled: true
+      replicas: 3

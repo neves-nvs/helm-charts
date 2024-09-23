@@ -21,3 +21,8 @@ dependencies:
     name : opensearch
     version: 2.22.0
     repository:  https://opensearch-project.github.io/helm-charts/
+
+  - condition: nats.enabled
+    name: nats
+    version: 1.2.4
+    repository: "https://nats-io.github.io/k8s/helm/charts/"
