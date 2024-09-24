@@ -1,7 +1,7 @@
 dependencies:
 - name: nessie
   repository: https://charts.projectnessie.org/
-  version: 0.97.1
+  version: 0.98.0
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
   version: 15.6.21
@@ -11,5 +11,5 @@ dependencies:
 - name: nats
   repository: https://nats-io.github.io/k8s/helm/charts/
   version: 1.2.4
-digest: sha256:0012ea980c69007e97937f7da4370eb972d3d373b5da7b06b341363b367193fa
-generated: "2024-09-19T15:07:34.262616-07:00"
+digest: sha256:17cf589be940f9c89868082d54d83314a0654fc5e747271323388c724f3308e6
+generated: "2024-09-24T11:54:10.991304+02:00"

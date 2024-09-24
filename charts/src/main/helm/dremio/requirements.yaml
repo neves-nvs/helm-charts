@@ -4,10 +4,11 @@
 
 # After changing this file, run:
 # helm dependency update charts/src/main/helm/dremio
+# Then commit the changes, including those to the requirements.lock file.
 dependencies:
 
   - name: nessie
-    version: 0.97.1
+    version: 0.98.0
     repository: https://charts.projectnessie.org/
     alias: catalog
 
