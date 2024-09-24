@@ -40,9 +40,7 @@ spec:
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
-          requests:
-            cpu: "{{ $.Values.coordinator.cpu }}"
-            memory: {{ $.Values.coordinator.memory }}Mi
+          {{- toYaml .Values.coordinator.resources | nindent 10 }}
         volumeMounts:
         - name: dremio-config
           mountPath: /opt/dremio/conf
@@ -66,7 +64,7 @@ spec:
         {{- include "dremio.coordinator.log.volumeMount" $ | nindent 8 }}
         env:
         - name: DREMIO_MAX_MEMORY_SIZE_MB
-          value: "{{ $.Values.coordinator.memory }}"
+          value: "{{ include "dremio.memoryMi" .Values.coordinator.resources }}"
         - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
           value: >-
             {{- include "dremio.coordinator.extraStartParams" $ | nindent 12 -}}
@@ -122,11 +120,15 @@ spec:
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: busybox
         command:  ["sh", "-c", "until nc -z dremio-client {{ $.Values.coordinator.web.port }} > /dev/null; do echo Waiting for Dremio master.; sleep 2; done;"]
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls
@@ -140,6 +142,8 @@ spec:
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls
@@ -153,6 +157,8 @@ spec:
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
         volumeMounts:
         - name: dremio-tls
           mountPath: /opt/dremio/tls

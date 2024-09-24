@@ -44,11 +44,14 @@ tolerations: []
 
 # Dremio Coordinator
 coordinator:
-  # CPU & Memory
-  # Memory allocated to each coordinator, expressed in MB.
-  # CPU allocated to each coordinator, expressed in CPU cores.
-  cpu: 15
-  memory: 122800
+  # Resources allocated to each coordinator.
+  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
+  resources:
+    requests:
+      cpu: "16"
+      memory: "128Gi"
+    limits:
+      memory: "128Gi"
 
   # This count is used for slave coordinators only.
   # The total number of coordinators will always be count + 1.
@@ -162,14 +165,17 @@ coordinator:
 
 # Dremio Executor
 executor:
-  # CPU & Memory
-  # Memory allocated to each executor, expressed in MB.
-  # CPU allocated to each executor, expressed in CPU cores.
-  cpu: 15
-  memory: 122800
+  # Resources allocated to each executor. Can be overridden on a per-engine basis, see below.
+  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
+  resources:
+    requests:
+      cpu: "16"
+      memory: "128Gi"
+    limits:
+      memory: "128Gi"
 
   # Engines
-  # Engine names be 47 characters or less and be lowercase alphanumber characters or '-'.
+  # Engine names must be 47 characters or less and be lowercase alphanumeric characters or '-'.
   # Note: The number of executor pods will be the length of the array below * count.
   engines: ["default"]
   count: 3
@@ -273,8 +279,13 @@ executor:
   # The below example shows all valid options that can be overridden on a per-engine basis.
   # engineOverride:
   #   engineNameHere:
-  #     cpu: 1
-  #     memory: 122800
+  #     resources:
+  #       requests:
+  #         cpu: "8"
+  #         memory: "64Gi"
+  #       limits:
+  #         cpu: "16"
+  #         memory: "128Gi"
   #
   #     count: 1
   #
@@ -333,11 +344,15 @@ zookeeper:
   image: zookeeper
   imageTag: 3.8.3-jre-17
 
-  # CPU & Memory
-  # Memory allocated to each zookeeper, expressed in MB.
-  # CPU allocated to each zookeeper, expressed in CPU cores.
-  cpu: 0.5
-  memory: 1024
+  # Resources allocated to each zookeeper pod.
+  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      memory: "1Gi"
+
   count: 3
 
   volumeSize: 10Gi
@@ -345,6 +360,23 @@ zookeeper:
   # Kubernetes Service Account
   # Uncomment below to use a custom Kubernetes service account for Zookeeper.
   #serviceAccount: ""
+
+  podSecurityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+  securityContext:
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    capabilities:
+      drop:
+        - ALL
 
   # Uncomment this value to use a different storage class for Zookeeper.
   #storageClass:
@@ -504,6 +536,14 @@ distStorage:
 #    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
 #    command: ["echo", "Hello World"]
 
+# Resources allocated to init containers for coordinator and executor pods.
+initResources:
+  requests:
+    cpu: 10m
+    memory: 10Mi
+  limits:
+    memory: 10Mi
+
 # Kubernetes Service Account
 # Uncomment the below line to provide a Kubernetes service account that Dremio should run with.
 #serviceAccount: ""
@@ -567,9 +607,8 @@ catalog:
   resources:
     requests:
       cpu: "4"
-      memory: "4Gi"
+      memory: "8Gi"
     limits:
-      cpu: "8"
       memory: "8Gi"
   service:
     type: ClusterIP
@@ -607,6 +646,12 @@ mongodb:
   fullnameOverride: mongodb
   architecture: replicaset
   replicaCount: 2
+  resources:
+    requests:
+      cpu: 2000m
+      memory: 1Gi
+    limits:
+      memory: 1Gi
   arbiter:
     enabled: true
   persistence:
@@ -649,8 +694,22 @@ opensearch:
   replicas: 1
   resources:
     requests:
-      cpu: "200m"
-      memory: "100Mi"
+      cpu: "1000m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  initResources:
+    requests:
+       cpu: "25m"
+       memory: "128Mi"
+    limits:
+       memory: "128Mi"
+  sidecarResources:
+    requests:
+      cpu: "25m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
 
   # Volumes and volume mounts, certificates for TLS go here.
   extraVolumes:

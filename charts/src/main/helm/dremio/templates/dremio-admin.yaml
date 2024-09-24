@@ -25,10 +25,7 @@ spec:
     imagePullPolicy: {{ $.Values.imagePullPolicy }}
     stdin: true
     tty: true
-    resources:
-      requests:
-        cpu: {{ $.Values.coordinator.cpu }}
-        memory: {{ $.Values.coordinator.memory }}Mi
+    {{- .Values.coordinator.resources | nindent 4 }}
     volumeMounts:
     - name: dremio-master-volume
       mountPath: /opt/dremio/data

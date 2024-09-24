@@ -63,6 +63,8 @@ Coordinator - Chown Log Volume Mount Init Container
 - name: chown-log-directory
   image: {{ $.Values.image }}:{{ $.Values.imageTag }}
   imagePullPolicy: {{ $.Values.imagePullPolicy }}
+  resources:
+    {{ $.Values.initResources | nindent 4 }}
   securityContext:
     runAsUser: 0
   volumeMounts:

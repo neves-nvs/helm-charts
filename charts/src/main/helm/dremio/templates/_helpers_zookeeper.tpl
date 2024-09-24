@@ -3,14 +3,6 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
-Zookeeper - Memory Calculation
-*/}}
-{{- define "dremio.zookeeper.memory" -}}
-{{- $heapMemory := sub (int $.Values.zookeeper.memory) 100 -}}
-{{- $heapMemory -}}
-{{- end -}}
-
-{{/*
 Zookeeper - Storage Class
 */}}
 {{- define "dremio.zookeeper.storageClass" -}}

@@ -43,9 +43,7 @@ spec:
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
-          requests:
-            cpu: "{{ template "dremio.executor.cpu" (list $ $engineName) }}"
-            memory: "{{ template "dremio.executor.memory" (list $ $engineName) }}Mi"
+          {{- include "dremio.executor.resources" (list $ $engineName) | nindent 10 }}
         volumeMounts:
         - name: {{ template "dremio.executor.volumeClaimName" (list $ $engineName) }}
           mountPath: /opt/dremio/data
@@ -64,7 +62,7 @@ spec:
         {{- include "dremio.executor.log.volumeMount" (list $ $engineName) | nindent 8 }}
         env:
         - name: DREMIO_MAX_MEMORY_SIZE_MB
-          value: "{{ template "dremio.executor.memory" (list $ $engineName) }}"
+          value: "{{- include "dremio.executor.memoryMi" (list $ $engineName) -}}"
         - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
           value: >-
             {{- include "dremio.executor.extraStartParams" (list $ $engineName) | nindent 12 -}}
@@ -102,6 +100,8 @@ spec:
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         securityContext:
           runAsUser: 0
+        resources:
+          {{- $.Values.initResources | toYaml | nindent 10 }}
         volumeMounts:
         - name: {{ template "dremio.executor.volumeClaimName" (list $ $engineName) }}
           mountPath: /opt/dremio/data
@@ -112,6 +112,8 @@ spec:
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: busybox
         command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
+        resources:
+          {{- $.Values.initResources | toYaml | nindent 10 }}
       volumes:
       - name: dremio-config
         configMap:

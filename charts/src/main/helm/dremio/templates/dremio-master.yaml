@@ -48,10 +48,10 @@ spec:
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
+        {{- if .Values.coordinator.resources }}
         resources:
-          requests:
-            cpu: "{{ $.Values.coordinator.cpu }}"
-            memory: {{ $.Values.coordinator.memory }}Mi
+          {{- toYaml .Values.coordinator.resources | nindent 10 }}
+        {{- end }}
         volumeMounts:
         - name: dremio-master-volume
           mountPath: /opt/dremio/data
@@ -77,7 +77,7 @@ spec:
         {{- include "dremio.coordinator.log.volumeMount" $ | nindent 8 }}
         env:
         - name: DREMIO_MAX_MEMORY_SIZE_MB
-          value: "{{ $.Values.coordinator.memory }}"
+          value: "{{ include "dremio.memoryMi" .Values.coordinator.resources }}"
         - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
           value: >-
             {{- include "dremio.coordinator.extraStartParams" $ | nindent 12 -}}

@@ -103,7 +103,7 @@ spec:
             zkServer.sh start-foreground
         env:
         - name: JVMFLAGS
-          value: "-Xmx{{ template "dremio.zookeeper.memory" $ }}m"
+          value: "-Xmx{{ include "dremio.memoryMi" .Values.zookeeper.resources -}}m"
         - name: ZOO_STANDALONE_ENABLED
           value: "false"
         - name: ZOO_4LW_COMMANDS_WHITELIST
@@ -114,9 +114,7 @@ spec:
           value: "12"
         image: "{{ $.Values.zookeeper.image }}:{{ $.Values.zookeeper.imageTag }}"
         resources:
-          requests:
-            cpu: "{{ $.Values.zookeeper.cpu }}"
-            memory: {{ $.Values.zookeeper.memory }}Mi
+          {{- toYaml .Values.zookeeper.resources | nindent 10 }}
         ports:
         - containerPort: 2181
           name: client
@@ -137,9 +135,10 @@ spec:
         volumeMounts:
         - name: datadir
           mountPath: /data
+        securityContext:
+          {{- toYaml .Values.zookeeper.securityContext | nindent 10 }}
       securityContext:
-        runAsUser: 1000
-        fsGroup: 1000
+        {{- toYaml .Values.zookeeper.podSecurityContext | nindent 8 }}
       {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   - metadata:

@@ -3,25 +3,21 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
-Executor - CPU Resource Request
+Executor - Resources
 */}}
-{{- define "dremio.executor.cpu" -}}
+{{- define "dremio.executor.resources" -}}
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $engineCpu := default ($context.Values.executor.cpu) $engineConfiguration.cpu -}}
-{{- $engineCpu -}}
+{{- $engineResources := deepCopy (default (dict) $context.Values.executor.resources) | merge (default (dict) $engineConfiguration.resources) -}}
+{{- toYaml $engineResources -}}
 {{- end -}}
 
 {{/*
-Executor - Memory Resource Request
+Executor - Memory in Mi (mibibytes)
 */}}
-{{- define "dremio.executor.memory" -}}
-{{- $context := index . 0 -}}
-{{- $engineName := index . 1 -}}
-{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $engineMemory := default ($context.Values.executor.memory) $engineConfiguration.memory -}}
-{{- $engineMemory -}}
+{{- define "dremio.executor.memoryMi" -}}
+{{- include "dremio.executor.resources" . | fromYaml | include "dremio.memoryMi" -}}
 {{- end -}}
 
 {{/*
@@ -163,6 +159,8 @@ Executor - Chown Log Volume Mount Init Container
 - name: chown-log-directory
   image: {{ $context.Values.image }}:{{ $context.Values.imageTag }}
   imagePullPolicy: {{ $context.Values.imagePullPolicy }}
+  resources:
+    {{- $context.Values.initResources | toYaml | nindent 4 }}
   securityContext:
     runAsUser: 0
   volumeMounts:
@@ -277,6 +275,8 @@ Executor - Cloud Cache Peristent Volume Mounts
 - name: chown-cloudcache-directory
   image: {{ $context.Values.image }}:{{ $context.Values.imageTag }}
   imagePullPolicy: {{ $context.Values.imagePullPolicy }}
+  resources:
+    {{- $context.Values.initResources | toYaml | nindent 4 }}
   securityContext:
     runAsUser: 0
   volumeMounts:
