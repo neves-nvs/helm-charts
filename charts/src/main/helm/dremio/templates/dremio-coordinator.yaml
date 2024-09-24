@@ -33,14 +33,16 @@ spec:
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
-      {{- include "dremio.podSecurityContext" $ | nindent 6 }}
+      securityContext:
+        {{- .Values.coordinator.podSecurityContext | toYaml | nindent 8 }}
       containers:
       - name: dremio-coordinator
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        securityContext:
+          {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
-          {{- toYaml .Values.coordinator.resources | nindent 10 }}
+          {{- .Values.coordinator.resources | toYaml | nindent 10 }}
         volumeMounts:
         - name: dremio-config
           mountPath: /opt/dremio/conf
@@ -115,16 +117,17 @@ spec:
           periodSeconds: {{ $.Values.coordinator.readinessProbe.periodSeconds }}
       initContainers:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
-      {{- include "dremio.coordinator.log.volumeMountInitContainer" $ | nindent 6 }}
       - name: wait-for-dremio-master
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        securityContext:
+          {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
         image: busybox
         command:  ["sh", "-c", "until nc -z dremio-client {{ $.Values.coordinator.web.port }} > /dev/null; do echo Waiting for Dremio master.; sleep 2; done;"]
         resources:
           {{- .Values.initResources | toYaml | nindent 10 }}
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        securityContext:
+          {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
@@ -139,7 +142,8 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        securityContext:
+          {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
@@ -154,7 +158,8 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        securityContext:
+          {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:

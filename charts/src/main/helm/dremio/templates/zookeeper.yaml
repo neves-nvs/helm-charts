@@ -114,7 +114,7 @@ spec:
           value: "12"
         image: "{{ $.Values.zookeeper.image }}:{{ $.Values.zookeeper.imageTag }}"
         resources:
-          {{- toYaml .Values.zookeeper.resources | nindent 10 }}
+          {{- .Values.zookeeper.resources | toYaml | nindent 10 }}
         ports:
         - containerPort: 2181
           name: client
@@ -136,9 +136,9 @@ spec:
         - name: datadir
           mountPath: /data
         securityContext:
-          {{- toYaml .Values.zookeeper.securityContext | nindent 10 }}
+          {{- .Values.zookeeper.securityContext | toYaml | nindent 10 }}
       securityContext:
-        {{- toYaml .Values.zookeeper.podSecurityContext | nindent 8 }}
+        {{- .Values.zookeeper.podSecurityContext | toYaml | nindent 8 }}
       {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   - metadata:

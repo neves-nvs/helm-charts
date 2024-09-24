@@ -21,10 +21,6 @@ image: dremio/dremio-oss
 imageTag: latest
 imagePullPolicy: IfNotPresent
 
-# The UID and GID for Dremio coordinator and executor pods.
-runAsUser: 999
-runAsGroup: 999
-
 # Annotations, labels, node selectors, and tolerations
 #
 # annotations: Annotations are applied to the StatefulSets that are deployed.
@@ -67,6 +63,25 @@ coordinator:
   # Kubernetes Service Account
   # Uncomment below to use a custom Kubernetes service account for the coordinator.
   serviceAccount: dremio-coordinator
+
+  # Pod Security Context for all Dremio coordinators.
+  podSecurityContext:
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+  # Security Context for all Dremio coordinator containers.
+  securityContext:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    capabilities:
+      drop:
+        - ALL
 
   # Uncomment the lines below to use a custom set of extra startup parameters for the coordinator.
   #extraStartParams: >-
@@ -186,6 +201,25 @@ executor:
   # Kubernetes Service Account
   # Uncomment below to use a custom Kubernetes service account for executors.
   #serviceAccount: ""
+
+  # Pod Security Context for all Dremio executors. Can be overridden on a per-engine basis, see below.
+  podSecurityContext:
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+  # Security Context for all Dremio executor containers. Can be overridden on a per-engine basis, see below.
+  securityContext:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    capabilities:
+      drop:
+        - ALL
 
   # Uncomment the lines below to use a custom set of extra startup parameters for executors.
   #extraStartParams: >-
@@ -361,12 +395,14 @@ zookeeper:
   # Uncomment below to use a custom Kubernetes service account for Zookeeper.
   #serviceAccount: ""
 
+  # Pod Security Context for all Zookeeper pods.
   podSecurityContext:
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
     seccompProfile:
       type: RuntimeDefault
 
+  # Container Security Context for all Zookeeper containers.
   securityContext:
     privileged: false
     allowPrivilegeEscalation: false

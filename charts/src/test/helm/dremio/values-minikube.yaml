@@ -15,19 +15,32 @@ image: gcr.io/dremio-1093/dremio-ee
 imageTag: dremio-release-master-10610
 
 coordinator:
-  cpu: 0.2
-  memory: 4100
+  resources:
+    requests:
+      cpu: 200m
+      memory: "4100Mi"
+    limits:
+      memory: "4100Mi"
 
   extraStartParams: >-
     -Ddremio.debug.sysopt.opensearch.enable=true
 
 executor:
-  cpu: 0.2
-  memory: 4100
+  resources:
+    requests:
+      cpu: 200m
+      memory: "4100Mi"
+    limits:
+      memory: "4100Mi"
   count: 1
 
 zookeeper:
-  cpu: 0.1
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "500Mi"
+    limits:
+      memory: "500Mi"
   count: 1
 
 distStorage:

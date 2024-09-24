@@ -15,33 +15,6 @@ imagePullSecrets:
 {{- end -}}
 
 {{/*
-Shared - Pod Security Context
-*/}}
-{{- define "dremio.podSecurityContext" -}}
-securityContext:
-  fsGroup: {{ .Values.runAsGroup | default 999 }}
-  fsGroupChangePolicy: OnRootMismatch
-{{- end -}}
-
-{{/*
-Shared - Container Security Context
-*/}}
-{{- define "dremio.containerSecurityContext" -}}
-securityContext:
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop:
-      - ALL
-  privileged: false
-  readOnlyRootFilesystem: false
-  runAsGroup: {{ .Values.runAsGroup | default 999 }}
-  runAsNonRoot: true
-  runAsUser: {{ .Values.runAsUser | default 999 }}
-  seccompProfile:
-    type: RuntimeDefault
-{{- end -}}
-
-{{/*
 Service - Annotations
 */}}
 {{- define "dremio.service.annotations" -}}

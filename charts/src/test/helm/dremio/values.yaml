@@ -4,10 +4,8 @@
 
 # Dremio Enterprise components
 image: gcr.io/dremio-1093/dremio-ee
-imageTag: dremio-release-master-10716
+imageTag: dremio-release-master-10755
 imagePullPolicy: Always
-runAsUser: 999
-runAsGroup: 999
 service:
   annotations:
     networking.gke.io/load-balancer-type: "Internal"
@@ -47,6 +45,9 @@ zookeeper:
   serviceAccount: dremio-lakehouse-catalog
   volumeSize: "1Gi"
 
+# Create the admin pod; if true, the admin pod is created but coordinators and executors are not created
+DremioAdmin: false
+
 # Catalog server components
 catalog:
   serviceAccount:
@@ -54,7 +55,7 @@ catalog:
     create: false
   image:
     repository: gcr.io/dremio-1093/dremio-ee-lakehouse-catalog-server
-    tag: dremio-release-master-10716
+    tag: dremio-release-master-10755
     pullPolicy: Always
   resources:
     requests:

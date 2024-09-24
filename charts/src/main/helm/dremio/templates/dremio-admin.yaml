@@ -17,15 +17,18 @@ metadata:
   {{- include "dremio.admin.podLabels" $ | nindent 2}}
 spec:
   {{- include "dremio.admin.serviceAccount" $ | nindent 2 }}
-  {{- include "dremio.podSecurityContext" $ | nindent 2 }}
+  securityContext:
+    {{- .Values.coordinator.podSecurityContext | toYaml | nindent 4 }}
   containers:
   - name: dremio-admin
-    {{- include "dremio.containerSecurityContext" $ | nindent 4 }}
+    securityContext:
+      {{- .Values.coordinator.securityContext | toYaml | nindent 6 }}
     image: {{ $.Values.image }}:{{ $.Values.imageTag }}
     imagePullPolicy: {{ $.Values.imagePullPolicy }}
     stdin: true
     tty: true
-    {{- .Values.coordinator.resources | nindent 4 }}
+    resources:
+      {{- .Values.coordinator.resources | toYaml | nindent 6 }}
     volumeMounts:
     - name: dremio-master-volume
       mountPath: /opt/dremio/data
