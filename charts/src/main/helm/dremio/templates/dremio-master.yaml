@@ -89,6 +89,8 @@ spec:
             -Dservices.conduit.port=45679
             -Dservices.lakehouse.catalog.nessie-port=9000
             -Dservices.lakehouse.catalog.nessie-uri=dremio-lakehouse-catalog-server
+            -Dservices.nats.service-name={{ .Values.nats.serviceName }}
+            -Dservices.nats.service-port={{ .Values.nats.servicePort }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE
@@ -138,11 +140,11 @@ spec:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
         image: busybox
         command: ["sh", "-c", "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
-      - name: wait-for-zookeeper
+      - name: wait-for-zookeeper-and-nats
         image: busybox
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
-        command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
+        command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done; until nc {{ .Values.nats.serviceName }} {{ .Values.nats.servicePort }} -w1 > /dev/null; do echo Waiting for NATS to be ready.; sleep 2; done;"]
       - name: upgrade-task
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}

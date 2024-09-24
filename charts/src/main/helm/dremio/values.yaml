@@ -828,10 +828,12 @@ opensearch:
       ######## End OpenSearch Security Configuration ########
 
 nats:
-  enabled: false
   config:
     jetstream:
       enabled: true
     cluster:
       enabled: true
       replicas: 3
+  enabled: false
+  serviceName: dremio-nats
+  servicePort: 4221
