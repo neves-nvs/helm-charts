@@ -72,8 +72,28 @@ extraEnvs:
   - name: GOOGLE_APPLICATION_CREDENTIALS
     value: /var/secrets/google/key.json
 
+# To update security configuration after the cluster is started, follow these steps:
+#  - Reinstall helm chart ot make new security config available in opensearch pod
+#  - Get admin cert: kubectl get secret opensearch-tls-certs-admin -oyaml
+#  - echo "<CONTENTS of cert-admin.pem>" | base64 -d
+#  - kubectl exec -it pod/opensearch-cluster-master-0 -- /bin/bash
+#  - cd /usr/share/opensearch
+#  - cat > admin.pen <<EOL
+#  - paste pem
+#  - EOL
+#  - Repeat above steps for admin-key.pem
+#  - plugins/opensearch-security/tools/securityadmin.sh -cd config/opensearch-security/ -icl -nhnv -arc -cert admin.pem -key admin-key.pem -cacert config/certs/root-ca.pem
+# Similarly, the config can be changed w/o helm re-install, by copying and modifying config/opensearch-security/.
+# More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
 opensearch:
   enabled: true
+  enableHttpBasicAuth: true
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      memory: "4Gi"
 
 catalog:
   serviceAccount:

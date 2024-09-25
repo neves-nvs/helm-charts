@@ -7,6 +7,7 @@ set -e
 
 SECRET_NAME=$1
 CONFIG_TEMPLATE_PATH=$2
+ENABLE_HTTP_BASIC_AUTH=$3
 
 # Read kubernetes openid JWKS.
 #   Start proxy to authenticate to the API server.
@@ -68,6 +69,7 @@ set -e
 # Read config and replace PEM in it.
 CONFIG=$(cat "$CONFIG_TEMPLATE_PATH")
 CONFIG="${CONFIG//<FORMATTED_PEM>/$FORMATTED_PEM}"
+CONFIG="${CONFIG//<ENABLE_HTTP_BASIC_AUTH>/$ENABLE_HTTP_BASIC_AUTH}"
 echo "CONFIG: $CONFIG"
 
 # Create the Kubernetes secret, make sure it does not exist before creating it.

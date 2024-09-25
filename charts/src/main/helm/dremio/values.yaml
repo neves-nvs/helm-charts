@@ -708,13 +708,18 @@ opensearch:
   tlsCertsSecretName: opensearch-tls-certs
   rootCertificateFileName: root-ca
   certificateFileName: cert
-  # Set to true to use your own certificate stored in the above secret.
+  # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
   # Comma-separated domain names to include in the cert, use NAMESPACE as
   # a placeholder for release namespace.
   domainNames: opensearch-cluster-master.NAMESPACE.svc.cluster.local
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch-tls
+
+  # Enables basic auth in security config for accessing OpenSearch via REST.
+  # After initial installation, this value can only be changed via securityadmin.sh
+  #   https://opensearch.org/docs/latest/security/configuration/security-admin/
+  enableHttpBasicAuth: false
 
   # Default max_map_count on Linux is 65536, OpenSearch requires 2^18.
   #   https://github.com/opensearch-project/OpenSearch/blob/92d7fe89755dc87cbc16e220473c7faae055afd6/server/src/main/java/org/opensearch/bootstrap/BootstrapChecks.java#L467
@@ -731,9 +736,9 @@ opensearch:
   resources:
     requests:
       cpu: "1000m"
-      memory: "128Mi"
+      memory: "2Gi"
     limits:
-      memory: "128Mi"
+      memory: "4Gi"
   initResources:
     requests:
        cpu: "25m"
@@ -808,7 +813,8 @@ opensearch:
       plugins.security.ssl.http.pemtrustedcas_filepath: certs/root-ca.pem
       plugins.security.allow_unsafe_democertificates: false
       plugins.security.allow_default_init_securityindex: true
-      plugins.security.authcz.admin_dn: ['CN=kirk,OU=client,O=client,L=test,C=de']
+      # CN=admin is in the admin certificate, which can be used to change security config in a running cluster.
+      plugins.security.authcz.admin_dn: ['CN=admin,OU=Enginnering,O=Dremio,L=San Francisco,ST=CA,C=US']
       plugins.security.audit.type: internal_opensearch
       plugins.security.enable_snapshot_restore_privilege: true
       plugins.security.check_snapshot_restore_write_privileges: true

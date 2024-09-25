@@ -148,7 +148,8 @@ spec:
               # Generate security config.
               CONFIG_SECRET_NAME={{ .Values.opensearch.securityConfig.configSecret }}
               CONFIG_TEMPLATE_PATH="/opensearch/config.yml"
-              /opensearch/generate_security_config.sh "$CONFIG_SECRET_NAME" "$CONFIG_TEMPLATE_PATH"
+              ENABLE_HTTP_BASIC_AUTH={{ .Values.opensearch.enableHttpBasicAuth }}
+              /opensearch/generate_security_config.sh "$CONFIG_SECRET_NAME" "$CONFIG_TEMPLATE_PATH" "$ENABLE_HTTP_BASIC_AUTH"
       restartPolicy: OnFailure
 ---
 # Secret with role mapping to give coordinator access to OpenSearch.
