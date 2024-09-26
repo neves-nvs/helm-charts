@@ -8,7 +8,7 @@
 dependencies:
 
   - name: nessie
-    version: 0.98.0
+    version: 0.99.0
     repository: https://charts.projectnessie.org/
     alias: catalog
 

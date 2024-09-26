@@ -649,9 +649,22 @@ catalog:
   service:
     type: ClusterIP
     ports:
-      nessie-server: 19120
-      nessie-grpc: 9000
-      nessie-mgmt: 9001
+      - name: catalog-http
+        number: 19120
+      - name: catalog-grpc
+        number: 9000
+  managementService:
+    portName: catalog-mgmt
+    portNumber: 9001
+  # Optional: expose Nessie REST API
+  extraServices:
+    - type: LoadBalancer
+      nameSuffix: "-ext"
+      ports:
+        - name: catalog-http
+          number: 19120
+      annotations:
+        networking.gke.io/load-balancer-type: "Internal"
   authentication:
     enabled: true
   authorization:
@@ -671,6 +684,7 @@ catalog:
   advancedConfig:
     quarkus.mongodb.credentials.username: dremio
     lakehouse.catalog.authorization.type: RBAC
+    quarkus.grpc.server.port: 9000
     quarkus.grpc.clients."roles":
       host: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
       # Must be set to the port used by the Conduit Service

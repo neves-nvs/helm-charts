@@ -4,7 +4,7 @@
 
 # Dremio Enterprise components
 image: gcr.io/dremio-1093/dremio-ee
-imageTag: dremio-release-master-10755
+imageTag: dremio-release-master-10781
 imagePullPolicy: Always
 service:
   annotations:
@@ -55,7 +55,7 @@ catalog:
     create: false
   image:
     repository: gcr.io/dremio-1093/dremio-ee-lakehouse-catalog-server
-    tag: dremio-release-master-10755
+    tag: dremio-release-master-10781
     pullPolicy: Always
   resources:
     requests:
