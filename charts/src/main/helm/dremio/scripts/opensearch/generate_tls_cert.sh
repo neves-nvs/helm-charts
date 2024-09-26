@@ -23,7 +23,7 @@ ADMIN_SECRET_NAME=${SECRET_NAME}-admin
 
 # Set variables for certificate details
 COMPANY="Dremio"
-ORG="Enginnering"
+ORG="Engineering"
 
 # Generate a private key for the root CA.
 openssl genpkey -algorithm RSA -out ${ROOT_CA_FILE_NAME}-key.pem -pkeyopt rsa_keygen_bits:2048

@@ -814,7 +814,7 @@ opensearch:
       plugins.security.allow_unsafe_democertificates: false
       plugins.security.allow_default_init_securityindex: true
       # CN=admin is in the admin certificate, which can be used to change security config in a running cluster.
-      plugins.security.authcz.admin_dn: ['CN=admin,OU=Enginnering,O=Dremio,L=San Francisco,ST=CA,C=US']
+      plugins.security.authcz.admin_dn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US']
       plugins.security.audit.type: internal_opensearch
       plugins.security.enable_snapshot_restore_privilege: true
       plugins.security.check_snapshot_restore_write_privileges: true
