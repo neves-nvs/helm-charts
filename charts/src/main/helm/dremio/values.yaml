@@ -686,10 +686,10 @@ catalog:
     lakehouse.catalog.authorization.type: RBAC
     quarkus.grpc.server.port: 9000
     quarkus.grpc.clients."roles":
-      host: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
+      host: "dremio-master-0.dremio-cluster-pod"
       # Must be set to the port used by the Conduit Service
       port: "45679"
-    quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local:9047/.well-known/jwks.json"
+    quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
 
 # MongoDB configuration
 mongodb:
