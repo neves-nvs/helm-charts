@@ -144,7 +144,21 @@ spec:
         image: busybox
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
-        command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done; until nc {{ .Values.nats.serviceName }} {{ .Values.nats.servicePort }} -w1 > /dev/null; do echo Waiting for NATS to be ready.; sleep 2; done;"]
+        command:  ["sh", "-c"]
+        args:
+          - |
+            until nc zk-hs 2181 -w1 > /dev/null
+            do
+              echo Waiting for Zookeeper to be ready
+              sleep 2
+            done
+            {{- if $.Values.nats.enabled }}
+            until nc {{ .Values.nats.serviceName }} {{ .Values.nats.servicePort }} -w1 > /dev/null
+            do
+              echo Waiting for NATS to be ready
+              sleep 2
+            done
+            {{- end }}
       - name: upgrade-task
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
