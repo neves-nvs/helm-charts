@@ -20,9 +20,6 @@ coordinator:
       memory: "5Gi"
   serviceAccount: dremio-lakehouse-catalog
   volumeSize: 2Gi
-  extraEnvs:
-  - name: DREMIO_GC_LOGS_ENABLED
-    value: "no"
 distStorage:
   gcp:
     bucketName: lakehouse-catalog-preview

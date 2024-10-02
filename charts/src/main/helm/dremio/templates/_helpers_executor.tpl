@@ -36,6 +36,58 @@ Executor - Container Security Context
 {{- end -}}
 
 {{/*
+Executor - Dremio Heap Memory Allocation
+*/}}
+{{- define "dremio.executor.heapMemory" -}}
+{{- $reserveMemory := 0 -}}
+{{- $context := index . 0 -}}
+{{- $engineName := index . 1 -}}
+{{- $engineMemory := include "dremio.executor.memoryMi" (list $context $engineName) | int -}}
+{{- if gt 4096 $engineMemory -}}
+{{ fail "Dremio's minimum memory requirement is 4 GB." }}
+{{- end -}}
+{{- if le 64000 $engineMemory -}}
+{{- $reserveMemory = 6000 -}}
+{{- else -}}
+{{- $reserveMemory = mulf $engineMemory .05 | int -}}
+{{- end -}}
+{{- $engineMemory = sub $engineMemory $reserveMemory}}
+{{- if le 32786 $engineMemory -}}
+8192
+{{- else if le 6144 $engineMemory -}}
+4096
+{{- else -}}
+2048
+{{- end -}}
+{{- end -}}
+
+{{/*
+Executor - Dremio Direct Memory Allocation
+*/}}
+{{- define "dremio.executor.directMemory" -}}
+{{- $reserveMemory := 0 -}}
+{{- $context := index . 0 -}}
+{{- $engineName := index . 1 -}}
+{{- $engineMemory := include "dremio.executor.memoryMi" (list $context $engineName) | int -}}
+{{- if gt 4096 $engineMemory -}}
+{{ fail "Dremio's minimum memory requirement is 4 GB." }}
+{{- end -}}
+{{- if le 64000 $engineMemory -}}
+{{- $reserveMemory = 6000 -}}
+{{- else -}}
+{{- $reserveMemory = mulf $engineMemory .05 | int -}}
+{{- end -}}
+{{- $engineMemory = sub $engineMemory $reserveMemory}}
+{{- if le 32786 $engineMemory -}}
+{{- sub $engineMemory 8192 -}}
+{{- else if le 6144 $engineMemory -}}
+{{- sub $engineMemory 4096 -}}
+{{- else -}}
+{{- sub $engineMemory 2048 -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Executor - Memory in Mi (mibibytes)
 */}}
 {{- define "dremio.executor.memoryMi" -}}
@@ -135,9 +187,17 @@ Executor - Pod Extra Volumes
 Executor - Pod Extra Envs
 */}}
 {{- define "dremio.executor.extraEnvs" -}}
-{{- $executorExtraEnvs := coalesce $.Values.executor.extraEnvs $.Values.extraEnvs -}}
-{{- if $executorExtraEnvs -}}
-{{ toYaml $executorExtraEnvs }}
+{{- $context := index . 0 -}}
+{{- $engineName := index . 1 -}}
+{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
+{{- $engineExtraEnvs := coalesce $engineConfiguration.extraEnvs $context.Values.executor.extraEnvs $context.Values.extraEnvs -}}
+{{- range $index, $environmentVariable:= $engineExtraEnvs -}}
+{{- if hasPrefix "DREMIO" $environmentVariable.name -}}
+{{ fail "Environment variables cannot begin with DREMIO"}}
+{{- end -}}
+{{- end -}}
+{{- if $engineExtraEnvs -}}
+{{ toYaml $engineExtraEnvs }}
 {{- end -}}
 {{- end -}}
 

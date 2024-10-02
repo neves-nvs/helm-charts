@@ -356,6 +356,7 @@ executor:
   #
   #     extraVolumes: []
   #     extraVolumeMounts: []
+  #     extraEnvs: []
   #
   #     volumeSize: 50Gi
   #     storageClass: managed-premium
@@ -376,7 +377,7 @@ executor:
 zookeeper:
   # The Zookeeper image used in the cluster.
   image: zookeeper
-  imageTag: 3.8.3-jre-17
+  imageTag: 3.8.4-jre-17
 
   # Resources allocated to each zookeeper pod.
   # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware

@@ -3,6 +3,50 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
+Coordinator - Dremio Heap Memory allocation
+*/}}
+{{- define "dremio.coordinator.heapMemory" -}}
+{{- $coordinatorMemory := include "dremio.memoryMi" $.Values.coordinator.resources | int -}}
+{{- $reserveMemory := 0 -}}
+{{- if gt 4096 $coordinatorMemory -}}
+{{ fail "Dremio's minimum memory requirement is 4 GB." }}
+{{- end -}}
+{{- if le 64000 $coordinatorMemory -}}
+{{- $reserveMemory = 6000 -}}
+{{- else -}}
+{{- $reserveMemory = mulf $coordinatorMemory .05 | int -}}
+{{- end -}}
+{{- $coordinatorMemory = sub $coordinatorMemory $reserveMemory}}
+{{- if le 18432 $coordinatorMemory -}}
+16384
+{{- else -}}
+{{- sub $coordinatorMemory 2048}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Coordiantor - Dremio Direct Memory Allocation
+*/}}
+{{- define "dremio.coordinator.directMemory" -}}
+{{- $coordinatorMemory := include "dremio.memoryMi" $.Values.coordinator.resources | int -}}
+{{- $reserveMemory := 0 -}}
+{{- if gt 4096 $coordinatorMemory -}}
+{{ fail "Dremio's minimum memory requirement is 4 GB." }}
+{{- end -}}
+{{- if le 64000 $coordinatorMemory -}}
+{{- $reserveMemory = 6000 -}}
+{{- else -}}
+{{- $reserveMemory = mulf $coordinatorMemory .05 | int -}}
+{{- end -}}
+{{- $coordinatorMemory = sub $coordinatorMemory $reserveMemory}}
+{{- if le 18432 $coordinatorMemory -}}
+{{- sub $coordinatorMemory 16384 -}}
+{{- else -}}
+2048
+{{- end -}}
+{{- end -}}
+
+{{/*
 Coordinator - Service Account
 */}}
 {{- define "dremio.coordinator.serviceAccount" -}}
@@ -97,6 +141,11 @@ Coordinator - Pod Extra Envs
 */}}
 {{- define "dremio.coordinator.extraEnvs" -}}
 {{- $coordinatorExtraEnvs := coalesce $.Values.coordinator.extraEnvs $.Values.extraEnvs -}}
+{{- range $index, $environmentVariable:= $coordinatorExtraEnvs -}}
+{{- if hasPrefix "DREMIO" $environmentVariable.name -}}
+{{ fail "Environment variables cannot begin with DREMIO"}}
+{{- end -}}
+{{- end -}}
 {{- if $coordinatorExtraEnvs -}}
 {{ toYaml $coordinatorExtraEnvs }}
 {{- end -}}
