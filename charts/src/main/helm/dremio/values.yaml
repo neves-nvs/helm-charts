@@ -17,7 +17,7 @@
 # will potentially cause Dremio to upgrade versions
 # automatically during redeployments and may negatively impact
 # the cluster.
-image: dremio/dremio-oss
+image: dremio/dremio-ee
 imageTag: latest
 imagePullPolicy: IfNotPresent
 
@@ -637,6 +637,9 @@ service:
 
 # Catalog server configuration
 catalog:
+  image:
+    repository: dremio/dremio-ee-lakehouse-catalog-server
+    tag: latest
   fullnameOverride: dremio-lakehouse-catalog-server
   versionStoreType: MONGODB2
   # imagePullSecrets:
@@ -657,15 +660,12 @@ catalog:
   managementService:
     portName: catalog-mgmt
     portNumber: 9001
-  # Optional: expose Nessie REST API
   extraServices:
     - type: LoadBalancer
       nameSuffix: "-ext"
       ports:
         - name: catalog-http
           number: 19120
-      annotations:
-        networking.gke.io/load-balancer-type: "Internal"
   authentication:
     enabled: true
   authorization:
@@ -683,13 +683,11 @@ catalog:
     app: dremio-lakehouse-catalog
     app-group: dremio
   advancedConfig:
-    quarkus.mongodb.credentials.username: dremio
     lakehouse.catalog.authorization.type: RBAC
+    quarkus.grpc.clients."roles".host: "dremio-master-0.dremio-cluster-pod"
+    quarkus.grpc.clients."roles".port: "45679"
     quarkus.grpc.server.port: 9000
-    quarkus.grpc.clients."roles":
-      host: "dremio-master-0.dremio-cluster-pod"
-      # Must be set to the port used by the Conduit Service
-      port: "45679"
+    quarkus.mongodb.credentials.username: dremio
     quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
 
 # MongoDB configuration
