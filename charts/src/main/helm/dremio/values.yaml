@@ -638,9 +638,9 @@ service:
 # Catalog server configuration
 catalog:
   image:
-    repository: dremio/dremio-ee-lakehouse-catalog-server
+    repository: dremio/dremio-ee-catalog-server
     tag: latest
-  fullnameOverride: dremio-lakehouse-catalog-server
+  fullnameOverride: dremio-catalog-server
   versionStoreType: MONGODB2
   # imagePullSecrets:
   #  - secretname
@@ -671,7 +671,7 @@ catalog:
   authorization:
     enabled: false # Dremio Catalog uses its own authorization mechanism
   mongodb:
-    name: lakehouse-catalog
+    name: dremio-catalog
     connectionString: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
     secret:
       name: "mongodb"
@@ -680,7 +680,7 @@ catalog:
   catalog:
     enabled: false
   podLabels:
-    app: dremio-lakehouse-catalog
+    app: dremio-catalog
     app-group: dremio
   advancedConfig:
     lakehouse.catalog.authorization.type: RBAC
@@ -709,7 +709,7 @@ mongodb:
     usernames:
       - dremio
     databases:
-      - lakehouse-catalog
+      - dremio-catalog
 
 # Open Search configuration.
 opensearch:

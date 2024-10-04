@@ -100,7 +100,7 @@ catalog:
     name: dremio-lakehouse-catalog
     create: false
   image:
-    repository: gcr.io/dremio-1093/dremio-ee-lakehouse-catalog-server
+    repository: gcr.io/dremio-1093/dremio-ee-catalog-server
     tag: dremio-release-master-10610
   resources:
     requests:
