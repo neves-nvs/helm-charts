@@ -90,7 +90,7 @@ opensearch:
   enableHttpBasicAuth: true
   resources:
     requests:
-      cpu: "500m"
+      cpu: "0.5"
       memory: "1Gi"
     limits:
       memory: "4Gi"

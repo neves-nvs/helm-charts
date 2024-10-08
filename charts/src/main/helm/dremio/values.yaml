@@ -723,9 +723,6 @@ opensearch:
   certificateFileName: cert
   # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
-  # Comma-separated domain names to include in the cert, use NAMESPACE as
-  # a placeholder for release namespace.
-  domainNames: opensearch-cluster-master.NAMESPACE.svc.cluster.local
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch-tls
 
@@ -771,10 +768,19 @@ opensearch:
       secret:
         # This matches: tlsCertsSecretName.
         secretName: opensearch-tls-certs
+    - name: opensearch-config
+      configMap:
+        name: opensearch-config
   extraVolumeMounts:
     - name: certs
       mountPath: /usr/share/opensearch/config/certs
       readOnly: true
+    - name: opensearch-config
+      mountPath: /usr/share/opensearch/config/log4j2.properties
+      subPath: log4j2.properties
+    - name: opensearch-config
+      mountPath: /usr/share/opensearch/config/opensearch.yml
+      subPath: opensearch.yml
 
   securityConfig:
     # Secret with securiuty config.
@@ -782,69 +788,18 @@ opensearch:
     # Secret with role mappings.
     rolesMappingSecret: opensearch-roles-mapping
 
-  config:
-    log4j2.properties: |
-      status = error
+  persistence:
+    enabled: true
+    # Disable chown in root container fsgroup-volume.
+    enableInitChown: false
+    # Requested size of the volume claim.
+    size: 8Gi
 
-      appender.console.type = Console
-      appender.console.name = console
-      appender.console.layout.type = PatternLayout
-      appender.console.layout.pattern = [%d{ISO8601}][%-5p][%-25c{1.}] [%node_name]%marker %m%n
+  # Unset config as it is constructed via custom configmap.
+  config: []
 
-      rootLogger.level = info
-      rootLogger.appenderRef.console.ref = console
-
-    opensearch.yml: |
-      # Same as the first part of the domain name in domainNames.
-      cluster.name: opensearch-cluster
-
-      # All nodes have the same roles.
-      node.roles: [ cluster_manager, data, ml, ingest ]
-
-      # Bind to all interfaces because it is not known what IP address will be assigned to OpenSearch.
-      network.host: 0.0.0.0
-
-      # Disable running models on dedicated 'ml' nodes.
-      plugins.ml_commons.only_run_on_ml_node: false
-
-      # Search thread pool parameters.
-      thread_pool.search.queue_size: 1000
-      thread_pool.search.size: 30
-
-      ######## Start OpenSearch Security Configuration ########
-      # Certificate names match certificateFileName.
-      plugins.security.disabled: false
-      # Node-to-node TLS.
-      plugins.security.ssl.transport.pemcert_filepath: certs/cert.pem
-      plugins.security.ssl.transport.pemkey_filepath: certs/cert-key.pem
-      plugins.security.ssl.transport.pemtrustedcas_filepath: certs/root-ca.pem
-      plugins.security.ssl.transport.enforce_hostname_verification: false
-      # Http TLS.
-      plugins.security.ssl.http.enabled: true
-      plugins.security.ssl.http.pemcert_filepath: certs/cert.pem
-      plugins.security.ssl.http.pemkey_filepath: certs/cert-key.pem
-      plugins.security.ssl.http.pemtrustedcas_filepath: certs/root-ca.pem
-      plugins.security.allow_unsafe_democertificates: false
-      plugins.security.allow_default_init_securityindex: true
-      # CN=admin is in the admin certificate, which can be used to change security config in a running cluster.
-      plugins.security.authcz.admin_dn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US']
-      plugins.security.audit.type: internal_opensearch
-      plugins.security.enable_snapshot_restore_privilege: true
-      plugins.security.check_snapshot_restore_write_privileges: true
-      plugins.security.restapi.roles_enabled: [all_access, security_rest_api_access]
-      plugins.security.system_indices.enabled: true
-      # Allowed system indices.
-      plugins.security.system_indices.indices: [.plugins-ml-agent, .plugins-ml-config, .plugins-ml-connector,
-        .plugins-ml-controller, .plugins-ml-model-group, .plugins-ml-model, .plugins-ml-task,
-        .plugins-ml-conversation-meta, .plugins-ml-conversation-interactions, .plugins-ml-memory-meta,
-        .plugins-ml-memory-message, .plugins-ml-stop-words, .opendistro-alerting-config,
-        .opendistro-alerting-alert*, .opendistro-anomaly-results*, .opendistro-anomaly-detector*,
-        .opendistro-anomaly-checkpoints, .opendistro-anomaly-detection-state, .opendistro-reports-*,
-        .opensearch-notifications-*, .opensearch-notebooks, .opensearch-observability, .ql-datasources,
-        .opendistro-asynchronous-search-response*, .replication-metadata-store, .opensearch-knn-models,
-        .geospatial-ip2geo-data*, .plugins-flow-framework-config, .plugins-flow-framework-templates,
-        .plugins-flow-framework-state]
-      ######## End OpenSearch Security Configuration ########
+  # Keystore is not used, make sure it's empty.
+  keystore: []
 
 nats:
   config:
