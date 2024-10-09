@@ -802,12 +802,23 @@ opensearch:
   keystore: []
 
 nats:
-  config:
-    jetstream:
-      enabled: true
-    cluster:
-      enabled: true
-      replicas: 3
+  auth:
+    enabled: false # TODO(DX-94901)
+  containerSecurityContext:
+    enabled: true
+    privileged: false
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    capabilities:
+      drop:
+        - ALL
   enabled: false
+  jetstream:
+    enabled: true
+  persistence:
+    enabled: true # required for JetStream enablement
+  replicaCount: 3
   serviceName: dremio-nats
-  servicePort: 4221
+  servicePort: 4222
