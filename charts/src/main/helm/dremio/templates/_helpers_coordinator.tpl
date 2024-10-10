@@ -80,10 +80,15 @@ Coordinator - Pod Extra Init Containers
 Coordinator - Log Path
 */}}
 {{- define "dremio.coordinator.log.path" -}}
-{{- $writeLogsToFile := coalesce $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile -}}
+{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile 1) -}}
 {{- if $writeLogsToFile -}}
+- name: DREMIO_LOG_TO_CONSOLE
+  value: "0"
 - name: DREMIO_LOG_DIR
   value: /opt/dremio/log
+{{- else -}}
+- name: DREMIO_LOG_TO_CONSOLE
+  value: "1"
 {{- end -}}
 {{- end -}}
 
@@ -91,7 +96,7 @@ Coordinator - Log Path
 Coordinator - Log Volume Mount
 */}}
 {{- define "dremio.coordinator.log.volumeMount" -}}
-{{- $writeLogsToFile := coalesce $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile -}}
+{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile 1) -}}
 {{- if $writeLogsToFile -}}
 - name: dremio-log-volume
   mountPath: /opt/dremio/log
@@ -103,7 +108,7 @@ Coordinator - Logs Volume Claim Template
 */}}
 {{- define "dremio.coordinator.log.volumeClaimTemplate" -}}
 {{- $coordinatorLogStorageClass := coalesce $.Values.coordinator.logStorageClass $.Values.logStorageClass -}}
-{{- $writeLogsToFile := coalesce $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile -}}
+{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile 1) -}}
 {{- if $writeLogsToFile -}}
 - metadata:
     name: dremio-log-volume
