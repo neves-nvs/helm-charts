@@ -245,15 +245,15 @@ data:
     # Certificate names match certificateFileName.
     plugins.security.disabled: false
     # Node-to-node TLS.
-    plugins.security.ssl.transport.pemcert_filepath: certs/{{ .Values.certificateFileName }}.pem
-    plugins.security.ssl.transport.pemkey_filepath: certs/{{ .Values.certificateFileName }}-key.pem
-    plugins.security.ssl.transport.pemtrustedcas_filepath: certs/{{ .Values.rootCertificateFileName }}.pem
+    plugins.security.ssl.transport.pemcert_filepath: certs/{{ .Values.opensearch.certificateFileName }}.pem
+    plugins.security.ssl.transport.pemkey_filepath: certs/{{ .Values.opensearch.certificateFileName }}-key.pem
+    plugins.security.ssl.transport.pemtrustedcas_filepath: certs/{{ .Values.opensearch.rootCertificateFileName }}.pem
     plugins.security.ssl.transport.enforce_hostname_verification: false
     # Http TLS.
     plugins.security.ssl.http.enabled: true
-    plugins.security.ssl.http.pemcert_filepath: certs/{{ .Values.certificateFileName }}.pem
-    plugins.security.ssl.http.pemkey_filepath: certs/{{ .Values.certificateFileName }}-key.pem
-    plugins.security.ssl.http.pemtrustedcas_filepath: certs/{{ .Values.rootCertificateFileName }}.pem
+    plugins.security.ssl.http.pemcert_filepath: certs/{{ .Values.opensearch.certificateFileName }}.pem
+    plugins.security.ssl.http.pemkey_filepath: certs/{{ .Values.opensearch.certificateFileName }}-key.pem
+    plugins.security.ssl.http.pemtrustedcas_filepath: certs/{{ .Values.opensearch.rootCertificateFileName }}.pem
     plugins.security.allow_unsafe_democertificates: false
     plugins.security.allow_default_init_securityindex: true
     # CN=admin is in the admin certificate, which can be used to change security config in a running cluster.
