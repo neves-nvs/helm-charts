@@ -22,8 +22,8 @@ Service - Annotations
 {{- if $.Values.service.internalLoadBalancer }}
 annotations:
   service.beta.kubernetes.io/azure-load-balancer-internal: "true"
-  cloud.google.com/load-balancer-type: "Internal"
-  service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
+  networking.gke.io/load-balancer-type: "Internal"
+  service.beta.kubernetes.io/aws-load-balancer-internal: "true"
   {{- if $serviceAnnotations -}}
   {{- toYaml $serviceAnnotations | nindent 2 -}}
   {{- end -}}
