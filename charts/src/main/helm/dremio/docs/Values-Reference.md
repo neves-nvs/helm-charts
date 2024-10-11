@@ -173,12 +173,10 @@ More Info: See the [Taints and Tolerations](https://kubernetes.io/docs/concepts/
 
 Type: Boolean
 
-By default, logs are written to stdout. To write logs to a file on disk, set this value to true.
-
-For example, to write logs to a file:
+By default, logs are written to `stdout` and `/opt/dremio/log` simultaneously. To exclusively write logs to `stdout`, set this value to false:
 
 ```yaml
-writeLogsToFile: true
+writeLogsToFile: false
 ```
 
 ### Dremio Configuration
@@ -580,7 +578,7 @@ By default, this value is not set. If this value is omitted or set to an empty s
 
 ### `coordinator.writeLogsToFile`
 
-By default, logs are written to stdout. To write logs to a file on disk, set this value to true. If this value is omitted or set to an empty string, this value will be inherited from the top level `writeLogsToFile`.
+By default, logs are written to `stdout` and `/opt/dremio/log` simultaneously. To exclusively write logs to `stdout`, set this value to false. If this value is omitted or set to an empty string, this value will be inherited from the top level `writeLogsToFile`.
 
 #### `coordinator.serviceAccount`
 
@@ -869,7 +867,7 @@ By default, this value is not set. If this value is omitted or set to an empty s
 
 ### `executor.writeLogsToFile`
 
-By default, logs are written to stdout. To write logs to a file on disk, set this value to true. If this value is omitted or set to an empty string, this value will be inherited from the top level `writeLogsToFile`.
+By default, logs are written to `stdout` and `/opt/dremio/log` simultaneously. To exclusively write logs to `stdout`, set this value to false. If this value is omitted or set to an empty string, this value will be inherited from the top level `writeLogsToFile`.
 This value can be set on a **per-engine basis**, see the [Per-Engine Configuration](#per-engine-configuration) section.
 
 #### `executor.serviceAccount`

@@ -2,7 +2,9 @@ TODO: DX-93345: Update this README to reflect the new structure & process of the
 
 # Writing Logs to a File
 
-By default, logs are written to `stdout`. Logs can also be written to `/opt/dremio/log` by enabling `writeLogsToFile`.
+By default, logs are written to `stdout` and to `/opt/dremio/log` simultaneously. To disable logging
+to files and only log to `stdout`, set `writeLogsToFile`to `false`.
+
 For more configuration information, see the [Values Reference](Writing-Logs-To-A-File.md) documentation.
 
 ***Important Note:*** Upgrading an existing Dremio deployment can potentially be a destructive change since enabling this feature
