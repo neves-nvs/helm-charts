@@ -821,10 +821,21 @@ nats:
       drop:
         - ALL
   enabled: false
+  extraEnvVars:
+    - name: NATS_EXTRA_ARGS # required for logs to be picked up by DDC
+      value: "-l /opt/dremio/log/nats-server.log"
+  extraVolumeMounts:
+    - name: dremio-log-volume
+      mountPath: /opt/dremio/log
+  extraVolumes:
+    - name: dremio-log-volume
+      emptyDir: {}
   jetstream:
     enabled: true
   persistence:
     enabled: true # required for JetStream enablement
+  podLabels:
+    role: dremio-cluster-pod
   replicaCount: 3
   serviceName: dremio-nats
   servicePort: 4222
