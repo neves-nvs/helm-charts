@@ -159,6 +159,32 @@ spec:
               sleep 2
             done
             {{- end }}
+      {{- if $.Values.opensearch.enabled }}
+      - name: opensearch-init
+        image: {{ .Values.opensearch.dremioSearchModelsImage }}
+        securityContext:
+          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        volumeMounts:
+        - name: dremio-master-volume
+          mountPath: /opt/dremio/data
+        command:  ["sh", "-c"]
+        args:
+          - |
+            #!/usr/bin/env bash
+            # Copy model configs, preserve directory structure.
+            DESTINATION_DIR=/opt/dremio/data/opensearch
+            mkdir -p $DESTINATION_DIR
+            find /models -name "*.json" -exec cp --parents {} $DESTINATION_DIR \;
+
+            # Wait for the opensearch service.
+            SVC_NAME={{ .Values.opensearch.clusterName }}-{{ .Values.opensearch.nodeGroup }}.{{ .Release.Namespace }}.svc.cluster.local
+            PORT={{ .Values.opensearch.httpPort }}
+            until nc $SVC_NAME $PORT -w1 > /dev/null
+            do
+              echo "Waiting for OpenSearch service to be ready at $SVC_NAME:$PORT"
+              sleep 2
+            done
+      {{- end }}
       - name: upgrade-task
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}

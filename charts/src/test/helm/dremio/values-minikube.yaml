@@ -87,6 +87,7 @@ extraEnvs:
 # More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
 opensearch:
   enabled: true
+  dremioSearchModelsImage: gcr.io/dremio-1093/dremio-ee-search-models:dremio-release-master-11077
   enableHttpBasicAuth: true
   resources:
     requests:
@@ -94,6 +95,26 @@ opensearch:
       memory: "1Gi"
     limits:
       memory: "4Gi"
+  # Extra init containers.
+  extraInitContainers:
+    # Copy models for use in open search.
+    - name: copy-models
+      image: gcr.io/dremio-1093/dremio-ee-search-models:dremio-release-master-11077
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      command:
+        - sh
+        - -c
+        - |
+          #!/usr/bin/env bash
+          cp -r models/* /usr/share/opensearch/data/custom_models/
+      volumeMounts:
+        - name: custom-models
+          mountPath: /usr/share/opensearch/data/custom_models
+
 
 catalog:
   serviceAccount:

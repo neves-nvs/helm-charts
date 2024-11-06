@@ -112,7 +112,7 @@ coordinator:
   # Uncomment this value to use a different storage class for the coordinator logs.
   #logStorageClass:
 
-  # Whether to write coordinator logs to a file on disk. Enabled by default. 
+  # Whether to write coordinator logs to a file on disk. Enabled by default.
   # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
   # When disabled, log messages are logged to the console only.
   #writeLogsToFile: true
@@ -252,7 +252,7 @@ executor:
   # Uncomment this value to use a different storage class for the executor logs.
   #logStorageClass:
 
-  # Whether to write executor logs to a file on disk. Enabled by default. 
+  # Whether to write executor logs to a file on disk. Enabled by default.
   # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
   # When disabled, log messages are logged to the console only.
   #writeLogsToFile: true
@@ -600,7 +600,7 @@ extraVolumeMounts: []
 # Extra env variables to add to all Dremio resources.
 extraEnvs: []
 
-# Whether to write logs to a file on disk for all Dremio resources. Enabled by default. 
+# Whether to write logs to a file on disk for all Dremio resources. Enabled by default.
 # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
 # When disabled, log messages are logged to the console only.
 # writeLogsToFile: true
@@ -730,7 +730,11 @@ opensearch:
   # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
   # The certificate directory in dremio container.
-  dremioCertsMountPath: /opt/dremio/opensearch-tls
+  dremioCertsMountPath: /opt/dremio/opensearch/tls
+
+  # This is used in coordinator to get model config files. Note: the same
+  # image is passed to OpenSearch to copy models.
+  dremioSearchModelsImage: dremio/dremio-ee-search-models:latest
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # After initial installation, this value can only be changed via securityadmin.sh
@@ -743,6 +747,7 @@ opensearch:
   sysctlInit:
     enabled: true
   sysctlVmMaxMapCount: 524288
+  opensearchJavaOpts: "-Xms2048m -Xmx2048m"
 
   extraEnvs:
     # Disable demo security config.
@@ -777,6 +782,8 @@ opensearch:
     - name: opensearch-config
       configMap:
         name: opensearch-config
+    - name: custom-models
+      emptyDir: {}
   extraVolumeMounts:
     - name: certs
       mountPath: /usr/share/opensearch/config/certs
@@ -787,6 +794,31 @@ opensearch:
     - name: opensearch-config
       mountPath: /usr/share/opensearch/config/opensearch.yml
       subPath: opensearch.yml
+    - name: custom-models
+      # Directory where init container copies all models from /models.
+      mountPath: /usr/share/opensearch/data/custom_models
+
+  # Extra init containers.
+  extraInitContainers:
+    # Copy models for use in open search. Note: the same image
+    # is passed to coordinator to copy model configs.
+    - name: copy-models
+      image: dremio/dremio-ee-search-models:latest
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      command:
+        - sh
+        - -c
+        - |
+          #!/usr/bin/env bash
+          cp -r models/* /usr/share/opensearch/data/custom_models/
+      volumeMounts:
+        - name: custom-models
+          mountPath: /usr/share/opensearch/data/custom_models
+
 
   securityConfig:
     # Secret with securiuty config.
