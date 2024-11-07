@@ -234,8 +234,17 @@ data:
     # Bind to all interfaces because it is not known what IP address will be assigned to OpenSearch.
     network.host: 0.0.0.0
 
-    # Disable running models on dedicated 'ml' nodes.
+    # Disable running models only on dedicated 'ml' nodes.
     plugins.ml_commons.only_run_on_ml_node: false
+
+    # Allow registering custom models.
+    plugins.ml_commons.allow_registering_model_via_url: true
+
+    # These thresholds trigger this message "Memory Circuit Breaker is open, please check your resources"
+    # It's unclear how the memory is calculated, setting these to 100 to disable.
+    #   https://opensearch.org/docs/latest/ml-commons-plugin/cluster-settings/#set-native-memory-threshold
+    plugins.ml_commons.native_memory_threshold: 100
+    plugins.ml_commons.jvm_heap_memory_threshold: 100
 
     # Search thread pool parameters.
     thread_pool.search.queue_size: 1000
