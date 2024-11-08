@@ -99,7 +99,8 @@ spec:
       - name: wait-for-zookeeper
         securityContext:
           {{- include "dremio.executor.containerSecurityContext" (list $ $engineName) | nindent 10 }}
-        image: busybox
+        image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
         resources:
           {{- $.Values.initResources | toYaml | nindent 10 }}

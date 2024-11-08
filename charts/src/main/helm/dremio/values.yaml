@@ -21,6 +21,10 @@ image: dremio/dremio-ee
 imageTag: latest
 imagePullPolicy: IfNotPresent
 
+# A general-purpose image to use for short-lived, auxiliary init containers.
+initImage: busybox
+initImageTag: latest
+
 # Annotations, labels, node selectors, and tolerations
 #
 # annotations: Annotations are applied to the StatefulSets that are deployed.
@@ -723,6 +727,7 @@ opensearch:
 
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
+  preInstallJobImage: ubuntu:22.04
   preInstallServiceAccountName: dremio-opensearch-pre-install
   tlsCertsSecretName: opensearch-tls-certs
   rootCertificateFileName: root-ca

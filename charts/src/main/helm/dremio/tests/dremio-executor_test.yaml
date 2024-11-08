@@ -4,11 +4,10 @@
 
 templates:
   - dremio-executor.yaml
+set:
+  distStorage.type: gcp
 tests:
   - it: default engine should render
-    set:
-      distStorage:
-        type: "gcp"
     asserts:
       - hasDocuments:
           count: 1
@@ -19,8 +18,6 @@ tests:
           of: StatefulSet
   - it: Prometheus annotations should be included if ExecutorNodeLifecycle Service is enabled
     set:
-      distStorage:
-        type: "gcp"
       executor:
         nodeLifecycleService:
           enabled: true
@@ -35,17 +32,12 @@ tests:
           path: spec.template.metadata.annotations["prometheus.io/path"]
           value: "/metrics"
   - it: Pod terminationGracePeriodSeconds should be set to a default value if not specified
-    set:
-      distStorage:
-        type: "gcp"
     asserts:
       - equal:
           path: spec.template.spec.terminationGracePeriodSeconds
           value: 720
   - it: Pod terminationGracePeriodSeconds should configurable
     set:
-      distStorage:
-        type: "gcp"
       executor:
         nodeLifecycleService:
           terminationGracePeriodSeconds: 480
@@ -55,8 +47,6 @@ tests:
           value: 600
   - it: Metrics port should be exposed if ExecutorNodeLifecycle is enabled
     set:
-      distStorage:
-        type: "gcp"
       executor:
         nodeLifecycleService:
           enabled: true
@@ -68,8 +58,6 @@ tests:
             containerPort: 9010
   - it: Metrics port should be configurable
     set:
-      distStorage:
-        type: "gcp"
       executor:
         nodeLifecycleService:
           enabled: true
@@ -231,3 +219,24 @@ tests:
           content:
               name: DREMIO_LOG_TO_CONSOLE
               value: "0"
+  - it: should use default init container image
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: busybox:latest
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom init container image
+    set:
+      initImage: custom-image
+      initImageTag: custom-tag
+      imagePullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+

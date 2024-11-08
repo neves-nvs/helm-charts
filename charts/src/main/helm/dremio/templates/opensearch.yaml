@@ -117,7 +117,7 @@ spec:
                 path: generate_tls_cert.sh
       containers:
         - name: config-generator
-          image: ubuntu:22.04
+          image: {{ .Values.opensearch.preInstallJobImage }}
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: temp-opensearch-pre-install

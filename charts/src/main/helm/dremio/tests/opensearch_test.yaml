@@ -1,0 +1,19 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+templates:
+  - opensearch.yaml
+set:
+  opensearch.enabled: true
+tests:
+  - it: should use custom pre-install job image
+    set:
+      opensearch.preInstallJobImage: custom-image:custom-tag
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: custom-image:custom-tag

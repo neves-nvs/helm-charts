@@ -4,6 +4,8 @@
 
 templates:
   - dremio-coordinator.yaml
+set:
+  distStorage.type: gcp
 tests:
   - it: should not include extra environment variables by default
     asserts:
@@ -154,5 +156,26 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "0"
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
+  - it: should use default init container image
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: busybox:latest
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom init container image
+    set:
+      initImage: custom-image
+      initImageTag: custom-tag
+      imagePullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+

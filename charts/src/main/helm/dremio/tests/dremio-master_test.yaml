@@ -1,0 +1,41 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+templates:
+  - dremio-master.yaml
+set:
+  distStorage.type: gcp
+tests:
+  - it: should use default init container image
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: busybox:latest
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+      - equal:
+          path: spec.template.spec.initContainers[1].image
+          value: busybox:latest
+      - equal:
+          path: spec.template.spec.initContainers[1].imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom init container image
+    set:
+      initImage: custom-image
+      initImageTag: custom-tag
+      imagePullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+      - equal:
+          path: spec.template.spec.initContainers[1].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[1].imagePullPolicy
+          value: Always

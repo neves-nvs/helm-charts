@@ -122,7 +122,8 @@ spec:
       - name: wait-for-dremio-master
         securityContext:
           {{- .Values.coordinator.securityContext | toYaml | nindent 10 }}
-        image: busybox
+        image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         command:  ["sh", "-c", "until nc -z dremio-client {{ $.Values.coordinator.web.port }} > /dev/null; do echo Waiting for Dremio master.; sleep 2; done;"]
         resources:
           {{- .Values.initResources | toYaml | nindent 10 }}
