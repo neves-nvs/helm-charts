@@ -250,6 +250,10 @@ data:
     thread_pool.search.queue_size: 1000
     thread_pool.search.size: 30
 
+    # Disable automatic creation of indices on ingest.
+    #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
+    action.auto_create_index: false
+
     ######## Start OpenSearch Security Configuration ########
     # Certificate names match certificateFileName.
     plugins.security.disabled: false
