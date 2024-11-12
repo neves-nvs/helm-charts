@@ -252,7 +252,7 @@ data:
 
     # Disable automatic creation of indices on ingest.
     #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
-    action.auto_create_index: false
+    action.auto_create_index: "security-auditlog-*"
 
     ######## Start OpenSearch Security Configuration ########
     # Certificate names match certificateFileName.
