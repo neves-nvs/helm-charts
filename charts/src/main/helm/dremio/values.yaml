@@ -723,7 +723,7 @@ mongodb:
 
 # Open Search configuration.
 opensearch:
-  enabled: false
+  enabled: true
 
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
