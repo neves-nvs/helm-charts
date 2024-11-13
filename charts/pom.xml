@@ -24,6 +24,7 @@
     <helm.chart.version>${project.version}</helm.chart.version>
     <helm.chart.name>dremio</helm.chart.name>
     <owner>Dremio Corporation</owner>
+    <helm.unit.success.code>0</helm.unit.success.code>
   </properties>
 
   <build>
@@ -83,7 +84,7 @@
           <chartPublishMethod>PUT</chartPublishMethod>
           <skipSnapshots>false</skipSnapshots>
           <strictLint>true</strictLint>
-          <valuesFile>src/test/helm/dremio/values.yaml</valuesFile>
+          <valuesFile>src/test/helm/dremio/values-minimal.yaml</valuesFile>
           <propertyReplacement>
             <exclusions>
               <exclusion>${project.build.directory}/helm-preprocessing/**</exclusion>
@@ -118,6 +119,56 @@
           </execution>
         </executions>
       </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>helm-unit</id>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <phase>test</phase>
+            <!--
+            To manually run helm-unit from the repository root:
+            helm unittest -f '../../../test/helm/dremio/helm-unit/*_test.yaml' charts/src/main/helm/dremio
+            -->
+            <configuration>
+              <executable>helm</executable>
+              <skip>${skipTests}</skip>
+              <successCodes>
+                <successCode>0</successCode>
+                <successCode>${helm.unit.success.code}</successCode>
+              </successCodes>
+              <workingDirectory>${project.basedir}</workingDirectory>
+              <arguments>
+                <argument>unittest</argument>
+                <argument>-o</argument>
+                <argument>target/helm-unit/test-output.xml</argument>
+                <argument>-t</argument>
+                <argument>junit</argument>
+                <argument>-f</argument>
+                <argument>../../../test/helm/dremio/helm-unit/*_test.yaml</argument>
+                <argument>src/main/helm/dremio</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>ignore-helm-unit-failure</id>
+      <activation>
+        <property>
+          <name>maven.test.failure.ignore</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <helm.unit.success.code>1</helm.unit.success.code>
+      </properties>
+    </profile>
+  </profiles>
 </project>
