@@ -81,8 +81,6 @@ metadata:
 data:
   config.yml: |-
 {{ .Files.Get "config/opensearch/security-config.yaml" | indent 4 }}
-  install_tools.sh: |-
-{{ .Files.Get "scripts/opensearch/install_tools.sh" | indent 4 }}
   generate_security_config.sh: |-
 {{ .Files.Get "scripts/opensearch/generate_security_config.sh" | indent 4 }}
   generate_tls_cert.sh: |-
@@ -109,8 +107,6 @@ spec:
             items:
               - key: config.yml
                 path: config.yml
-              - key: install_tools.sh
-                path: install_tools.sh
               - key: generate_security_config.sh
                 path: generate_security_config.sh
               - key: generate_tls_cert.sh
@@ -132,9 +128,6 @@ spec:
               mkdir /opensearch
               cp /opensearch-pre-install/* /opensearch
               chmod +x /opensearch/*.sh
-
-              # Install tools.
-              /opensearch/install_tools.sh
 
               {{- if not $.Values.opensearch.disableTlsCertGeneration }}
               # Generate TLS certificate.
