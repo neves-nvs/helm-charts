@@ -727,7 +727,7 @@ opensearch:
 
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
-  preInstallJobImage: dremio-ee-search-init:latest
+  preInstallJobImage: dremio/dremio-ee-search-init:latest
   preInstallServiceAccountName: dremio-opensearch-pre-install
   tlsCertsSecretName: opensearch-tls-certs
   rootCertificateFileName: root-ca

@@ -164,6 +164,7 @@ spec:
       {{- if $.Values.opensearch.enabled }}
       - name: opensearch-init
         image: {{ .Values.opensearch.dremioSearchModelsImage }}
+        imagePullPolicy: {{ $.Values.imagePullPolicy }}
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
         volumeMounts:

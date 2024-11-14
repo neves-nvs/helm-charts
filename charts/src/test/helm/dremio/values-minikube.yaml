@@ -87,7 +87,8 @@ extraEnvs:
 # More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
 opensearch:
   enabled: true
-  dremioSearchModelsImage: gcr.io/dremio-1093/dremio-ee-search-models:dremio-release-master-11077
+  preInstallJobImage: gcr.io/dremio-1093/dremio-ee-search-init:latest
+  dremioSearchModelsImage: gcr.io/dremio-1093/dremio-ee-search-models:latest
   enableHttpBasicAuth: true
   resources:
     requests:
