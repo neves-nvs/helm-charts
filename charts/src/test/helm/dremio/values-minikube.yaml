@@ -100,7 +100,7 @@ opensearch:
   extraInitContainers:
     # Copy models for use in open search.
     - name: copy-models
-      image: gcr.io/dremio-1093/dremio-ee-search-models:dremio-release-master-11077
+      image: gcr.io/dremio-1093/dremio-ee-search-models:latest
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

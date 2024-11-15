@@ -819,7 +819,11 @@ opensearch:
         - -c
         - |
           #!/usr/bin/env bash
+          echo "Copying models"
           cp -r models/* /usr/share/opensearch/data/custom_models/
+          echo "Done copying models with exit code: $?"
+          # List all files.
+          find /usr/share/opensearch/data/custom_models/
       volumeMounts:
         - name: custom-models
           mountPath: /usr/share/opensearch/data/custom_models
