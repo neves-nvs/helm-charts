@@ -111,10 +111,14 @@ spec:
                 path: generate_security_config.sh
               - key: generate_tls_cert.sh
                 path: generate_tls_cert.sh
+      {{- if .Values.opensearch.preInstallImagePullSecrets }}
+      imagePullSecrets:
+{{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 8 }}
+      {{- end }}
       containers:
         - name: config-generator
           image: {{ .Values.opensearch.preInstallJobImage }}
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
           volumeMounts:
             - name: temp-opensearch-pre-install
               mountPath: /opensearch-pre-install
