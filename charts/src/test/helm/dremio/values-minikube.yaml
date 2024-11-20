@@ -23,7 +23,8 @@ coordinator:
       memory: "4100Mi"
 
   extraStartParams: >-
-    -Ddremio.debug.sysopt.opensearch.enable=true
+    -Ddremio.debug.sysopt.dremio.search.v2.enabled=true
+    -Ddremio.debug.sysopt.nextgen_search.ui.enable=true
 
 executor:
   resources:
@@ -78,7 +79,7 @@ extraEnvs:
 #  - echo "<CONTENTS of cert-admin.pem>" | base64 -d
 #  - kubectl exec -it pod/opensearch-cluster-master-0 -- /bin/bash
 #  - cd /usr/share/opensearch
-#  - cat > admin.pen <<EOL
+#  - cat > admin.pem <<EOL
 #  - paste pem
 #  - EOL
 #  - Repeat above steps for admin-key.pem
