@@ -23,7 +23,7 @@ coordinator:
       memory: "4100Mi"
 
   extraStartParams: >-
-    -Ddremio.debug.sysopt.dremio.search.v2.enabled=true
+    -Ddremio.debug.sysopt.search.v2.enabled=true
     -Ddremio.debug.sysopt.nextgen_search.ui.enable=true
 
 executor:
