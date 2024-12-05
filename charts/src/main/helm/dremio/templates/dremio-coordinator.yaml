@@ -59,6 +59,8 @@ spec:
           mountPath: /opt/dremio/tls
         {{- end }}
         {{- if $.Values.opensearch.enabled }}
+        - name: {{ .Values.opensearch.dremioOpenSearchVolume }}
+          mountPath: {{ .Values.opensearch.dremioOpenSearchMountPath }}
         - name: {{ .Values.opensearch.tlsCertsSecretName }}
           mountPath: {{ .Values.opensearch.dremioCertsMountPath }}
         {{- end }}
@@ -134,14 +136,14 @@ spec:
         securityContext:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
         volumeMounts:
-        - name: dremio-master-volume
-          mountPath: /opt/dremio/data
+        - name: {{ .Values.opensearch.dremioOpenSearchVolume }}
+          mountPath: {{ .Values.opensearch.dremioOpenSearchMountPath }}
         command:  ["sh", "-c"]
         args:
           - |
             #!/usr/bin/env bash
             # Copy model configs, preserve directory structure.
-            DESTINATION_DIR=/opt/dremio/data/opensearch
+            DESTINATION_DIR={{ .Values.opensearch.dremioOpenSearchMountPath }}
             mkdir -p $DESTINATION_DIR
             find /models -name "*.json" -exec cp --parents {} $DESTINATION_DIR \;
 
@@ -253,6 +255,8 @@ spec:
           items:
           - key: {{ .Values.opensearch.certificateFileName }}.pem
             path: cert.pem
+      - name: {{ .Values.opensearch.dremioOpenSearchVolume }}
+        emptyDir: {}
       {{- end }}
       {{- include "dremio.coordinator.extraVolumes" $ | nindent 6 }}
       {{- include "dremio.imagePullSecrets" $ | nindent 6}}

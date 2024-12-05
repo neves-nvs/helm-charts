@@ -738,6 +738,9 @@ opensearch:
   disableTlsCertGeneration: false
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch/tls
+  # Coordinator volume for opensearch.
+  dremioOpenSearchVolume: dremio-opensearch
+  dremioOpenSearchMountPath: /opt/dremio/opensearch
 
   # This is used in coordinator to get model config files. Note: the same
   # image is passed to OpenSearch to copy models.
