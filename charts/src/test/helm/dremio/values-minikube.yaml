@@ -24,7 +24,6 @@ coordinator:
 
   extraStartParams: >-
     -Ddremio.debug.sysopt.search.v2.enabled=true
-    -Ddremio.debug.sysopt.nextgen_search.ui.enable=true
 
 executor:
   resources:
