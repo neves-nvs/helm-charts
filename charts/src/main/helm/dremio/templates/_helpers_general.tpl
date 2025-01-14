@@ -183,3 +183,14 @@ when used with boolean values. This function should not be used with non-boolean
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+This function is used to as common place to define annotations for Telemetry. The function writes name value pairs to be used in annotations.
+Theese annotations help in identifying port and path for scraping metrics
+*/}}
+{{- define "dremio.telemetry.annotations" -}}
+{{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true) -}}
+{{- $telemetryAnnotations := dict "dremio.app/scrape_port" $.Values.telemetry.metrics.port -}}
+{{ toYaml $telemetryAnnotations }}
+{{- end -}}
+{{- end -}}

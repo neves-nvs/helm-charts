@@ -40,3 +40,13 @@ data:
 ---
 {{- end -}}
 {{- end -}}
+
+{{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dremio-telemetry-config
+data:
+  {{- tpl ($.Files.Glob "config/telemetry/*").AsConfig . | nindent 2 }}
+---
+{{- end }}

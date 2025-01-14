@@ -884,3 +884,30 @@ nats:
   replicaCount: 3
   serviceName: dremio-nats
   servicePort: 4222
+
+
+# Dremio Telemetry Collection
+telemetry:
+  # When enabled telemetry data is posted to dremio
+  enabled: true
+  server: telemetry.app.drem.io:80
+  insecure: true
+  metrics:
+    port: "9090"
+    scrapeInterval: 
+      cluaster: 5m
+      app: 1m
+
+  # The specific image to be used for telemetry collector
+  # DO NOT change this unless specifically notified by Dremio
+  image: otel/opentelemetry-collector-contrib:0.117.0
+  # CPU & Memory
+  # CPU allocated to the telemetry collector pod
+  resources:
+    requests:
+      cpu: "2"
+      # Memory allocated to telemetry collector pod
+      memory: "2Gi"
+    limits:
+      cpu: "3"
+      memory: "3Gi"

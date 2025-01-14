@@ -27,6 +27,7 @@ spec:
       annotations:
         dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/*").AsConfig $) | sha256sum }}
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8}}
+        {{- include "dremio.telemetry.annotations" $ | nindent 8}}
     spec:
       {{- include "dremio.coordinator.serviceAccount" $ | nindent 6 }}
       affinity:
@@ -117,6 +118,10 @@ spec:
           name: server-fabric
         - containerPort: 45679
           name: server-conduit
+        {{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true)}}
+        - containerPort: {{ $.Values.telemetry.metrics.port }}
+          name: metrics
+        {{- end }}
         startupProbe:
           httpGet:
             path: /

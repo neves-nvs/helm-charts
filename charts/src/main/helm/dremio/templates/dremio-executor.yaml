@@ -31,6 +31,7 @@ spec:
         dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/*").AsConfig $) | sha256sum }}
         {{- include "dremio.executor.podAnnotations" (list $ $engineName) | nindent 8}}
         {{- include "dremio.executor.prometheusAnnotations" (list $ $engineName) | nindent 8}}
+        {{- include "dremio.telemetry.annotations" $ | nindent 8}}
     spec:
       {{- include "dremio.executor.serviceAccount" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.kubernetes.terminationGracePeriodSeconds" (list $ $engineName) | nindent 6}}
@@ -93,6 +94,10 @@ spec:
           name: server-fabric
         - containerPort: 45679
           name: server-conduit
+        {{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true)}}
+        - containerPort: {{ $.Values.telemetry.metrics.port }}
+          name: metrics
+        {{- end }}
         {{- include "dremio.executor.metricsPort" (list $ $engineName) | nindent 8 }}
       initContainers:
       {{- include "dremio.executor.extraInitContainers" (list $ $engineName) | nindent 6 }}
