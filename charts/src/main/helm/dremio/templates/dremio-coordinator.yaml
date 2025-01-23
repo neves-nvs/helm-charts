@@ -84,7 +84,7 @@ spec:
             -Dservices.lakehouse.catalog.nessie-port={{ get (index .Values.catalog.service.ports 1) "number" }}
             -Dservices.lakehouse.catalog.nessie-uri={{ .Values.catalog.fullnameOverride }}
             -Dservices.dremiocatalog.services-port={{ get (index $.Values.catalogservices.service.ports 0) "port" }}
-            -Dservices.dremiocatalog.services-uri={{ $.Values.catalogservices.fullnameOverride }}
+            -Dservices.dremiocatalog.services-uri={{ $.Values.catalogservices.name }}
             -Dservices.nats.service-name={{ .Values.nats.serviceName }}
             -Dservices.nats.service-port={{ .Values.nats.servicePort }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
