@@ -703,6 +703,7 @@ catalog:
 
 # Catalog Services server configuration
 catalogservices:
+  enabled: false
   image:
     repository: dremio/dremio-ee-dremiocatalog-catalog-services-server
     tag: latest

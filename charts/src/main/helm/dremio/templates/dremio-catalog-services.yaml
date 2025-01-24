@@ -2,6 +2,7 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
+{{- if $.Values.catalogservices.enabled -}}
 {{- $name := $.Values.catalogservices.name }}
 {{- $instanceName := $.Release.Name }}
 {{- $containerGrpcPort := get (index $.Values.catalogservices.service.ports 0) "port" }}
@@ -99,3 +100,4 @@ data:
     {{- range $key, $value := $map }}
     {{ $key }}={{ $value }}
     {{- end }}
+{{- end }}
