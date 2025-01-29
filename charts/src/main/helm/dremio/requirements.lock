@@ -7,9 +7,9 @@ dependencies:
   version: 15.6.21
 - name: opensearch
   repository: https://opensearch-project.github.io/helm-charts/
-  version: 2.22.0
+  version: 2.30.1
 - name: nats
   repository: https://charts.bitnami.com/bitnami
   version: 8.4.3
-digest: sha256:ed09e633cc3e1f99c07bf5785c29a05a25897ceb94b280f3833933c020ae6161
-generated: "2024-09-30T18:26:40.097781-07:00"
+digest: sha256:540ee8984849f093ee59e1eafcdc329b0dc47f3d265d67833e16f9bbc18fe444
+generated: "2025-01-27T16:02:14.422397304-07:00"

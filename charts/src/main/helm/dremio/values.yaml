@@ -799,13 +799,16 @@ opensearch:
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
   preInstallJobImage: dremio/dremio-ee-search-init:latest
-  preInstallServiceAccountName: dremio-opensearch-pre-install
+  auxiliaryServiceAccountName: dremio-opensearch-aux
   preInstallImagePullSecrets: []
   tlsCertsSecretName: opensearch-tls-certs
   rootCertificateFileName: root-ca
   certificateFileName: cert
+  certRotationJobName: opensearch-cert-rotation
   # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
+  # TODO(DX-99996): remove this flag once opensearch rotation is enabled.
+  disableTlsCertRotation: true
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch/tls
   # Coordinator volume for opensearch.
@@ -964,8 +967,8 @@ telemetry:
   insecure: true
   metrics:
     port: "9090"
-    scrapeInterval: 
-      cluaster: 5m
+    scrapeInterval:
+      cluster: 5m
       app: 1m
 
   # The specific image to be used for telemetry collector

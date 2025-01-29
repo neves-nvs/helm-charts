@@ -28,10 +28,10 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ .Values.opensearch.preInstallServiceAccountName }}-role
+  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-role
   annotations:
     "helm.sh/hook": pre-install
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 rules:
 - apiGroups: [""]
@@ -45,38 +45,38 @@ rules:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ .Values.opensearch.preInstallServiceAccountName }}
+  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}
   annotations:
     "helm.sh/hook": pre-install
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 ---
 # Cluster role binding to give the service account access to secrets and config maps.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ .Values.opensearch.preInstallServiceAccountName }}-rolebinding
+  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-rolebinding
   annotations:
     "helm.sh/hook": pre-install
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ .Values.opensearch.preInstallServiceAccountName }}-role
+  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-role
 subjects:
   - kind: ServiceAccount
-    name: {{ .Values.opensearch.preInstallServiceAccountName }}
+    name: {{ .Values.opensearch.auxiliaryServiceAccountName }}
     namespace: {{ .Release.Namespace }}
 ---
 # Config map to store the security configuration file template to update in the job.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: temp-opensearch-pre-install
+  name: opensearch-config-scripts
   annotations:
     "helm.sh/hook": pre-install
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 data:
   config.yml: |-
@@ -99,11 +99,11 @@ spec:
   backoffLimit: 2
   template:
     spec:
-      serviceAccountName: {{ .Values.opensearch.preInstallServiceAccountName }}
+      serviceAccountName: {{ .Values.opensearch.auxiliaryServiceAccountName }}
       volumes:
-        - name: temp-opensearch-pre-install
+        - name: opensearch-config-scripts
           configMap:
-            name: temp-opensearch-pre-install
+            name: opensearch-config-scripts
             items:
               - key: config.yml
                 path: config.yml
@@ -120,8 +120,8 @@ spec:
           image: {{ .Values.opensearch.preInstallJobImage }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           volumeMounts:
-            - name: temp-opensearch-pre-install
-              mountPath: /opensearch-pre-install
+            - name: opensearch-config-scripts
+              mountPath: /opensearch-config-scripts
 
           command: ["/bin/bash", "-c"]
           args:
@@ -130,7 +130,7 @@ spec:
 
               # Copy scripts from read-only volume and make them executable.
               mkdir /opensearch
-              cp /opensearch-pre-install/* /opensearch
+              cp /opensearch-config-scripts/* /opensearch
               chmod +x /opensearch/*.sh
 
               {{- if not $.Values.opensearch.disableTlsCertGeneration }}
@@ -150,6 +150,63 @@ spec:
               /opensearch/generate_security_config.sh "$CONFIG_SECRET_NAME" "$CONFIG_TEMPLATE_PATH" "$ENABLE_HTTP_BASIC_AUTH"
       restartPolicy: OnFailure
 ---
+# TODO(DX-99996): enable and test rotation in OpenSearch
+#   once plugins.security.ssl.certificates_hot_reload.enabled is availble.
+{{- if not (or $.Values.opensearch.disableTlsCertGeneration $.Values.opensearch.disableTlsCertRotation) }}
+# OpenSearch TLS certificate rotation.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Values.opensearch.certRotationJobName }}
+spec:
+  # On the first of every month.
+  schedule: "* * 1 * *"
+  # Limits on number of finished jobs to keep.
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      # At most two retries.
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: {{ .Values.opensearch.auxiliaryServiceAccountName }}
+          volumes:
+            - name: opensearch-config-scripts
+              configMap:
+                name: opensearch-config-scripts
+                items:
+                  - key: generate_tls_cert.sh
+                    path: generate_tls_cert.sh
+          containers:
+            - name: config-generator
+              image: {{ .Values.opensearch.preInstallJobImage }}
+              imagePullPolicy: {{ .Values.imagePullPolicy }}
+              volumeMounts:
+                - name: opensearch-config-scripts
+                  mountPath: /opensearch-config-scripts
+
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  set -e
+
+                  # Copy scripts from read-only volume and make them executable.
+                  mkdir /opensearch
+                  cp /opensearch-config-scripts/* /opensearch
+                  chmod +x /opensearch/*.sh
+
+                  # Generate TLS certificate.
+                  TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
+                  ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}
+                  CERT_FILE_NAME={{ .Values.opensearch.certificateFileName }}
+                  # Include name of the opensearch service into cert domain names.
+                  DOMAIN_NAMES={{ .Values.opensearch.clusterName }}-{{ .Values.opensearch.nodeGroup }}.{{ .Release.Namespace }}.svc.cluster.local
+                  /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$ROOT_CA_FILE_NAME" "$CERT_FILE_NAME" "$DOMAIN_NAMES"
+          # Retry on failure.
+          restartPolicy: OnFailure
+---
+{{- end }}
 # Secret with role mapping to give coordinator access to OpenSearch.
 apiVersion: v1
 kind: Secret
@@ -254,6 +311,9 @@ data:
     ######## Start OpenSearch Security Configuration ########
     # Certificate names match certificateFileName.
     plugins.security.disabled: false
+    # Enables watching changes to TLS cert files and reloading of them.
+    # TODO(DX-99996): enable it once it is released, as of 01/27/25, the image from version 2.18 didn't include it.
+    # plugins.security.ssl.certificates_hot_reload.enabled: true
     # Node-to-node TLS.
     plugins.security.ssl.transport.pemcert_filepath: certs/{{ .Values.opensearch.certificateFileName }}.pem
     plugins.security.ssl.transport.pemkey_filepath: certs/{{ .Values.opensearch.certificateFileName }}-key.pem
