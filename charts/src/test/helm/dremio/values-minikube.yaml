@@ -22,9 +22,6 @@ coordinator:
     limits:
       memory: "4100Mi"
 
-  extraStartParams: >-
-    -Ddremio.debug.sysopt.search.v2.enabled=true
-
 executor:
   resources:
     requests:
