@@ -389,6 +389,7 @@ engine:
   operator:
     image: dremio/engine-operator
     imageTag: latest
+    imagePullSecrets: []
     cpu: 0.5
     memory: 1024
     count: 1

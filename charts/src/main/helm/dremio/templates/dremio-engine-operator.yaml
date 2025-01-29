@@ -28,6 +28,8 @@ spec:
       {{- include "dremio.engine.operator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.engine.operator.tolerations" $ | nindent 6 }}
       {{- include "dremio.engine.operator.podSecurityContext" $ | nindent 6 }}
+      imagePullSecrets:
+        {{ toYaml .Values.engine.operator.imagePullSecrets | indent 8 }}
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
