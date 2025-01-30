@@ -2,31 +2,25 @@
 Engines - Coordinator Container Extra Environment Variables
 */}}
 {{- define "dremio.coordinator.engine.envs" -}}
-{{- if $.Values.engine.enabled -}}
 - name: "KUBERNETES_NAMESPACE"
   value: {{ .Release.Namespace }}
-{{- end -}}
 {{- end -}}
 
 {{/*
 Engines - Coordinator Extra Volumes
 */}}
 {{- define "dremio.coordinator.engine.volumes" -}}
-{{- if $.Values.engine.enabled -}}
 - name: dremio-engine-config
   configMap:
     name: engine-options
-{{- end -}}
 {{- end -}}
 
 {{/*
 Engines - Coordinator Container Extra Volume Mounts
 */}}
 {{- define "dremio.coordinator.engine.volume.mounts" -}}
-{{- if $.Values.engine.enabled -}}
 - name: dremio-engine-config
   mountPath: /opt/dremio/conf/engine
-{{- end -}}
 {{- end -}}
 
 {{/*

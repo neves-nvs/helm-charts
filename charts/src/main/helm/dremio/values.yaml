@@ -382,9 +382,6 @@ executor:
   #         storageClass: ""
 
 engine:
-  # Whether to enable scalable kubernetes engines for Dremio.
-  enabled: false
-
   # Specific configuration for the engine operator.
   operator:
     image: dremio/engine-operator
