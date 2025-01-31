@@ -10,7 +10,7 @@
     <groupId>com.dremio</groupId>
     <artifactId>dremio-parent</artifactId>
     <version>${revision}</version>
-    <relativePath>../oss/pom.xml</relativePath>
+    <relativePath>../../oss/pom.xml</relativePath>
   </parent>
 
   <artifactId>dremio-helm-charts</artifactId>
