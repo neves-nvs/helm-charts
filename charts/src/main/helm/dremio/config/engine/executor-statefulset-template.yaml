@@ -129,6 +129,7 @@ spec:
         - name: dremio-hive3-config
           configMap:
             name: dremio-hive3-config
+      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
     - metadata:
         name: dremio-default-executor-volume
