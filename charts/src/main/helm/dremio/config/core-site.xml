@@ -115,40 +115,6 @@
   {{- $.Values.distStorage.aws.extraProperties | nindent 4 }}
   {{- end -}}
   {{- end -}}
-  {{- if eq $.Values.distStorage.type "azure" }}
-  <!-- ADLS Configuration Section -->
-  <!-- Please read https://docs.dremio.com/data-sources/azure-data-lake-store.html for information on setting up ADLS access. -->
-  <property>
-    <name>fs.dremioAdl.impl</name>
-    <value>com.dremio.plugins.adl.store.DremioAdlFileSystem</value>
-  </property>
-  <property>
-    <name>dfs.adls.oauth2.client.id</name>
-    <description>Application ID of the registered application under Azure Active Directory.</description>
-    <value>{{ required "Azure application ID required" $.Values.distStorage.azure.credentials.applicationId }}</value>
-  </property>
-  <property>
-    <name>dfs.adls.oauth2.credential</name>
-    <description>Generated password value for the registered application.</description>
-    <value>{{ required "Azure secret value required" $.Values.distStorage.azure.credentials.secret }}</value>
-  </property>
-  <property>
-    <name>dfs.adls.oauth2.refresh.url</name>
-    <description>Azure Active Directory OAuth 2.0 Token Endpoint for registered applications.</description>
-    <value>{{ required "Azure OAuth2 token endpoint required" $.Values.distStorage.azure.credentials.oauth2Endpoint }}</value>
-  </property>
-  <property>
-    <name>dfs.adls.oauth2.access.token.provider.type</name>
-    <value>ClientCredential</value>
-  </property>
-  <property>
-    <name>fs.adl.impl.disable.cache</name>
-    <value>false</value>
-  </property>
-  {{- if $.Values.distStorage.azure.extraProperties -}}
-  {{- $.Values.distStorage.azure.extraProperties | nindent 4 }}
-  {{- end -}}
-  {{- end }}
   {{- if eq $.Values.distStorage.type "azureStorage" }}
   <!-- Azure Storage v2 Configuration Section -->
   <property>

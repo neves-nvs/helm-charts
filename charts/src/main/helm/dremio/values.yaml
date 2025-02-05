@@ -477,7 +477,6 @@ distStorage:
   #
   # local: (<21.0.0 only) Not recommended for production use. When using local, dist-caching is disabled.
   # aws: AWS S3, additional parameters required, see "aws" section.
-  # azure: ADLS Gen 1, additional parameters required, see "azure" section.
   # azureStorage: Azure Storage Gen2, additional paramters required, see "azureStorage" section.
   # gcp: Google Cloud Storage, additional parameters required, see "gcp" section.
   type: "local"
@@ -546,29 +545,6 @@ distStorage:
     #credentials:
     #  awsProfileName: "default"
     #
-    # Extra Properties
-    # Use the extra properties block to provide additional parameters to configure the distributed
-    # storage in the generated core-site.xml file.
-    #
-    #extraProperties: |
-    #  <property>
-    #    <name></name>
-    #    <value></value>
-    #  </property>
-
-  # Azure ADLS Gen 1
-  # For more details of Azure ADLS Gen 1 storage configuration, see
-  # https://docs.dremio.com/deployment/dist-store-config.html#azure-data-lake-storage-gen1
-  #
-  # datalakeStoreName: The ADLS Gen 1
-  azure:
-    datalakeStoreName: "Azure DataLake Store Name"
-    path: "/"
-    credentials:
-      applicationId: "Azure Application ID"
-      secret: "Azure Application Secret"
-      oauth2Endpoint: "Azure OAuth2 Endpoint"
-
     # Extra Properties
     # Use the extra properties block to provide additional parameters to configure the distributed
     # storage in the generated core-site.xml file.

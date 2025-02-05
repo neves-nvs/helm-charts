@@ -1394,10 +1394,9 @@ By default, this value is set to `local`.
 
 ***Note***: 'local' has been deprecated in Dremio 21.0.0+.
 
-The valid values for `distStorage.type` are `local` (not recommended, not supported in Dremio 21.0.0+), `aws`, `azure`, `azureStorage` or `gcp`. For specific configuration values for each, see the associated sections:
+The valid values for `distStorage.type` are `local` (not recommended, not supported in Dremio 21.0.0+), `aws`, `azureStorage`, or `gcp`. For specific configuration values for each, see the associated sections:
 
 * `aws` (S3): [AWS S3](#aws-s3)
-* `azure` (Azure ADLS Gen 1): [Azure ADLS Gen 1](#azure-adls-gen-1)
 * `azureStorage` (Azure Storage Gen2): [Azure Storage Gen2](#azure-storage-gen2)
 * `gcp` (Google Cloud Storage): [Google Cloud Storage](#google-cloud-storage)
 
@@ -1510,73 +1509,6 @@ distStorage:
         <value>s3.us-west-2.amazonaws.com</value>
       </property>
 [...]
-```
-
-### Azure ADLS Gen 1
-
-#### `distStorage.azure.datalakeStoreName`
-
-Type: String
-
-By default, this value is set to `Azure Datalake Store Name` and must be changed to a valid ADLS datalake store name.
-
-Specify a valid datalake store name that Dremio has write access to. For the required permissions, please see the [Azure Configuration](http://docs.dremio.com/data-sources/azure-data-lake-store.html#azure-configuration) section of the Azure Data Lake Storage Gen1 documentation for Dremio.
-
-#### `distStorage.azure.path`
-
-Type: String
-
-By default, this value is set to `/`.
-
-Dremio will write to the root path of the provided datalake store. Set this value to an alternative path if you would like Dremio to write its contents to a subdirectory.
-
-#### Credentials for Azure ADLS Gen 1
-
-##### `distStorage.azure.credentials.applicationId`
-
-Type: String
-
-By default, this value is set to `Azure Application ID` and must be changed to a valid Azure Application ID.
-
-For Dremio to authenticate to the datalake store, provide a valid application ID.
-
-##### `distStorage.azure.credentials.secret`
-
-Type: String
-
-By default, this value is set to `Azure Application Secret` and must be changed to a valid Azure Application Secret.
-
-For Dremio to authenticate to the datalake store, provide a valid secret value.
-
-##### `distStorage.azure.credentials.oauth2Endpoint`
-
-Type: String
-
-By default, this value is set to `Azure OAuth2 Endpoint` and must be changed to a valid Azure OAuth2 endpoint.
-
-For Dremio to authenticate to the datalake store, provide a valid OAuth2 endpoint.
-
-#### Advanced Configuration for Azure ADLS Gen 1
-
-##### `distStorage.azure.extraProperties`
-
-Type: String
-
-By default, this value is not set.
-
-This value can be used to specify additional properties to `core-site.xml` which is used to configure properties for the distributed storage source.
-
-For example, to disable the cache (this value should not be set in production), you can do the following:
-
-```yaml
-distStorage:
-  aws:
-    [...]
-    extraProperties: |
-      <property>
-        <name>fs.adl.impl.disable.cache</name>
-        <value>true</value>
-      </property>
 ```
 
 ### Azure Storage Gen2
