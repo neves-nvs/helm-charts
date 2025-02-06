@@ -91,9 +91,9 @@ spec:
                         effect:
                           description: Toleration effect
                           enum:
-                          - NO_EXECUTE
-                          - NO_SCHEDULE
-                          - PREFER_NO_SCHEDULE
+                          - NoExecute
+                          - NoSchedule
+                          - PreferNoSchedule
                           type: string
                         key:
                           description: Toleration key
@@ -101,8 +101,8 @@ spec:
                         operator:
                           description: Toleration operator
                           enum:
-                          - EQUAL
-                          - EXISTS
+                          - Equal
+                          - Exists
                           type: string
                         tolerationSeconds:
                           description: Toleration seconds
