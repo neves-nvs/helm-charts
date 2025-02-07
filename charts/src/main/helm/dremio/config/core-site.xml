@@ -6,7 +6,7 @@
 -->
 <configuration>
   <!-- If you are editing any content in this file, please remove lines with double curly braces around them -->
-{{- if and $.Values.distStorage.type (ne $.Values.distStorage.type "local") -}}
+{{- if $.Values.distStorage.type -}}
   {{- if eq $.Values.distStorage.type "gcp" -}}
   <!-- GCS Configuration Section -->
   <property>
