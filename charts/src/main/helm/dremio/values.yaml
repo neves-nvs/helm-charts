@@ -381,15 +381,15 @@ executor:
   #         size: 100Gi
   #         storageClass: ""
 
-engine:
+#engine:
   # Specific configuration for the engine operator.
-  operator:
-    image: dremio/engine-operator
-    imageTag: latest
-    imagePullSecrets: []
-    cpu: 0.5
-    memory: 1024
-    count: 1
+  #operator:
+    #image: dremio/engine-operator
+    #imageTag: latest
+    #imagePullSecrets: []
+    #cpu: 0.5
+    #memory: 1024
+    #count: 1
 
     # NOTE: The following options relate to the engine operator pod and not the executors created by the operator.
 

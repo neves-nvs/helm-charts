@@ -10,7 +10,7 @@ metadata:
   {{- include "dremio.engine.operator.annotations" $ | nindent 2 }}
   {{- include "dremio.engine.operator.labels" $ | nindent 2 }}
 spec:
-  replicas: {{ $.Values.engine.operator.count }}
+  replicas: {{ ((.Values.engine).operator).count | default "1" }}
   selector:
     matchLabels:
       app: engine-operator
@@ -27,17 +27,16 @@ spec:
       {{- include "dremio.engine.operator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.engine.operator.tolerations" $ | nindent 6 }}
       {{- include "dremio.engine.operator.podSecurityContext" $ | nindent 6 }}
-      imagePullSecrets:
-        {{ toYaml .Values.engine.operator.imagePullSecrets | indent 8 }}
+      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.engine.operator.image }}:{{ $.Values.engine.operator.imageTag }}
+        image: {{ ((.Values.engine).operator).image | default "dremio/engine-operator" }}:{{ ((.Values.engine).operator).imageTag | default "latest" }}
         imagePullPolicy: IfNotPresent
         resources:
           requests:
-            cpu: {{ $.Values.engine.operator.cpu }}
-            memory: {{ $.Values.engine.operator.memory }}Mi
+            cpu: {{ ((.Values.engine).operator).cpu | default "0.5"}}
+            memory: {{ ((.Values.engine).operator).memory | default "1024Mi" }}
         env:
         - name: "EXECUTOR_IMAGE"
           value: {{ $.Values.image }}:{{ $.Values.imageTag }}
@@ -151,7 +150,7 @@ roleRef:
 subjects:
   - kind: "ServiceAccount"
     namespace: {{ .Release.Namespace }}
-    name: {{ default "default" (default .Values.serviceAccount .Values.engine.operator.serviceAccount) }}
+    name: {{ default "default" (default .Values.serviceAccount ((.Values.engine).operator).serviceAccount) }}
 ---
 apiVersion: "rbac.authorization.k8s.io/v1"
 kind: "Role"
