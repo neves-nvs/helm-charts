@@ -207,4 +207,5 @@ metadata:
   name: engine-options
 data:
   engine-options.yaml: |
-    {{ .Files.Get "config/engine/engine-options.yaml" | nindent 4 }}
+    engineOptions:
+      {{- toYaml $.Values.engine.options | nindent 6 }}

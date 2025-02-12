@@ -381,7 +381,108 @@ executor:
   #         size: 100Gi
   #         storageClass: ""
 
-#engine:
+engine:
+  options:
+    #
+    # SIZES
+    # The number of pods to create for each engine replica, and the total memory to allocate to each
+    # executor pod in that replica. Note that the memory  allocated to each executor container, may
+    # be lower depending on the podReservations setting.
+    sizes:
+      - name: 2XSmall
+        cpuScaleFactor: 0.5
+        pods: 1
+        memory: 64Gi
+      - name: XSmall
+        pods: 1
+        memory: 128Gi
+      - name: Small
+        pods: 2
+        memory: 128Gi
+      - name: Medium
+        pods: 4
+        memory: 128Gi
+      - name: Large
+        pods: 8
+        memory: 128Gi
+      - name: XLarge
+        pods: 16
+        memory: 128Gi
+      - name: 2XLarge
+        pods: 32
+        memory: 128Gi
+    #
+    # TARGET CPU CAPACITIES
+    # The total number to CPUs to allocate to each executor pod. Note that the number of CPUs
+    # allocated to the executor container may be lower depending on the resourceAllocationOffsets setting.
+    targetCpuCapacities:
+      capacities:
+        - name: 16C
+          cpu: 16
+        - name: 32C
+          cpu: 32
+      defaultCapacity: 32C
+    #
+    # RESOURCE ALLOCATION OFFSETS
+    # The amount of CPU/Memory to reserve on each pod for containers other than that of the executor.
+    # Use action "reserve" to reserve pod resources for other containers (substractive), or "over-commit"
+    # to over-commit pod resources to the executor container (additive). Keys are arbitrary, used only to
+    # identify a default offset value.
+    resourceAllocationOffsets:
+      offsets:
+        - name: reserve-0-0
+          cpu: 0
+          memory: 0Gi
+          action: Reserve
+        - name: reserve-2-4
+          cpu: 2
+          memory: 4Gi
+          action: Reserve
+        - name: reserve-2-8
+          cpu: 2
+          memory: 8Gi
+          action: Reserve
+        - name: reserve-2-16
+          cpu: 2
+          memory: 16Gi
+          action: Reserve
+      defaultOffset: reserve-2-8
+    #
+    # EXECUTOR POD STORAGE OPTIONS
+    storage:
+      spillStorageSizes:
+        - name: 100GB
+          storage: 100Gi
+        - name: 250GB
+          storage: 250Gi
+        - name: 500GB
+          storage: 500Gi
+      defaultSpillStorageSize: 100GB
+      c3StorageSizes:
+        - name: 100GB
+          storage: 100Gi
+        - name: 250GB
+          storage: 250Gi
+        - name: 500GB
+          storage: 500Gi
+      defaultC3StorageSize: 100GB
+    #
+    # IDLE TIMEOUTS
+    # Periods are expressed in the ISO8601 duration format: https://en.wikipedia.org/wiki/ISO_8601#Durations.
+    idleTimeouts:
+      durations:
+        - PT2H
+        - PT1H30M
+        - PT1H
+        - PT30M
+        - PT15M
+        - PT10M
+        - PT5M
+      # This may be omitted if a default behaviour of no auto stop/start is desired.
+      defaultDuration: PT2H
+      # User value may not exceed this value.
+      maximumDuration: PT12H
+
   # Specific configuration for the engine operator.
   #operator:
     #image: dremio/engine-operator
