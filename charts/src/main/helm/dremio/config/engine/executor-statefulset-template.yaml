@@ -102,10 +102,10 @@ spec:
               name: server-fabric
             - containerPort: 45679
               name: server-conduit
-          {{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true)}}
-          - containerPort: {{ $.Values.telemetry.metrics.port }}
-            name: metrics
-          {{- end }}
+            {{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true)}}
+            - containerPort: {{ $.Values.telemetry.metrics.port }}
+              name: metrics
+            {{- end }}
       initContainers:
       - name: wait-for-zookeeper
         securityContext:
