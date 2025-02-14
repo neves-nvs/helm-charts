@@ -762,10 +762,9 @@ service:
 # Catalog server configuration
 catalog:
   image:
-    repository: dremio/dremio-ee-catalog-server
+    repository: dremio/dremio-ee-dremiocatalog-server
     tag: latest
   fullnameOverride: dremio-catalog-server
-  versionStoreType: MONGODB2
   # imagePullSecrets:
   #  - secretname
   resources:
@@ -775,44 +774,49 @@ catalog:
     limits:
       memory: "8Gi"
   service:
-    type: ClusterIP
     ports:
       - name: catalog-http
-        number: 19120
-      - name: catalog-grpc
-        number: 9000
+        port: 8181
   managementService:
-    portName: catalog-mgmt
-    portNumber: 9001
-  extraServices:
-    - type: LoadBalancer
-      nameSuffix: "-ext"
-      ports:
-        - name: catalog-http
-          number: 19120
+    ports:
+      - name: catalog-mgmt
+        port: 8182
+  # Do NOT change the persistence config unless you are using a custom image.
+  persistence:
+    type: in-memory
+  # Do NOT change the realm context config unless you are using a custom image.
+  realmContext:
+    type: none
+  # Do NOT change the authentication config unless you are using a custom image.
   authentication:
-    enabled: true
-  authorization:
-    enabled: false # Dremio Catalog uses its own authorization mechanism
-  mongodb:
-    name: dremio-catalog
-    connectionString: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
-    secret:
-      name: "mongodb"
-      username: ""
-      password: mongodb-passwords
-  catalog:
-    enabled: false
+    authenticator:
+      type: none
+    tokenService:
+      type: disabled
+  podSecurityContext:
+    # The fsGroup is used to set the group ID for the container's main process.
+    # The default value is 10001, which matches the group ID of the dremio user used in all
+    # images provided by Dremio. Change this value only if you are using a custom image.
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    # The runAsUser and runAsGroup options are used to set the user and group ID for the container's main process.
+    # The default values are 10000 and 10001, which match the user ID and group ID of the dremio user used in all
+    # images provided by Dremio. Change this value only if you are using a custom image.
+    runAsUser: 10000
+    runAsGroup: 10001
+    runAsNonRoot: true
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
   podLabels:
     app: dremio-catalog
     app-group: dremio
-  advancedConfig:
-    lakehouse.catalog.authorization.type: RBAC
-    quarkus.grpc.clients."roles".host: "dremio-master-0.dremio-cluster-pod"
-    quarkus.grpc.clients."roles".port: "45679"
-    quarkus.grpc.server.port: 9000
-    quarkus.mongodb.credentials.username: dremio
-    quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
+
 
 # Catalog Services server configuration
 catalogservices:
