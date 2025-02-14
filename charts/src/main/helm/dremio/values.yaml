@@ -1013,7 +1013,7 @@ nats:
     capabilities:
       drop:
         - ALL
-  enabled: false
+  enabled: true
   extraEnvVars:
     - name: NATS_EXTRA_ARGS # required for logs to be picked up by DDC
       value: "-l /opt/dremio/log/nats-server.log"
