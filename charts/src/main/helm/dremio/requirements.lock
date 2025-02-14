@@ -1,7 +1,7 @@
 dependencies:
-- name: polaris
-  repository: oci://us-west1-docker.pkg.dev/dremio-1093/dc-helm-repo
-  version: 0.1.0+202502031534.49c6bfc3
+- name: nessie
+  repository: https://charts.projectnessie.org/
+  version: 0.99.0
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
   version: 15.6.21
@@ -11,5 +11,5 @@ dependencies:
 - name: nats
   repository: https://charts.bitnami.com/bitnami
   version: 8.4.3
-digest: sha256:8c3b0cffe3638ea8aa2d97d7a556f2e3b6473128e9cb32a43b3aa924b495bbde
-generated: "2025-02-03T17:03:13.753186+01:00"
+digest: sha256:540ee8984849f093ee59e1eafcdc329b0dc47f3d265d67833e16f9bbc18fe444
+generated: "2025-01-27T16:02:14.422397304-07:00"

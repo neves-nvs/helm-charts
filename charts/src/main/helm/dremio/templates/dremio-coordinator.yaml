@@ -83,8 +83,8 @@ spec:
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
-            -Dservices.dremio.catalog.port={{ get (first .Values.catalog.service.ports) "port" }}
-            -Dservices.dremio.catalog.uri={{ .Values.catalog.fullnameOverride }}
+            -Dservices.lakehouse.catalog.nessie-port={{ get (index .Values.catalog.service.ports 1) "number" }}
+            -Dservices.lakehouse.catalog.nessie-uri={{ .Values.catalog.fullnameOverride }}
             -Dservices.dremiocatalog.services-port={{ get (index $.Values.catalogservices.service.ports 0) "port" }}
             -Dservices.dremiocatalog.services-uri={{ $.Values.catalogservices.name }}
             -Dservices.nats.service-name={{ .Values.nats.serviceName }}
