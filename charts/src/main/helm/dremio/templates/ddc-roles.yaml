@@ -2,7 +2,8 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
-{{- if and .Values.ddc .Values.ddc.allowCollectOnAllPods -}}
+{{- if and .Values.ddc .Values.ddc.allowCollectOnAllPods }}
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -35,9 +36,9 @@ roleRef:
   kind: Role
   name: ddc-collect-all-pods
   apiGroup: rbac.authorization.k8s.io
-{{- end -}}
+{{- end }}
 
-{{- if and .Values.ddc .Values.ddc.namespaceDiagnostics -}}
+{{- if and .Values.ddc .Values.ddc.namespaceDiagnostics }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -116,9 +117,10 @@ roleRef:
   kind: Role
   name: ddc-collect-namespace-diagnostics
   apiGroup: rbac.authorization.k8s.io
-{{- end -}}
 
-{{- if and .Values.ddc .Values.ddc.k8sClusterDiagnostic -}}
+{{- end }}
+
+{{- if and .Values.ddc .Values.ddc.k8sClusterDiagnostic }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -149,6 +151,7 @@ rules:
   verbs:
   - get
   - list
+
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -162,4 +165,4 @@ subjects:
 - kind: ServiceAccount
   name:  {{ .Values.coordinator.serviceAccount}}
   namespace: {{ .Release.Namespace }}
-{{- end -}}
+{{- end }}
