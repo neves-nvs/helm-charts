@@ -759,6 +759,30 @@ service:
 # imagePullSecrets:
 #  - secretname
 
+# ddc is for the integrated Dremio Diagnostic Collection tool that collects logs and other diagnostic information
+# from the Dremio cluster. By default it only will capture logs for the master coordinator. Enable the settings below
+# to capture data from all pods in the Dremio cluster and diagnostic information for the Kubernetes namespace and cluster.
+# See https://github.com/dremio/dremio-diagnostic-collector for more details.
+ddc:
+
+  # allows DDC to run not only on the master coordinator but on all pods in the namespace
+  # this will do the following:
+  # - run ddc local-collect on all executors and coordinators
+  # - retrieve logs from all pods in the namespace (equivalent of the kubectl logs command with and without --previous)
+  allowCollectOnAllPods: true
+
+  # Enable the following flag to enable Dremio's Kubernetes namespace diagnostics
+  # this will capture information for the following: persistentvolumeclaims, services, configmaps, limitranges,
+  # endpoints, statefulsets, deployments, daemonsets, replicasets, poddisruptionbudgets, resourcequotas,
+  # events, jobs, cronjobs, horizontalpodautoscalers
+  namespaceDiagnostics: true
+
+  # Enable the following flag to enable Dremio's Kubernetes cluster diagnostic feature.
+  # this requires glocal cluster roles and cluster role binding and will allow Dremio to capture
+  # extensive diagnostics information about the Kubernetes cluster. This collects information for the following:
+  # nodes, priorityclasses, storageclasses, persistentvolumes
+  k8sClusterDiagnostic: false
+  
 # Catalog server configuration
 catalog:
   image:
