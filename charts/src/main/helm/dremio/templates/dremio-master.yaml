@@ -215,6 +215,9 @@ spec:
         command: ["/opt/dremio/bin/dremio-admin"]
         args:
         - "upgrade"
+        env:
+        - name: DREMIO_HELM_VERSION
+          value: "{{ .Chart.Version }}"
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
         securityContext:
