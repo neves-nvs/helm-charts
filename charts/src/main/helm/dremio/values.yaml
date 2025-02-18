@@ -17,7 +17,7 @@
 # will potentially cause Dremio to upgrade versions
 # automatically during redeployments and may negatively impact
 # the cluster.
-image: dremio/dremio-ee
+image: quay.io/dremio/dremio-ee
 imageTag: latest
 imagePullPolicy: IfNotPresent
 
@@ -786,7 +786,7 @@ ddc:
 # Catalog server configuration
 catalog:
   image:
-    repository: dremio/dremio-ee-catalog-server
+    repository: quay.io/dremio/dremio-ee-catalog-server
     tag: latest
   fullnameOverride: dremio-catalog-server
   versionStoreType: MONGODB2
@@ -842,7 +842,7 @@ catalog:
 catalogservices:
   enabled: false
   image:
-    repository: dremio/dremio-ee-dremiocatalog-catalog-services-server
+    repository: quay.io/dremio/dremio-ee-dremiocatalog-catalog-services-server
     tag: latest
   name: dremio-catalog-services-server
   replicas: 1
@@ -897,7 +897,7 @@ opensearch:
 
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
-  preInstallJobImage: dremio/dremio-ee-search-init:latest
+  preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
   auxiliaryServiceAccountName: dremio-opensearch-aux
   preInstallImagePullSecrets: []
   tlsCertsSecretName: opensearch-tls-certs
@@ -916,7 +916,7 @@ opensearch:
 
   # This is used in coordinator to get model config files. Note: the same
   # image is passed to OpenSearch to copy models.
-  dremioSearchModelsImage: dremio/dremio-ee-search-models:latest
+  dremioSearchModelsImage: quay.io/dremio/dremio-ee-search-models:latest
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # After initial installation, this value can only be changed via securityadmin.sh
@@ -985,7 +985,7 @@ opensearch:
     # Copy models for use in open search. Note: the same image
     # is passed to coordinator to copy model configs.
     - name: copy-models
-      image: dremio/dremio-ee-search-models:latest
+      image: quay.io/dremio/dremio-ee-search-models:latest
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
