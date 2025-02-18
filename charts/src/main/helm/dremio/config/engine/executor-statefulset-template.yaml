@@ -95,6 +95,8 @@ spec:
               value: "0"
             - name: DREMIO_LOG_DIR
               value: "/opt/dremio/data/log"
+            - name: DREMIO_HELM_VERSION
+              value: "{{ .Chart.Version }}"
           command: [ "/opt/dremio/bin/dremio" ]
           args: [ "start-fg" ]
           ports:
