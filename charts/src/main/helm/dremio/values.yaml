@@ -482,6 +482,14 @@ engine:
       defaultDuration: PT2H
       # User value may not exceed this value.
       maximumDuration: PT12H
+    #
+    # DEFAULT EXECUTOR POD METADATA
+    # The default Kubernetes metadata to apply to executor pods
+    #defaultExecutorPodMetadata:
+    #  labels:
+    #  annotations:
+    #  nodeSelectors:
+    #  tolerations:
 
   # Specific configuration for the engine operator.
   #operator:
