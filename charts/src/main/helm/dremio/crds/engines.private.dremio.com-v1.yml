@@ -6,39 +6,43 @@
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: dremioreplicas.dremio.com
+  name: engines.private.dremio.com
 spec:
-  group: dremio.com
+  group: private.dremio.com
   names:
-    kind: DremioReplica
-    plural: dremioreplicas
-    singular: dremioreplica
+    kind: Engine
+    plural: engines
+    singular: engine
   scope: Namespaced
   versions:
   - additionalPrinterColumns:
-    - jsonPath: .spec.c3Storage
-      name: C3_STORAGE
-      priority: 3
-      type: string
-    - jsonPath: .spec.executorCpu
-      name: EXECUTOR_CPU
+    - jsonPath: .spec.c3StorageSize
+      name: C3_STORAGE_SIZE
       priority: 2
       type: string
-    - jsonPath: .spec.executorMemory
-      name: EXECUTOR_MEMORY
+    - jsonPath: .spec.maxReplicas
+      name: MAX_REPLICAS
       priority: 2
-      type: string
-    - jsonPath: .spec.executors
-      name: EXECUTORS
-      priority: 1
       type: integer
-    - jsonPath: .spec.imageName
-      name: IMAGE_NAME
+    - jsonPath: .spec.minReplicas
+      name: MIN_REPLICAS
+      priority: 2
+      type: integer
+    - jsonPath: .spec.resourceAllocationOffset
+      name: RESOURCE_ALLOCATION_OFFSET
+      priority: 1
+      type: string
+    - jsonPath: .spec.size
+      name: SIZE
+      priority: 1
+      type: string
+    - jsonPath: .spec.spillStorageSize
+      name: SPILL_STORAGE_SIZE
       priority: 2
       type: string
-    - jsonPath: .spec.spillStorage
-      name: SPILL_STORAGE
-      priority: 3
+    - jsonPath: .spec.targetCpuCapacity
+      name: TARGET_CPU_CAPACITY
+      priority: 1
       type: string
     - jsonPath: .status.state
       name: STATE
@@ -50,16 +54,9 @@ spec:
         properties:
           spec:
             properties:
-              c3Storage:
-                description: C3 storage request for each executor. A resource request
-                  Quantity.
-                type: string
-              executorCpu:
-                description: Cpu request for each executor. A resource request Quantity.
-                type: string
-              executorMemory:
-                description: Memory request for each executor. A resource request
-                  Quantity.
+              c3StorageSize:
+                description: C3 storage size identifier. Applies a per-executor storage
+                  request.
                 type: string
               executorPodMetadata:
                 description: Kubernetes metadata to apply to the executor pods.
@@ -108,39 +105,67 @@ spec:
                       type: object
                     type: array
                 type: object
-              executors:
-                description: Number of executors per replica.
-                type: integer
-              imageName:
-                description: Executor image name.
+              idleTimeout:
+                description: Period of inactivity after which the engine will be stopped
+                  (an ISO-8601 duration).
                 type: string
-              spillStorage:
-                description: Spill storage request for each executor. A resource request
-                  Quantity.
+              maxReplicas:
+                description: Maximum number of replicas that can comprise this engine.
+                maximum: 1.0
+                minimum: 0.0
+                type: integer
+              minReplicas:
+                description: Minimum number of replicas that can comprise this engine.
+                maximum: 1.0
+                minimum: 0.0
+                type: integer
+              resourceAllocationOffset:
+                description: Resource allocation offset identifier. Applies an executor
+                  resource request adjustment with respect to pod resource request.
+                type: string
+              size:
+                description: Engine size identifier. Applies a replica executor count
+                  and executor memory request.
+                type: string
+              spillStorageSize:
+                description: Spill storage size identifier. Applies a per-executor
+                  storage request.
+                type: string
+              targetCpuCapacity:
+                description: Executor cpu request identifier. Applies a per-pod cpu
+                  request.
                 type: string
             required:
-            - c3Storage
-            - executorCpu
-            - executorMemory
-            - executors
-            - imageName
-            - spillStorage
+            - c3StorageSize
+            - maxReplicas
+            - minReplicas
+            - resourceAllocationOffset
+            - size
+            - spillStorageSize
+            - targetCpuCapacity
             type: object
           status:
             properties:
               message:
-                description: Description of the current state of the replica
+                description: Description of the current state of the engine
                 type: string
               observedGeneration:
                 type: integer
               reason:
-                description: Reason for the current state of the replica
+                description: Reason for the current state of the engine
                 type: string
-              runningExecutors:
-                description: Number of executors running in the running state
-                type: integer
+              replicas:
+                description: Replicas comprising this engine.
+                items:
+                  properties:
+                    engineId:
+                      type: string
+                    replicaId:
+                      type: string
+                  type: object
+                type: array
               state:
-                description: Current state of the replica
+                description: Current state of the engine
                 enum:
                 - FAILED
                 - RUNNING

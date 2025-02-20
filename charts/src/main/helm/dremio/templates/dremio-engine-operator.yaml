@@ -88,14 +88,11 @@ metadata:
   name: "engine-operator-role"
 rules:
   - apiGroups:
-      - "dremio.com"
+      - "private.dremio.com"
     resources:
-      - "dremioengines"
-      - "dremioengines/status"
-      - "dremioengines/finalizers"
-      - "dremioreplicas"
-      - "dremioreplicas/status"
-      - "dremioreplicas/finalizers"
+      - "engines"
+      - "engines/status"
+      - "engines/finalizers"
     verbs:
       - "get"
       - "list"
@@ -136,6 +133,7 @@ rules:
       - "get"
       - "list"
       - "delete"
+      - "deletecollection"
 ---
 apiVersion: "rbac.authorization.k8s.io/v1"
 kind: "RoleBinding"
@@ -158,12 +156,10 @@ metadata:
   name: "engine-coordinator-role"
 rules:
   - apiGroups:
-      - "dremio.com"
+      - "private.dremio.com"
     resources:
-      - "dremioengines"
-      - "dremioengines/status"
-      - "dremioreplicas"
-      - "dremioreplicas/status"
+      - "engines"
+      - "engines/status"
     verbs:
       - "get"
       - "list"
