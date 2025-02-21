@@ -1070,8 +1070,7 @@ nats:
 telemetry:
   # When enabled telemetry data is posted to dremio
   enabled: true
-  server: telemetry.app.drem.io:80
-  insecure: true
+  endpoint: observability.dremio.com:443
   metrics:
     port: "9090"
     scrapeInterval:

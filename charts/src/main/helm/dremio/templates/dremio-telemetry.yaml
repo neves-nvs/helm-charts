@@ -3,7 +3,7 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
-{{- if and $.Values.telemetry (eq $.Values.telemetry.enabled true) -}}
+{{- if $.Values.telemetry.enabled -}}
 # Service Account
 apiVersion: v1
 kind: ServiceAccount
@@ -115,7 +115,6 @@ spec:
       containers:
       - name: otelcollector
         image: {{ $.Values.telemetry.image }}
-        imagePullPolicy: "IfNotPresent"
         resources:
           limits:
             cpu: {{ $.Values.telemetry.resources.limits.cpu }}
@@ -124,25 +123,14 @@ spec:
             cpu: {{ $.Values.telemetry.resources.requests.cpu }}
             memory: {{ $.Values.telemetry.resources.requests.memory }}
         volumeMounts:
-          - name: telemetry-config
-            mountPath: /opt/dremio/conf
-        command: ["/otelcol-contrib"]
-        args: [
-          "--config",
-          "/opt/dremio/conf/dremio-telemetry.yaml"
-        ]
+          - name: config
+            mountPath: /etc/otelcol-contrib/config.yaml
+            subPath: config.yaml
         env:
-        - name: CONTAINER_NAME
-          value: "telemetry-collector"
         - name: NAMESPACE_ID
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        # TODO: populate from kubernetes environment of values yaml!       
-        - name: DREMIO_LICENSE_ID
-          value: "OWRiOTk1OWQtMDMxYi00MjI4LWFjNTYtYTEzYTBkNGUxNzMx"              
-        - name: DREMIO_CLUSTER_ID
-          value: "9db9959d-031b-4228-ac56-a13a0d4e1731"              
         ports:
         - name: grpc-otlp
           containerPort: 4317
@@ -166,7 +154,7 @@ spec:
           failureThreshold: 4
       serviceAccountName: telemetry-collector
       volumes:
-        - name: telemetry-config
+        - name: config
           configMap: 
             name: dremio-telemetry-config
 ---

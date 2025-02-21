@@ -213,11 +213,8 @@ processors:
 
 exporters:
   otlp:
-    endpoint: {{ $.Values.telemetry.server }}
+    endpoint: {{ $.Values.telemetry.endpoint }}
     compression: snappy
-    headers:
-      X-Dremio-LicenseID: "${env:DREMIO_LICENSE_ID}"
-      X-Dremio-ClusterID: "${env:DREMIO_CLUSTER_ID}"
     {{- if $.Values.telemetry.insecure }}
     tls:
       insecure: true
