@@ -47,6 +47,7 @@ kind: ConfigMap
 metadata:
   name: dremio-telemetry-config
 data:
-  {{- tpl ($.Files.Glob "config/telemetry/*").AsConfig . | nindent 2 }}
+  config.yaml: |
+    {{ tpl ($.Files.Get "config/telemetry/config.yaml") . | nindent 4 }}
 ---
 {{- end }}
