@@ -790,7 +790,7 @@ ddc:
   # extensive diagnostics information about the Kubernetes cluster. This collects information for the following:
   # nodes, priorityclasses, storageclasses, persistentvolumes
   k8sClusterDiagnostic: false
-  
+
 # Catalog server configuration
 catalog:
   image:
@@ -903,6 +903,11 @@ mongodb:
 opensearch:
   enabled: true
 
+  image:
+    repository: dremio/dremio-ee-search-opensearch
+    # Opensearch requires tag to follow semver, so latest cannot be used.
+    tag: 2.19.0
+
   # Pre-install hook job parameters.
   preInstallJobName: opensearch-pre-install
   preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
@@ -921,10 +926,6 @@ opensearch:
   # Coordinator volume for opensearch.
   dremioOpenSearchVolume: dremio-opensearch
   dremioOpenSearchMountPath: /opt/dremio/opensearch
-
-  # This is used in coordinator to get model config files. Note: the same
-  # image is passed to OpenSearch to copy models.
-  dremioSearchModelsImage: quay.io/dremio/dremio-ee-search-models:latest
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # After initial installation, this value can only be changed via securityadmin.sh
@@ -972,8 +973,6 @@ opensearch:
     - name: opensearch-config
       configMap:
         name: opensearch-config
-    - name: custom-models
-      emptyDir: {}
   extraVolumeMounts:
     - name: certs
       mountPath: /usr/share/opensearch/config/certs
@@ -984,34 +983,6 @@ opensearch:
     - name: opensearch-config
       mountPath: /usr/share/opensearch/config/opensearch.yml
       subPath: opensearch.yml
-    - name: custom-models
-      # Directory where init container copies all models from /models.
-      mountPath: /usr/share/opensearch/data/custom_models
-
-  # Extra init containers.
-  extraInitContainers:
-    # Copy models for use in open search. Note: the same image
-    # is passed to coordinator to copy model configs.
-    - name: copy-models
-      image: quay.io/dremio/dremio-ee-search-models:latest
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-      command:
-        - sh
-        - -c
-        - |
-          #!/usr/bin/env bash
-          echo "Copying models"
-          cp -r models/* /usr/share/opensearch/data/custom_models/
-          echo "Done copying models with exit code: $?"
-          # List all files.
-          find /usr/share/opensearch/data/custom_models/
-      volumeMounts:
-        - name: custom-models
-          mountPath: /usr/share/opensearch/data/custom_models
-
 
   securityConfig:
     # Secret with securiuty config.
