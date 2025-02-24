@@ -72,6 +72,9 @@ spec:
           value: >-
             {{- include "dremio.executor.extraStartParams" (list $ $engineName) | nindent 12 -}}
             {{- include "dremio.executor.gracefulShutdownParams" (list $ $engineName) | nindent 12 }}
+            {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
+            -Dservices.lakehouse.catalog.nessie-port={{ include "dremio.catalog.ports.grpc" $ }}
+            -Dservices.lakehouse.catalog.nessie-uri=dremio-catalog-server
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=false
             -Dservices.coordinator.master.enabled=false
@@ -79,10 +82,6 @@ spec:
             -Dservices.executor.enabled=true
             -Dservices.conduit.port=45679
             -Dservices.node-tag={{ $engineName }}
-            -Dservices.lakehouse.catalog.nessie-port={{ get (index $.Values.catalog.service.ports 1) "number" }}
-            -Dservices.lakehouse.catalog.nessie-uri={{ $.Values.catalog.fullnameOverride }}
-            -Dservices.dremiocatalog.services-port={{ get (index $.Values.catalogservices.service.ports 0) "port" }}
-            -Dservices.dremiocatalog.services-uri={{ $.Values.catalogservices.name }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

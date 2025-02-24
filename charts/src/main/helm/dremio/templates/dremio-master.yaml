@@ -154,7 +154,9 @@ spec:
           {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
         image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
-        command: ["sh", "-c", "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
+        command: ["sh",
+                  "-c",
+                  "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
       - name: wait-for-zookeeper-and-nats
         image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
@@ -234,7 +236,16 @@ spec:
         - name: dremio-tls-secret-ui
           mountPath: /dremio-tls-secret
         command: ["/usr/bin/openssl"]
-        args: ["pkcs12", "-export", "-inkey", "/dremio-tls-secret/tls.key", "-in", "/dremio-tls-secret/tls.crt", "-out", "/opt/dremio/tls/ui.pkcs12", "-passout", "pass:"]
+        args: ["pkcs12",
+               "-export",
+               "-inkey",
+               "/dremio-tls-secret/tls.key",
+               "-in",
+               "/dremio-tls-secret/tls.crt",
+               "-out",
+               "/opt/dremio/tls/ui.pkcs12",
+               "-passout",
+               "pass:"]
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
@@ -248,7 +259,16 @@ spec:
         - name: dremio-tls-secret-client
           mountPath: /dremio-tls-secret
         command: ["/usr/bin/openssl"]
-        args: ["pkcs12", "-export", "-inkey", "/dremio-tls-secret/tls.key", "-in", "/dremio-tls-secret/tls.crt", "-out", "/opt/dremio/tls/client.pkcs12", "-passout", "pass:"]
+        args: ["pkcs12",
+               "-export",
+               "-inkey",
+               "/dremio-tls-secret/tls.key",
+               "-in",
+               "/dremio-tls-secret/tls.crt",
+               "-out",
+               "/opt/dremio/tls/client.pkcs12",
+               "-passout",
+               "pass:"]
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
@@ -262,7 +282,16 @@ spec:
         - name: dremio-tls-secret-flight
           mountPath: /dremio-tls-secret
         command: ["/usr/bin/openssl"]
-        args: ["pkcs12", "-export", "-inkey", "/dremio-tls-secret/tls.key", "-in", "/dremio-tls-secret/tls.crt", "-out", "/opt/dremio/tls/flight.pkcs12", "-passout", "pass:"]
+        args: ["pkcs12",
+               "-export",
+               "-inkey",
+               "/dremio-tls-secret/tls.key",
+               "-in",
+               "/dremio-tls-secret/tls.crt",
+               "-out",
+               "/opt/dremio/tls/flight.pkcs12",
+               "-passout",
+               "pass:"]
       {{- end }}
       volumes:
       - name: dremio-config
@@ -310,7 +339,7 @@ spec:
             path: tls.crt
       {{- end }}
       {{- if $.Values.opensearch.enabled }}
-      # TODO: Do these values need to be configurable?
+      # TODO: Do these values need to be in values.yaml
       - name: {{ .Values.opensearch.tlsCertsSecretName }}
         secret:
           secretName: {{ .Values.opensearch.tlsCertsSecretName }}

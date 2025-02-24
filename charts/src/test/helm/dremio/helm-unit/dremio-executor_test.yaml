@@ -240,4 +240,16 @@ tests:
       - equal:
           path: spec.template.spec.initContainers[0].imagePullPolicy
           value: Always
-
+  - it: catalogservices should be disabled by default (JVM options excluded)
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
+  - it: JVM options for catalogservices should be included when feature is enabled
+    set:
+      catalogservices:
+        enabled: true
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
