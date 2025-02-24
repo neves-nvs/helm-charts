@@ -75,6 +75,7 @@ coordinator:
     seccompProfile:
       type: RuntimeDefault
 
+  # TODO (DX-100673): Should securityContext be in values.yaml?
   # Security Context for all Dremio coordinator containers.
   securityContext:
     allowPrivilegeEscalation: false
@@ -806,6 +807,7 @@ catalog:
       memory: "8Gi"
     limits:
       memory: "8Gi"
+  # TODO: service, managementService and extraServices blocks might be redundant and can be removed
   service:
     type: ClusterIP
     ports:
@@ -846,12 +848,15 @@ catalog:
     quarkus.mongodb.credentials.username: dremio
     quarkus.oidc.jwks-path: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
 
+# TODO (DX-100672): catalogservices should be camel cased
+# TODO (DX-100650): add comments describing each config
 # Catalog Services server configuration
 catalogservices:
   enabled: false
   image:
     repository: quay.io/dremio/dremio-ee-dremiocatalog-catalog-services-server
     tag: latest
+  # TODO (DX-100648): 'name' won't be needed
   name: dremio-catalog-services-server
   replicas: 1
   resources:
@@ -860,6 +865,7 @@ catalogservices:
       memory: "8Gi"
     limits:
       memory: "8Gi"
+  # TODO (DX-100648): 'service' won't be needed
   service:
     type: ClusterIP
     ports:
@@ -921,6 +927,7 @@ opensearch:
   disableTlsCertGeneration: false
   # TODO(DX-99996): remove this flag once opensearch rotation is enabled.
   disableTlsCertRotation: true
+  # TODO: Do we need these paths in values.yaml?
   # The certificate directory in dremio container.
   dremioCertsMountPath: /opt/dremio/opensearch/tls
   # Coordinator volume for opensearch.

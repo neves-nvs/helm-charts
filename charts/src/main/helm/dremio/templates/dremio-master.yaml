@@ -72,6 +72,7 @@ spec:
           mountPath: /opt/dremio/tls
         {{- end }}
         {{- if $.Values.opensearch.enabled }}
+        # TODO: Do these volumes need to be configurable in values.yaml?
         - name: {{ .Values.opensearch.dremioOpenSearchVolume }}
           mountPath: {{ .Values.opensearch.dremioOpenSearchMountPath }}
         - name: {{ .Values.opensearch.tlsCertsSecretName }}
@@ -88,16 +89,15 @@ spec:
           value: >-
             {{- include "dremio.coordinator.extraStartParams" $ | nindent 12 -}}
             {{- include "dremio.coordinator.search.enabled" $ | nindent 12 -}}
+            {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
+            -Dservices.lakehouse.catalog.nessie-port={{ include "dremio.catalog.ports.grpc" $ }}
+            -Dservices.lakehouse.catalog.nessie-uri=dremio-catalog-server
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=true
             -Dservices.coordinator.master.enabled=true
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
-            -Dservices.lakehouse.catalog.nessie-port={{ get (index .Values.catalog.service.ports 1) "number" }}
-            -Dservices.lakehouse.catalog.nessie-uri={{ .Values.catalog.fullnameOverride }}
-            -Dservices.dremiocatalog.services-port={{ get (index $.Values.catalogservices.service.ports 0) "port" }}
-            -Dservices.dremiocatalog.services-uri={{ $.Values.catalogservices.name }}
             -Dservices.nats.service-name={{ .Values.nats.serviceName }}
             -Dservices.nats.service-port={{ .Values.nats.servicePort }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
@@ -310,6 +310,7 @@ spec:
             path: tls.crt
       {{- end }}
       {{- if $.Values.opensearch.enabled }}
+      # TODO: Do these values need to be configurable?
       - name: {{ .Values.opensearch.tlsCertsSecretName }}
         secret:
           secretName: {{ .Values.opensearch.tlsCertsSecretName }}
