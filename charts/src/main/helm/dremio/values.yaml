@@ -199,7 +199,7 @@ executor:
   # Engines
   # Engine names must be 47 characters or less and be lowercase alphanumeric characters or '-'.
   # Note: The number of executor pods will be the length of the array below * count.
-  engines: ["default"]
+  engines: []
   count: 3
 
   # Executor volume size.

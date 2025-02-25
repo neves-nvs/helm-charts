@@ -5,6 +5,8 @@
 suite: Dremio EE Helm Chart.Executor Horizontal Pod Autoscaler Tests
 templates:
   - dremio-hpa.yaml
+set:
+  executor.engines: ["default"]
 tests:
   - it: HPA template should not render by default
     asserts:

@@ -23,6 +23,7 @@ coordinator:
       memory: "4100Mi"
 
 executor:
+  engines: ["default"]
   resources:
     requests:
       cpu: 200m
