@@ -26,3 +26,11 @@ Catalog Services - Dremio Catalog Services JVM Options
 -Dservices.dremiocatalog.services-uri=dremio-catalog-services-server
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog Server JVM Options
+*/}}
+{{- define "dremio.catalog.java.options" -}}
+-Dservices.dremio.catalog.port={{ get (first .Values.catalog.service.ports) "port" }}
+-Dservices.dremio.catalog.uri={{ .Values.catalog.fullnameOverride }}
+{{- end -}}

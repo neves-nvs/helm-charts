@@ -7,9 +7,14 @@
 # Then commit the changes, including those to the requirements.lock file.
 dependencies:
 
-  - name: nessie
-    version: 0.99.0
-    repository: https://charts.projectnessie.org/
+  # This subchart requires login to Artifact Registry!
+  # See https://cloud.google.com/artifact-registry/docs/helm/authentication
+  # This is a temporary hosting location for the Polaris subchart.
+  # TODO switch to the official Polaris Helm repo, if available, or else to Quay.io before GA.
+  # See https://dremio.atlassian.net/browse/DX-100390.
+  - name: polaris
+    version: 0.1.0+202502031534.49c6bfc3
+    repository: oci://us-west1-docker.pkg.dev/dremio-1093/dc-helm-repo
     alias: catalog
 
   # https://github.com/bitnami/charts/blob/mongodb/15.6.21/bitnami/mongodb/Chart.yaml

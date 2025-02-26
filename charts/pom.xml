@@ -24,6 +24,7 @@
     <helm.chart.version>${project.version}</helm.chart.version>
     <helm.chart.name>dremio</helm.chart.name>
     <owner>Dremio Corporation</owner>
+    <helm.lint.phase>none</helm.lint.phase>
     <helm.unit.phase>none</helm.unit.phase>
     <helm.unit.success.code>0</helm.unit.success.code>
   </properties>
@@ -93,6 +94,10 @@
           </propertyReplacement>
         </configuration>
         <executions>
+          <!--
+          Helm lint is disabled by default. To lint locally (from the repository root):
+          ./mvnw clean process-sources -pl charts -Phelm
+          -->
           <execution>
             <id>lint-dremio-chart</id>
             <goals>
@@ -100,7 +105,7 @@
               <goal>lint</goal>
               <goal>template</goal>
             </goals>
-            <phase>process-sources</phase>
+            <phase>${helm.lint.phase}</phase>
             <configuration>
               <chartName>${helm.chart.name}</chartName>
               <chartFolder>target/helm-preprocessing/${helm.chart.name}</chartFolder>
@@ -126,7 +131,7 @@
       brew install helm
       helm plugin install https://github.com/helm-unittest/helm-unittest.git
       Helm Unit tests are disabled by default. To run the Helm Unit tests locally (from the repository root):
-      ./mvnw clean test -pl charts -Phelm-unit
+      ./mvnw clean test -pl charts -Phelm
       To manually run helm-unit on the Dremio EE chart:
       helm unittest -f '../../../test/helm/dremio/helm-unit/*_test.yaml' charts/src/main/helm/dremio
       -->
@@ -166,13 +171,14 @@
   </build>
   <profiles>
     <profile>
-      <id>helm-unit</id>
+      <id>helm</id>
       <activation>
         <property>
           <name>env.CI</name>
         </property>
       </activation>
       <properties>
+        <helm.lint.phase>process-sources</helm.lint.phase>
         <helm.unit.phase>test</helm.unit.phase>
       </properties>
     </profile>
