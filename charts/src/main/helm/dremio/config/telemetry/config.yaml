@@ -207,6 +207,9 @@ receivers:
           regex: ([^:]+)(?::\d+)?;(\d+)
           replacement: $1:$2
           target_label: __address__
+        - source_labels: [__meta_kubernetes_pod_container_init]
+          regex: true
+          action: drop
 
 processors:
   batch: {}
