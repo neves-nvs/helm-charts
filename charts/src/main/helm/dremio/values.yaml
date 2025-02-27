@@ -797,37 +797,16 @@ catalog:
   image:
     repository: quay.io/dremio/dremio-ee-catalog-server
     tag: latest
-  fullnameOverride: dremio-catalog-server
-  # imagePullSecrets:
-  #  - secretname
+  imagePullSecrets: []
+  replicas: 1
+  serviceAccount: dremio-catalog-server
+  extraEnv: []
   resources:
     requests:
       cpu: "4"
       memory: "8Gi"
     limits:
       memory: "8Gi"
-  # TODO: service, managementService and extraServices blocks might be redundant and can be removed
-  service:
-    ports:
-      - name: catalog-http
-        port: 8181
-  managementService:
-    ports:
-      - name: catalog-mgmt
-        port: 8182
-  # Do NOT change the persistence config unless you are using a custom image.
-  persistence:
-    type: in-memory
-  # Do NOT change the realm context config unless you are using a custom image.
-  realmContext:
-    type: none
-  # Do NOT change the authentication config unless you are using a custom image.
-  authentication:
-    authenticator:
-      # Authentication is handled before requests hit the Dremio Catalog server.
-      type: none
-    tokenService:
-      type: disabled
   podSecurityContext:
     # The fsGroup is used to set the group ID for the container's main process.
     # The default value is 10001, which matches the group ID of the dremio user used in all
@@ -835,7 +814,7 @@ catalog:
     fsGroup: 10001
     seccompProfile:
       type: RuntimeDefault
-  containerSecurityContext:
+  securityContext:
     # The runAsUser and runAsGroup options are used to set the user and group ID for the container's main process.
     # The default values are 10000 and 10001, which match the user ID and group ID of the dremio user used in all
     # images provided by Dremio. Change this value only if you are using a custom image.
@@ -848,13 +827,6 @@ catalog:
     capabilities:
       drop:
         - ALL
-  podLabels:
-    app: dremio-catalog
-    app-group: dremio
-  advancedConfig:
-    quarkus.mongodb.database: dremio-catalog
-    quarkus.mongodb.connection-string: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
-
 
 # TODO (DX-100672): catalogservices should be camel cased
 # TODO (DX-100650): add comments describing each config
@@ -862,7 +834,7 @@ catalog:
 catalogservices:
   enabled: false
   image:
-    repository: quay.io/dremio/dremio-ee-dremiocatalog-catalog-services-server
+    repository: quay.io/dremio/dremio-ee-catalog-services-server
     tag: latest
   # TODO (DX-100648): 'name' won't be needed
   name: dremio-catalog-services-server

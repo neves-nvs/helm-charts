@@ -6,6 +6,5 @@ Files in this Helm chart are confidential and private property.
 This Helm chart includes the following sub-charts, released under the
 Apache License, Version 2.0 (SPDX-License-Identifier: APACHE-2.0):
 
-- Project Nessie Helm Chart: https://charts.projectnessie.org
 - Bitnami MongoDB Helm Chart: https://github.com/bitnami/charts/tree/main/bitnami/mongodb
 - OpenSearch Helm Chart: https://opensearch-project.github.io/helm-charts/

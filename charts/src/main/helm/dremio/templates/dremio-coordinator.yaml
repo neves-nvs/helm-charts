@@ -79,7 +79,7 @@ spec:
             {{- include "dremio.coordinator.extraStartParams" $ | nindent 12 -}}
             {{- include "dremio.coordinator.search.enabled" $ | nindent 12 -}}
             {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
-            {{- include "dremio.catalog.java.options" $ | nindent 12 }}
+            {{- include "dremio.catalog.internal.java.options" $ | nindent 12 }}
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=true
             -Dservices.coordinator.master.enabled=false

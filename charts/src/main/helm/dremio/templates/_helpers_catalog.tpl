@@ -11,9 +11,30 @@ Catalog - Dremio Catalog GRPC Port
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog Management Port
+Catalog - Dremio Catalog - Internal - HTTP Port
 */}}
-{{- define "dremio.catalog.ports.mgmt" -}}
+{{- define "dremio.catalog.internal.ports.http" -}}
+9181
+{{- end -}}
+
+{{/*
+Catalog - Dremio Catalog - External - HTTP Port
+*/}}
+{{- define "dremio.catalog.external.ports.http" -}}
+8181
+{{- end -}}
+
+{{/*
+Catalog - Dremio Catalog - Internal - Management Port
+*/}}
+{{- define "dremio.catalog.internal.ports.mgmt" -}}
+9001
+{{- end -}}
+
+{{/*
+Catalog - Dremio Catalog - External - Management Port
+*/}}
+{{- define "dremio.catalog.external.ports.mgmt" -}}
 9001
 {{- end -}}
 
@@ -28,9 +49,9 @@ Catalog Services - Dremio Catalog Services JVM Options
 {{- end -}}
 
 {{/*
-Catalog Server - Dremio Catalog Server JVM Options
+Catalog Server - Dremio Catalog - Internal - Server JVM Options
 */}}
-{{- define "dremio.catalog.java.options" -}}
--Dservices.dremio.catalog.port={{ get (first .Values.catalog.service.ports) "port" }}
--Dservices.dremio.catalog.uri={{ .Values.catalog.fullnameOverride }}
+{{- define "dremio.catalog.internal.java.options" -}}
+-Dservices.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
+-Dservices.dremio.catalog.uri=dremio-catalog-server
 {{- end -}}

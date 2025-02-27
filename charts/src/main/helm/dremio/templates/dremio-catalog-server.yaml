@@ -1,0 +1,151 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+{{- if not ( lookup "v1" "ServiceAccount" .Release.Namespace .Values.catalog.serviceAccount ) }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.catalog.serviceAccount }}
+  annotations:
+    helm.sh/resource-policy: keep
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dremio-catalog-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: dremio
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app: dremio-catalog
+    app-group: dremio
+spec:
+  replicas: {{ .Values.catalog.replicas }}
+  selector:
+    matchLabels:
+      app: dremio-catalog
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dremio
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app: dremio-catalog
+        app-group: dremio
+    spec:
+      {{- if .Values.catalog.imagePullSecrets }}
+      imagePullSecrets:
+      {{- range .Values.catalog.imagePullSecrets }}
+        - name: {{ . | quote }}
+      {{- end }}
+      {{- end }}
+      serviceAccountName: {{ .Values.catalog.serviceAccount }}
+      {{- if .Values.catalog.podSecurityContext }}
+      securityContext:
+        {{- tpl (toYaml .Values.catalog.podSecurityContext) . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- if .Values.catalog.securityContext }}
+          securityContext:
+            {{- tpl (toYaml .Values.catalog.securityContext) . | nindent 12 }}
+          {{- end }}
+          image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . | default .Chart.Version }}"
+          imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
+          env:
+            - name: quarkus.http.port
+              value: "{{ include "dremio.catalog.internal.ports.http" $ }}"
+            - name: quarkus.management.port
+              value: "{{ include "dremio.catalog.internal.ports.mgmt" $ }}"
+            - name: quarkus.mongodb.database
+              value: "{{ first .Values.mongodb.auth.databases }}"
+            - name: quarkus.mongodb.connection-string
+              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+            - name: "quarkus.mongodb.credentials.username"
+              value: "{{ first .Values.mongodb.auth.usernames }}"
+            - name: "quarkus.mongodb.credentials.password"
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb
+                  key: mongodb-passwords
+            {{- if .Values.catalog.extraEnv }}
+            {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: temp-dir
+              mountPath: /tmp
+              readOnly: false
+          ports:
+            - name: catalog-http
+              containerPort: {{ include "dremio.catalog.internal.ports.http" $ }}
+              protocol: TCP
+            - name: catalog-mgmt
+              containerPort: {{ include "dremio.catalog.internal.ports.mgmt" $ }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: catalog-mgmt
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+            timeoutSeconds: 10
+            terminationGracePeriodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: catalog-mgmt
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+            timeoutSeconds: 10
+          resources:
+            {{- tpl (toYaml .Values.catalog.resources) . | nindent 12 }}
+      volumes:
+        - name: temp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dremio-catalog-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: dremio
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app: dremio-catalog
+    app-group: dremio
+spec:
+  type: ClusterIP
+  selector:
+    app: dremio-catalog
+  ports:
+    - name: catalog-http
+      port: {{ include "dremio.catalog.internal.ports.http" $ }}
+      protocol: TCP
+  sessionAffinity: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dremio-catalog-server-mgmt
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: dremio
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app: dremio-catalog
+    app-group: dremio
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: dremio-catalog
+  ports:
+    - name: catalog-mgmt
+      port: {{ include "dremio.catalog.internal.ports.mgmt" $ }}
+      protocol: TCP

@@ -21,9 +21,9 @@ spec:
   - port: {{ $.Values.coordinator.flight.port | default 32010 }}
     targetPort: flight
     name: flight
-  - port: {{ get (first $.Values.catalog.service.ports) "port" }}
-    targetPort: catalog-http
-    name: catalog-http
+  - port: {{ include "dremio.catalog.external.ports.http" $ }}
+    targetPort: catalog-ext
+    name: catalog-ext
   selector:
     app-group: dremio
   type: {{ $.Values.service.type }}

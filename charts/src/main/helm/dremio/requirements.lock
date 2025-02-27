@@ -1,7 +1,4 @@
 dependencies:
-- name: polaris
-  repository: oci://us-west1-docker.pkg.dev/dremio-1093/dc-helm-repo
-  version: 0.1.0+202502031534.49c6bfc3
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
   version: 15.6.21
@@ -11,5 +8,5 @@ dependencies:
 - name: nats
   repository: https://charts.bitnami.com/bitnami
   version: 8.4.3
-digest: sha256:8c3b0cffe3638ea8aa2d97d7a556f2e3b6473128e9cb32a43b3aa924b495bbde
-generated: "2025-02-03T17:03:13.753186+01:00"
+digest: sha256:b6b8b5a6a5d8d70fa0f6c5301fbe73b1d15b599b658328c58d75d7109cb14c44
+generated: "2025-02-26T19:37:27.064703+01:00"
