@@ -54,4 +54,5 @@ Catalog Server - Dremio Catalog - Internal - Server JVM Options
 {{- define "dremio.catalog.internal.java.options" -}}
 -Dservices.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
 -Dservices.dremio.catalog.uri=dremio-catalog-server
+-Ddremio.debug.sysopt.dremio.catalog.enabled=true
 {{- end -}}
