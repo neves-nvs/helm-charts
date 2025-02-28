@@ -1022,6 +1022,16 @@ nats:
   replicaCount: 3
   serviceName: dremio-nats
   servicePort: 4222
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1024Mi"
+      ephemeral-storage: "50Mi"
+    limits:
+      cpu: "750m"
+      memory: "1536Mi"
+      ephemeral-storage: "2Gi"
+
 
 
 # Dremio Telemetry Collection
