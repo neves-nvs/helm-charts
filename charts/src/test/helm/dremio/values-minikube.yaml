@@ -100,9 +100,6 @@ opensearch:
       memory: "4Gi"
 
 catalog:
-  serviceAccount:
-    name: dremio-lakehouse-catalog
-    create: false
   image:
     repository: gcr.io/dremio-1093/dremio-ee-catalog-server
     tag: dremio-release-master-10610
