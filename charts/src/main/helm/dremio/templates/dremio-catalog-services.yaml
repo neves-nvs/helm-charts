@@ -28,6 +28,12 @@ spec:
         {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
         {{- end }}
     spec:
+      {{- if .Values.catalogservices.imagePullSecrets }}
+      imagePullSecrets:
+      {{- range .Values.catalogservices.imagePullSecrets }}
+        - name: {{ . | quote }}
+      {{- end }}
+      {{- end }}
       containers:
         - name: server
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}

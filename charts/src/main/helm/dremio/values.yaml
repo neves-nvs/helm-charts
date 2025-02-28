@@ -836,6 +836,7 @@ catalogservices:
   image:
     repository: quay.io/dremio/dremio-ee-catalog-services-server
     tag: latest
+  imagePullSecrets: []
   # TODO (DX-100648): 'name' won't be needed
   name: dremio-catalog-services-server
   replicas: 1
