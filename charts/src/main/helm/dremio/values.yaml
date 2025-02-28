@@ -832,7 +832,7 @@ catalog:
 # TODO (DX-100650): add comments describing each config
 # Catalog Services server configuration
 catalogservices:
-  enabled: false
+  enabled: true
   image:
     repository: quay.io/dremio/dremio-ee-catalog-services-server
     tag: latest
