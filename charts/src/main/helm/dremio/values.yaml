@@ -494,7 +494,7 @@ engine:
 
   # Specific configuration for the engine operator.
   #operator:
-    #image: dremio/engine-operator
+    #image: quay.io/dremio/dremio-ee-engine-operator
     #imageTag: latest
     #imagePullSecrets: []
     #cpu: 0.5

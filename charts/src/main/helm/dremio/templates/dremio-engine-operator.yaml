@@ -31,7 +31,7 @@ spec:
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
-        image: {{ ((.Values.engine).operator).image | default "dremio/engine-operator" }}:{{ ((.Values.engine).operator).imageTag | default "latest" }}
+        image: {{ ((.Values.engine).operator).image | default "quay.io/dremio/dremio-ee-engine-operator" }}:{{ ((.Values.engine).operator).imageTag | default "latest" }}
         imagePullPolicy: IfNotPresent
         resources:
           requests:
