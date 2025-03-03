@@ -18,6 +18,13 @@ Catalog - Dremio Catalog - Internal - HTTP Port
 {{- end -}}
 
 {{/*
+Catalog - Dremio Catalog - Internal - URI
+*/}}
+{{- define "dremio.catalog.internal.uri" -}}
+dremio-catalog-server
+{{- end -}}
+
+{{/*
 Catalog - Dremio Catalog - External - HTTP Port
 */}}
 {{- define "dremio.catalog.external.ports.http" -}}
@@ -53,6 +60,6 @@ Catalog Server - Dremio Catalog - Internal - Server JVM Options
 */}}
 {{- define "dremio.catalog.internal.java.options" -}}
 -Dservices.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
--Dservices.dremio.catalog.uri=dremio-catalog-server
+-Dservices.dremio.catalog.uri={{ include "dremio.catalog.internal.uri" $ }}
 -Ddremio.debug.sysopt.dremio.catalog.enabled=true
 {{- end -}}

@@ -39,7 +39,7 @@ spec:
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
           imagePullPolicy: {{ $.Values.imagePullPolicy }}
           resources:
-            {{- .Values.catalogservices.resources | toYaml | nindent 10 }}
+            {{- .Values.catalogservices.resources | toYaml | nindent 12 }}
           ports:
               {{- range .Values.catalogservices.service.ports }}
             - name: {{ .name }}
@@ -88,6 +88,8 @@ metadata:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
 data:
   application.properties: |-
+    services.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
+    services.dremio.catalog.uri={{ include "dremio.catalog.internal.uri" $ }}
     quarkus.grpc.server.port={{ $containerGrpcPort }}
     quarkus.management.port={{ $containerGrpcMgmtPort }}
     quarkus.mongodb.connection-string=mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false
