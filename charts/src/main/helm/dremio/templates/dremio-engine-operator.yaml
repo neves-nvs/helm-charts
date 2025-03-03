@@ -3,6 +3,13 @@
 #
 
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: engine-operator
+  name: engine-operator
+---
 apiVersion: "apps/v1"
 kind: "Deployment"
 metadata:
@@ -148,7 +155,7 @@ roleRef:
 subjects:
   - kind: "ServiceAccount"
     namespace: {{ .Release.Namespace }}
-    name: {{ default "default" (default .Values.serviceAccount ((.Values.engine).operator).serviceAccount) }}
+    name: {{ default "engine-operator" (((.Values.engine).operator).serviceAccount) }}
 ---
 apiVersion: "rbac.authorization.k8s.io/v1"
 kind: "Role"
@@ -165,9 +172,9 @@ rules:
       - "list"
       - "watch"
   - apiGroups:
-      - "dremio.com"
+      - "private.dremio.com"
     resources:
-      - "dremioengines"
+      - "engines"
     verbs:
       - "patch"
       - "update"
@@ -179,11 +186,11 @@ kind: "RoleBinding"
 metadata:
   name: "engine-coordinator-role-binding"
   labels:
-    app: "engine-operator"
+    app: "dremio-coordinator"
 roleRef:
   kind: "Role"
   apiGroup: "rbac.authorization.k8s.io"
-  name: "engine-operator-role"
+  name: "engine-coordinator-role"
 subjects:
   - kind: "ServiceAccount"
     namespace: {{ .Release.Namespace }}

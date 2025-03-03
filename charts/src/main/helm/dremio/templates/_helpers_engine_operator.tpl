@@ -27,7 +27,7 @@ Engines - Coordinator Container Extra Volume Mounts
 Engine Operator - Service Account
 */}}
 {{- define "dremio.engine.operator.serviceAccount" -}}
-{{- $operatorServiceAccount := coalesce (($.Values.engine).operator).serviceAccount $.Values.serviceAccount -}}
+{{- $operatorServiceAccount := coalesce (($.Values.engine).operator).serviceAccount "engine-operator" -}}
 {{- if $operatorServiceAccount -}}
 serviceAccountName: {{ $operatorServiceAccount }}
 {{- end -}}
