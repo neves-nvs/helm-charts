@@ -99,6 +99,7 @@ spec:
             -Dservices.conduit.port=45679
             -Dservices.nats.service-name={{ .Values.nats.serviceName }}
             -Dservices.nats.service-port={{ .Values.nats.servicePort }}
+            -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE

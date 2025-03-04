@@ -501,3 +501,19 @@ Executor - Dremio JVM Graceful Shutdown Parameters
 -Dservices.executor.node_lifecycle_service_enabled=true
 {{- end -}}
 {{- end -}}
+
+{{/*
+Executor - Active Processor Count
+*/}}
+{{- define "dremio.executor.activeProcessorCount" -}}
+{{- $context := index . 0 -}}
+{{- $engineName := index . 1 -}}
+{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
+{{- $engineCpu := default ($context.Values.executor.cpu) $engineConfiguration.cpu -}}
+{{- $engineCpu = floor $engineCpu | int -}}
+{{- if gt 1 $engineCpu -}}
+1
+{{- else -}}
+{{- $engineCpu -}}
+{{- end -}}
+{{- end -}}
