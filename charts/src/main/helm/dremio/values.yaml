@@ -21,6 +21,9 @@ image: quay.io/dremio/dremio-ee
 imageTag: latest
 imagePullPolicy: IfNotPresent
 
+# A Dremio License is required
+license: ""
+
 # A general-purpose image to use for short-lived, auxiliary init containers.
 initImage: busybox
 initImageTag: latest
