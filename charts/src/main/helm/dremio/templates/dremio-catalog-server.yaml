@@ -58,6 +58,8 @@ spec:
               value: "{{ include "dremio.catalog.internal.ports.http" $ }}"
             - name: quarkus.management.port
               value: "{{ include "dremio.catalog.internal.ports.mgmt" $ }}"
+            - name: quarkus.grpc.server.port
+              value: "{{ include "dremio.catalog.internal.ports.grpc" $ }}"
             - name: quarkus.mongodb.database
               value: "{{ first .Values.mongodb.auth.databases }}"
             - name: quarkus.mongodb.connection-string
@@ -82,6 +84,9 @@ spec:
               protocol: TCP
             - name: catalog-mgmt
               containerPort: {{ include "dremio.catalog.internal.ports.mgmt" $ }}
+              protocol: TCP
+            - name: catalog-grpc
+              containerPort: {{ include "dremio.catalog.internal.ports.grpc" $ }}
               protocol: TCP
           livenessProbe:
             httpGet:
@@ -148,4 +153,24 @@ spec:
   ports:
     - name: catalog-mgmt
       port: {{ include "dremio.catalog.internal.ports.mgmt" $ }}
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dremio-catalog-server-grpc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: dremio
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app: dremio-catalog
+    app-group: dremio
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: dremio-catalog
+  ports:
+    - name: catalog-grpc
+      port: {{ include "dremio.catalog.internal.ports.grpc" $ }}
       protocol: TCP
