@@ -46,6 +46,13 @@ Catalog - Dremio Catalog - External - Management Port
 {{- end -}}
 
 {{/*
+Catalog - Dremio Catalog - Internal - GRPC URI
+*/}}
+{{- define "dremio.catalog.internal.uri.grpc" -}}
+dremio-catalog-server-grpc
+{{- end -}}
+
+{{/*
 Catalog - Dremio Catalog - Internal - GRPC Port
 */}}
 {{- define "dremio.catalog.internal.ports.grpc" -}}
@@ -69,5 +76,6 @@ Catalog Server - Dremio Catalog - Internal - Server JVM Options
 -Dservices.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
 -Dservices.dremio.catalog.uri={{ include "dremio.catalog.internal.uri" $ }}
 -Ddremio.debug.sysopt.dremio.catalog.enabled=true
+-Dservices.dremio.catalog.grpc.uri={{ include "dremio.catalog.internal.uri.grpc" $ }}
 -Dservices.dremio.catalog.grpc.port={{ include "dremio.catalog.internal.ports.grpc" $ }}
 {{- end -}}
