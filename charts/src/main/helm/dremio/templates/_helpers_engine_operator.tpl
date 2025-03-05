@@ -84,10 +84,9 @@ labels:
 Engine Operator - Pod Annotations
 */}}
 {{- define "dremio.engine.operator.podAnnotations" -}}
-{{- $coordiantorPodAnnotations := coalesce (($.Values.engine).operator).podAnnotations $.Values.podAnnotations -}}
-{{- if $coordiantorPodAnnotations -}}
-annotations:
-  {{ toYaml $coordiantorPodAnnotations }}
+{{- $coordinatorPodAnnotations := coalesce (($.Values.engine).operator).podAnnotations $.Values.podAnnotations -}}
+{{- if $coordinatorPodAnnotations -}}
+{{ toYaml $coordinatorPodAnnotations }}
 {{- end -}}
 {{- end -}}
 

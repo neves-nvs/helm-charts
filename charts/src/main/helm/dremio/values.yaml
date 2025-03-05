@@ -1037,14 +1037,12 @@ nats:
       ephemeral-storage: "2Gi"
 
 
-
 # Dremio Telemetry Collection
 telemetry:
   # When enabled telemetry data is posted to dremio
   enabled: true
   endpoint: observability.dremio.com:443
   metrics:
-    port: "9090"
     scrapeInterval:
       cluster: 5m
       app: 1m
@@ -1055,10 +1053,12 @@ telemetry:
   # CPU & Memory
   # CPU allocated to the telemetry collector pod
   resources:
+    # This should 80% of the memory limit
+    goMemLimit: "1638MiB"
     requests:
-      cpu: "2"
+      cpu: "1"
       # Memory allocated to telemetry collector pod
-      memory: "2Gi"
+      memory: "1Gi"
     limits:
-      cpu: "3"
-      memory: "3Gi"
+      cpu: "2"
+      memory: "2Gi"

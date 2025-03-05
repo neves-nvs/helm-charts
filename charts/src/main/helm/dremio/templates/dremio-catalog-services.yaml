@@ -27,6 +27,10 @@ spec:
         {{- if .Values.podLabels }}
         {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
         {{- end }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9001"
+        prometheus.io/path: "/q/metrics"
     spec:
       {{- if .Values.catalogservices.imagePullSecrets }}
       imagePullSecrets:
@@ -35,7 +39,7 @@ spec:
       {{- end }}
       {{- end }}
       containers:
-        - name: server
+        - name: {{ $name }}
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
           imagePullPolicy: {{ $.Values.imagePullPolicy }}
           resources:

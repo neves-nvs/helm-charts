@@ -465,8 +465,8 @@ Executor - Prometheus Pod Annotations
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
 {{- $nodeLifecycleServiceConfig := coalesce $engineConfiguration.nodeLifecycleService $context.Values.executor.nodeLifecycleService $context.Values.nodeLifecycleService -}}
 {{- if $nodeLifecycleServiceConfig.enabled -}}
-prometheus.io/port: {{ include "dremio.executor.metricsPortNumber" $ | quote }}
 prometheus.io/scrape: "true"
+prometheus.io/port: {{ include "dremio.executor.metricsPortNumber" $ | quote }}
 prometheus.io/path: "/metrics"
 {{- end -}}
 {{- end -}}

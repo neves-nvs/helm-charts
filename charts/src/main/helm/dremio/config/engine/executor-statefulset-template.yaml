@@ -25,6 +25,10 @@ spec:
       labels:
         role: dremio-cluster-pod
         diagnostics-collector-role: dremio-executor
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9010"
+        prometheus.io/path: "/metrics"
     spec:
       terminationGracePeriodSeconds: 720
       securityContext:
@@ -102,10 +106,8 @@ spec:
               name: server-fabric
             - containerPort: 45679
               name: server-conduit
-            {{- if $.Values.telemetry.enabled }}
-            - containerPort: {{ $.Values.telemetry.metrics.port }}
+            - containerPort: 9010
               name: metrics
-            {{- end }}
       initContainers:
       - name: wait-for-zookeeper
         securityContext:

@@ -3,7 +3,7 @@
 #
 
 extensions:
-  health_check: 
+  health_check:
     endpoint: 0.0.0.0:13133
 
 receivers:
@@ -106,11 +106,11 @@ receivers:
       k8s.namespace.uid:
         enabled: false
       k8s.namespace.name:
-        enabled: false
+        enabled: true
       k8s.node.uid:
         enabled: false
       k8s.node.name:
-        enabled: false
+        enabled: true
       container.id:
         enabled: false
       container.image.name:
@@ -118,15 +118,15 @@ receivers:
       container.image.tag:
         enabled: false
       k8s.container.name:
-        enabled: false
+        enabled: true
       k8s.pod.name:
         enabled: true
       k8s.pod.uid:
-        enabled: false
+        enabled: true
       k8s.pod.qos_class:
         enabled: false
       k8s.replicaset.name:
-        enabled: false
+        enabled: true
       k8s.replicaset.uid:
         enabled: false
       k8s.replicationcontroller.name:
@@ -140,7 +140,7 @@ receivers:
       k8s.statefulset.uid:
         enabled: false
       k8s.statefulset.name:
-        enabled: false
+        enabled: true
       k8s.deployment.uid:
         enabled: false
       k8s.deployment.name:
@@ -183,35 +183,39 @@ receivers:
       grpc:
         endpoint: 0.0.0.0:4317
 
-  # Collect own metrics
   prometheus:
     config:
       scrape_configs:
-      - job_name: internal
-        scrape_interval: {{ $.Values.telemetry.metrics.scrapeInterval.app }}
-        static_configs: 
-          - targets: ["localhost:8888"]
-      - job_name: k8s
-        scrape_interval: {{ $.Values.telemetry.metrics.scrapeInterval.app }}
-        kubernetes_sd_configs:
-        - role: pod
-          namespaces:
-            names:
-            - ${env:NAMESPACE_ID}
-          selectors:
+        - job_name: kubernetes
+          scrape_interval: {{ $.Values.telemetry.metrics.scrapeInterval.app }}
+          kubernetes_sd_configs:
             - role: pod
-              label: "role in (dremio-cluster-pod)"
-        relabel_configs:
-        - source_labels: [__address__, __meta_kubernetes_pod_annotation_dremio_app_scrape_port]
-          action: replace
-          regex: ([^:]+)(?::\d+)?;(\d+)
-          replacement: $1:$2
-          target_label: __address__
-        - source_labels: [__meta_kubernetes_pod_container_init]
-          regex: true
-          action: drop
+              namespaces:
+                names:
+                  - ${env:NAMESPACE_ID}
+              selectors:
+                - role: pod
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_pod_container_init]
+              regex: "true"
+              action: drop
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+              regex: "true"
+              action: keep
+            - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+              action: replace
+              regex: ([^:]+)(?::\d+)?;(\d+)
+              replacement: $1:$2
+              target_label: __address__
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+              action: replace
+              target_label: __metrics_path__
 
 processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+
   batch: {}
 
 exporters:
@@ -224,14 +228,25 @@ exporters:
     {{- end }}
 
 service:
-  telemetry:
-    metrics:
-      level: normal
-  
   pipelines:
     metrics:
-      receivers: [prometheus, k8s_cluster]
-      processors: [batch]
+      receivers: [prometheus,k8s_cluster]
+      processors: [memory_limiter,batch]
       exporters: [otlp]
+
+  telemetry:
+    metrics:
+      level: detailed
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: '0.0.0.0'
+                port: 8888
+    logs:
+      level: info
+      encoding: json
+      output_paths:	["stdout"]
+      error_output_paths: ["stderr"]
 
   extensions: [health_check]

@@ -48,10 +48,9 @@ labels:
 Zookeeper - Pod Annotations
 */}}
 {{- define "dremio.zookeeper.podAnnotations" -}}
-{{- $coordiantorAnnotations := coalesce $.Values.zookeeper.podAnnotations $.Values.podAnnotations -}}
-{{- if $coordiantorAnnotations -}}
-annotations:
-  {{- toYaml $coordiantorAnnotations | nindent 2 }}
+{{- $coordinatorAnnotations := coalesce $.Values.zookeeper.podAnnotations $.Values.podAnnotations -}}
+{{- if $coordinatorAnnotations -}}
+{{- toYaml $coordinatorAnnotations }}
 {{- end -}}
 {{- end -}}
 

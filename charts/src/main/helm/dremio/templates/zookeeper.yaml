@@ -64,7 +64,11 @@ spec:
       labels:
         app: zk
         {{- include "dremio.zookeeper.podLabels" $ | nindent 8 }}
-      {{- include "dremio.zookeeper.podAnnotations" $ | nindent 6 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "7000"
+        prometheus.io/path: "/metrics"
+        {{- include "dremio.zookeeper.podAnnotations" $ | nindent 8 }}
     spec:
       {{- include "dremio.zookeeper.serviceAccount" $ | nindent 6 }}
       affinity:
@@ -80,7 +84,7 @@ spec:
       {{- include "dremio.zookeeper.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.zookeeper.tolerations" $ | nindent 6 }}
       containers:
-      - name: kubernetes-zookeeper
+      - name: zookeeper
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         command:
         - bash
@@ -100,6 +104,7 @@ spec:
             export ZOO_SERVERS
 
             /docker-entrypoint.sh
+            echo "metricsProvider.className=org.apache.zookeeper.metrics.prometheus.PrometheusMetricsProvider" >> /conf/zoo.cfg
             zkServer.sh start-foreground
         env:
         - name: JVMFLAGS
@@ -122,6 +127,8 @@ spec:
           name: server
         - containerPort: 3888
           name: leader-election
+        - containerPort: 7000
+          name: metrics
         readinessProbe:
           exec:
             command: ["/bin/bash", "-c", "[ \"$(echo ruok | (exec 3<>/dev/tcp/127.0.0.1/2181; cat >&3; cat <&3; exec 3<&-))\" == \"imok\" ]" ]

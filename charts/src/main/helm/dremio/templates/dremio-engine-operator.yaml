@@ -28,7 +28,11 @@ spec:
         role: engine-operator-role
         diagnostics-collector-role: engine-operator
         {{- include "dremio.engine.operator.podLabels" $ | nindent 8 }}
-      {{- include "dremio.engine.operator.podAnnotations" $ | nindent 6 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/q/metrics"
+        {{- include "dremio.engine.operator.podAnnotations" $ | nindent 8 }}
     spec:
       {{- include "dremio.engine.operator.serviceAccount" $ | nindent 6 }}
       {{- include "dremio.engine.operator.nodeSelector" $ | nindent 6 }}

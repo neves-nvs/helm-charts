@@ -27,8 +27,10 @@ spec:
         {{- include "dremio.coordinator.podLabels" $ | nindent 8 }}
       annotations:
         dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/*").AsConfig $) | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9010"
+        prometheus.io/path: "/metrics"
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8 }}
-        {{- include "dremio.telemetry.annotations" $ | nindent 8}}
     spec:
       {{- include "dremio.coordinator.serviceAccount" $ | nindent 6 }}
       terminationGracePeriodSeconds: 120
@@ -109,10 +111,8 @@ spec:
           name: server-fabric
         - containerPort: 45679
           name: server-conduit
-        {{- if $.Values.telemetry.enabled }}
-        - containerPort: {{ $.Values.telemetry.metrics.port }}
+        - containerPort: 9010
           name: metrics
-        {{- end }}
         startupProbe:
           httpGet:
             path: /
