@@ -67,7 +67,7 @@ spec:
             - name: quarkus.mongodb.database
               value: "{{ first .Values.mongodb.auth.databases }}"
             - name: quarkus.mongodb.connection-string
-              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false&uuidRepresentation=javaLegacy"
             - name: "quarkus.mongodb.credentials.username"
               value: "{{ first .Values.mongodb.auth.usernames }}"
             - name: "quarkus.mongodb.credentials.password"
