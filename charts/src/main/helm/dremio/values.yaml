@@ -889,82 +889,110 @@ mongodb:
     databases:
       - dremio-catalog
 
-# OpenSearch operator that manages OpenSearchCluster CRD.
-dremio-ee-opensearch-operator-helm:
-  manager:
-    # TODO: put production image here.
-    image:
-      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-opensearch-operator
-      tag: "26.0.0"
-    imagePullSecrets: []
-
-  # TODO: what to do about this image?
-  kubeRbacProxy:
-    image:
-      repository: "gcr.io/kubebuilder/kube-rbac-proxy"
-      tag: "v0.15.0"
-
 # Open Search configuration.
 opensearch:
   enabled: true
 
-  # Name of the OpenSearchCluster object.
-  clusterName: "opensearch-cluster"
-  # Name of the Kubernetes service. Avoid changing it,
-  # there is Dremio option for it.
-  serviceName: "opensearch-cluster"
-
-  # Image with model files built by Dremio.
-  # TODO: use prod image here.
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-search-opensearch
-    tag: 2.19.1
-  imagePullSecrets: []
+    repository: dremio/dremio-ee-search-opensearch
+    # Opensearch requires tag to follow semver, so latest cannot be used.
+    tag: 2.19.0
 
-  # Operator requires a minimum of 3 replicas.
-  replicas: 3
-  # Optional node/pod affinity and anti-affinity as defined by:
-  #    OpenSearchCluster.spec.nodePools.affinity
-  affinity: {}
-  # Size of PVC per replica (diskSize parameter).
-  volumeSize: "10Gi"
-  # "standard" is Kubernetes' default storage class, which may or may not
-  # support volume expansion. To enable volume expansion a CSI driver
-  # is required.
-  storageClass: "standard"
-  # Java heap parameters.
-  opensearchJavaOpts: "-Xms3584m -Xmx3584m"
-  # Per replica resources.
-  resources:
-    requests:
-      memory: "4Gi"
-      cpu: "1000m"
-    limits:
-      memory: "4Gi"
-      cpu: "1000m"
-
-  # TLS parameters.
-  # Secret name where tls.crt, tls.key, ca.crt PEM encoded are expected to be.
-  #   The files are generated unless disableTlsCertGeneration is set to true,
-  #   in which case the secret must be pre-created before Dremio installation.
-  # Admin client certificate is stored in {{ .Values.opensearch.tlsCertsSecretName }}-admin.
-  #   The secret is expected to have tls.crt, tls.key, ca.crt PEM encoded files.
-  # ca.crt is the root certificate.
-  # If providing BYO certificates, make sure CN values are:
-  #   "admin" for admin cert
-  #   "{{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local" for TLS cert
+  # Pre-install hook job parameters.
+  preInstallJobName: opensearch-pre-install
+  preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
+  auxiliaryServiceAccountName: dremio-opensearch-aux
+  preInstallImagePullSecrets: []
   tlsCertsSecretName: opensearch-tls-certs
+  rootCertificateFileName: root-ca
+  certificateFileName: cert
+  certRotationJobName: opensearch-cert-rotation
   # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
-
-  # Pre-install hook job parameters. The job generates TLS certificates and security config.
-  preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
-  preInstallImagePullSecrets: []
+  # TODO(DX-99996): remove this flag once opensearch rotation is enabled.
+  disableTlsCertRotation: true
+  # TODO: Do we need these paths in values.yaml?
+  # The certificate directory in dremio container.
+  dremioCertsMountPath: /opt/dremio/opensearch/tls
+  # Coordinator volume for opensearch.
+  dremioOpenSearchVolume: dremio-opensearch
+  dremioOpenSearchMountPath: /opt/dremio/opensearch
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # After initial installation, this value can only be changed via securityadmin.sh
   #   https://opensearch.org/docs/latest/security/configuration/security-admin/
   enableHttpBasicAuth: false
+
+  # Default max_map_count on Linux is 65536, OpenSearch requires 2^18.
+  #   https://github.com/opensearch-project/OpenSearch/blob/92d7fe89755dc87cbc16e220473c7faae055afd6/server/src/main/java/org/opensearch/bootstrap/BootstrapChecks.java#L467
+  #   https://git.ti.com/cgit/ti-linux-kernel/ti-linux-kernel/tree/Documentation/sysctl/vm.txt?id=5e7719058079a1423ccce56148b0aaa56b2df821
+  sysctlInit:
+    enabled: true
+  sysctlVmMaxMapCount: 524288
+  opensearchJavaOpts: "-Xms2048m -Xmx2048m"
+
+  extraEnvs:
+    # Disable demo security config.
+    - name: DISABLE_INSTALL_DEMO_CONFIG
+      value: "true"
+  replicas: 1
+  resources:
+    requests:
+      cpu: "1000m"
+      memory: "2Gi"
+    limits:
+      memory: "4Gi"
+  initResources:
+    requests:
+       cpu: "25m"
+       memory: "128Mi"
+    limits:
+       memory: "128Mi"
+  sidecarResources:
+    requests:
+      cpu: "25m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+
+  # Volumes and volume mounts, certificates for TLS go here.
+  extraVolumes:
+    - name: certs
+      secret:
+        # This matches: tlsCertsSecretName.
+        secretName: opensearch-tls-certs
+    - name: opensearch-config
+      configMap:
+        name: opensearch-config
+  extraVolumeMounts:
+    - name: certs
+      mountPath: /usr/share/opensearch/config/certs
+      readOnly: true
+    - name: opensearch-config
+      mountPath: /usr/share/opensearch/config/log4j2.properties
+      subPath: log4j2.properties
+    - name: opensearch-config
+      mountPath: /usr/share/opensearch/config/opensearch.yml
+      subPath: opensearch.yml
+
+  securityConfig:
+    # Secret with securiuty config.
+    configSecret: opensearch-security-config
+    # Secret with role mappings.
+    rolesMappingSecret: opensearch-roles-mapping
+
+  persistence:
+    enabled: true
+    # Disable chown in root container fsgroup-volume.
+    enableInitChown: false
+    # Requested size of the volume claim.
+    size: 8Gi
+
+  # Unset config as it is constructed via custom configmap.
+  config: []
+
+  # Keystore is not used, make sure it's empty.
+  keystore: []
 
 nats:
   auth:

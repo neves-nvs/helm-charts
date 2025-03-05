@@ -11,9 +11,9 @@ CA_EXPIRATION_DAYS=3650
 EXPIRATION_DAYS=365
 
 SECRET_NAME=$1
-DOMAIN_NAMES=$2
-ROOT_CA_FILE_NAME="ca"
-CERT_FILE_NAME="tls"
+ROOT_CA_FILE_NAME=$2
+CERT_FILE_NAME=$3
+DOMAIN_NAMES=$4
 
 # Admin certificate is stored in a separate secret allowing for separate
 # access control.
@@ -26,21 +26,21 @@ COMPANY="Dremio"
 ORG="Engineering"
 
 # Generate a private key for the root CA.
-openssl genpkey -algorithm RSA -out ${ROOT_CA_FILE_NAME}.key -pkeyopt rsa_keygen_bits:2048
+openssl genpkey -algorithm RSA -out ${ROOT_CA_FILE_NAME}-key.pem -pkeyopt rsa_keygen_bits:2048
 
 # Generate a self-signed root CA certificate.
 openssl req -x509 \
     -new \
     -nodes \
-    -key ${ROOT_CA_FILE_NAME}.key \
+    -key ${ROOT_CA_FILE_NAME}-key.pem \
     -sha256 \
     -days $CA_EXPIRATION_DAYS \
-    -out ${ROOT_CA_FILE_NAME}.crt \
+    -out ${ROOT_CA_FILE_NAME}.pem \
     -subj "/C=US/ST=CA/L=San Francisco/O=$COMPANY/OU=$ORG/CN=root-ca"
 
 # Generate private keys.
-openssl genpkey -algorithm RSA -out ${CERT_FILE_NAME}.key -pkeyopt rsa_keygen_bits:2048
-openssl genpkey -algorithm RSA -out ${ADMIN_CERT_FILE_NAME}.key -pkeyopt rsa_keygen_bits:2048
+openssl genpkey -algorithm RSA -out ${CERT_FILE_NAME}-key.pem -pkeyopt rsa_keygen_bits:2048
+openssl genpkey -algorithm RSA -out ${ADMIN_CERT_FILE_NAME}-key.pem -pkeyopt rsa_keygen_bits:2048
 
 # Split DOMAIN_NAMES by comma and assign to an array.
 IFS=',' read -ra DOMAINS <<< "$DOMAIN_NAMES"
@@ -55,8 +55,8 @@ ALT_NAMES+="DNS.$((i+1)) = ${DOMAINS[i]}"$'\n'
 done
 
 # Create CSRs for the certificates with the DNS and admin names.
-openssl req -new -key ${CERT_FILE_NAME}.key -out ${CERT_FILE_NAME}.csr -subj "/C=US/ST=CA/L=San Francisco/O=$COMPANY/OU=$ORG/CN=${FIRST_DOMAIN}"
-openssl req -new -key ${ADMIN_CERT_FILE_NAME}.key -out ${ADMIN_CERT_FILE_NAME}.csr -subj "/C=US/ST=CA/L=San Francisco/O=$COMPANY/OU=$ORG/CN=$ADMIN_CN"
+openssl req -new -key ${CERT_FILE_NAME}-key.pem -out ${CERT_FILE_NAME}.csr -subj "/C=US/ST=CA/L=San Francisco/O=$COMPANY/OU=$ORG/CN=${FIRST_DOMAIN}"
+openssl req -new -key ${ADMIN_CERT_FILE_NAME}-key.pem -out ${ADMIN_CERT_FILE_NAME}.csr -subj "/C=US/ST=CA/L=San Francisco/O=$COMPANY/OU=$ORG/CN=$ADMIN_CN"
 
 # Create a config file for SANs.
 CSR_CONFIG_TEMPLATE="
@@ -95,26 +95,26 @@ echo "$CSR_CONFIG" | cat > ${CERT_FILE_NAME}-ext.cnf
 cat ${CERT_FILE_NAME}-ext.cnf
 openssl x509 -req \
     -in ${CERT_FILE_NAME}.csr \
-    -CA ${ROOT_CA_FILE_NAME}.crt \
-    -CAkey ${ROOT_CA_FILE_NAME}.key \
+    -CA ${ROOT_CA_FILE_NAME}.pem \
+    -CAkey ${ROOT_CA_FILE_NAME}-key.pem \
     -CAcreateserial \
-    -out ${CERT_FILE_NAME}.crt \
+    -out ${CERT_FILE_NAME}.pem \
     -days $EXPIRATION_DAYS \
     -sha256 \
     -extfile ${CERT_FILE_NAME}-ext.cnf \
     -extensions req_ext
 
-# Sign the admin CSR with the root CA
+# Sign the the CSR with the root CA
 CSR_CONFIG="${CSR_CONFIG_TEMPLATE//<COMMON_NAME>/$AMIN_CN}"
 CSR_CONFIG="${CSR_CONFIG//<ALT_NAMES>/DNS.1=admin$'\n'}"
 echo "$CSR_CONFIG" | cat > ${ADMIN_CERT_FILE_NAME}-ext.cnf
 cat ${ADMIN_CERT_FILE_NAME}-ext.cnf
 openssl x509 -req \
     -in ${ADMIN_CERT_FILE_NAME}.csr \
-    -CA ${ROOT_CA_FILE_NAME}.crt \
-    -CAkey ${ROOT_CA_FILE_NAME}.key \
+    -CA ${ROOT_CA_FILE_NAME}.pem \
+    -CAkey ${ROOT_CA_FILE_NAME}-key.pem \
     -CAcreateserial \
-    -out ${ADMIN_CERT_FILE_NAME}.crt \
+    -out ${ADMIN_CERT_FILE_NAME}.pem \
     -days $EXPIRATION_DAYS \
     -sha256 \
     -extfile ${ADMIN_CERT_FILE_NAME}-ext.cnf \
@@ -123,20 +123,14 @@ openssl x509 -req \
 # Create the Kubernetes secret, make sure it does not exist before creating it.
 kubectl delete secret $SECRET_NAME --ignore-not-found
 kubectl create secret generic $SECRET_NAME \
---from-file=${CERT_FILE_NAME}.crt \
---from-file=${CERT_FILE_NAME}.key \
---from-file=${ROOT_CA_FILE_NAME}.crt \
+--from-file=${CERT_FILE_NAME}.pem \
+--from-file=${CERT_FILE_NAME}-key.pem \
+--from-file=${ROOT_CA_FILE_NAME}.pem \
 --dry-run=client -o yaml | kubectl apply -f -
-
-# Rename admin files as they are required to use the same names.
-rm ${CERT_FILE_NAME}.crt ${CERT_FILE_NAME}.key
-mv ${ADMIN_CERT_FILE_NAME}.crt ${CERT_FILE_NAME}.crt
-mv ${ADMIN_CERT_FILE_NAME}.key ${CERT_FILE_NAME}.key
 
 # Create the admin Kubernetes secret, make sure it does not exist before creating it.
 kubectl delete secret $ADMIN_SECRET_NAME --ignore-not-found
 kubectl create secret generic $ADMIN_SECRET_NAME \
---from-file=${CERT_FILE_NAME}.crt \
---from-file=${CERT_FILE_NAME}.key \
---from-file=${ROOT_CA_FILE_NAME}.crt \
+--from-file=${ADMIN_CERT_FILE_NAME}.pem \
+--from-file=${ADMIN_CERT_FILE_NAME}-key.pem \
 --dry-run=client -o yaml | kubectl apply -f -
