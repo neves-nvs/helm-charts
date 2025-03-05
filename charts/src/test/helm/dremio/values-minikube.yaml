@@ -15,6 +15,7 @@ image: gcr.io/dremio-1093/dremio-ee
 imageTag: dremio-release-master-10610
 
 coordinator:
+  volumeSize: 16Gi
   resources:
     requests:
       cpu: 200m
@@ -24,6 +25,7 @@ coordinator:
 
 executor:
   engines: ["default"]
+  volumeSize: 16Gi
   resources:
     requests:
       cpu: 200m
@@ -70,6 +72,11 @@ extraEnvs:
   - name: GOOGLE_APPLICATION_CREDENTIALS
     value: /var/secrets/google/key.json
 
+opensearch-operator:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-opensearch-operator
+    tag: "26.0.0"
+
 # To update security configuration after the cluster is started, follow these steps:
 #  - Reinstall helm chart ot make new security config available in opensearch pod
 #  - Get admin cert: kubectl get secret opensearch-tls-certs-admin -oyaml
@@ -87,17 +94,19 @@ opensearch:
   enabled: true
 
   image:
-    repository: gcr.io/dremio-1093/dremio-ee-search-opensearch
-    tag: 2.19.0
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-search-opensearch
+    tag: 2.19.1
 
-  preInstallJobImage: gcr.io/dremio-1093/dremio-ee-search-init:latest
+  preInstallJobImage: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-search-init:latest
   enableHttpBasicAuth: true
+  opensearchJavaOpts: "-Xms2048m -Xmx2048m"
   resources:
     requests:
-      cpu: "0.5"
-      memory: "1Gi"
+      memory: "3Gi"
+      cpu: "500m"
     limits:
-      memory: "4Gi"
+      memory: "3Gi"
+      cpu: "500m"
 
 catalog:
   image:
