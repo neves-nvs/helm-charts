@@ -34,9 +34,9 @@ spec:
         app: dremio-catalog
         app-group: dremio
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: {{ include "dremio.catalog.internal.ports.mgmt" $ | quote }}
-        prometheus.io/path: "/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: {{ include "dremio.catalog.internal.ports.mgmt" $ | quote }}
+        metrics.dremio.com/path: "/metrics"
     spec:
       {{- if .Values.catalog.imagePullSecrets }}
       imagePullSecrets:

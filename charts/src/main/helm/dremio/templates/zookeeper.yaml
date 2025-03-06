@@ -65,9 +65,9 @@ spec:
         app: zk
         {{- include "dremio.zookeeper.podLabels" $ | nindent 8 }}
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "7000"
-        prometheus.io/path: "/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: "7000"
+        metrics.dremio.com/path: "/metrics"
         {{- include "dremio.zookeeper.podAnnotations" $ | nindent 8 }}
     spec:
       {{- include "dremio.zookeeper.serviceAccount" $ | nindent 6 }}

@@ -29,10 +29,11 @@ spec:
         {{- include "dremio.executor.podLabels" (list $ $engineName) | nindent 8}}
       annotations:
         dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/*").AsConfig $) | sha256sum }}
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9010"
-        prometheus.io/path: "/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: "9010"
+        metrics.dremio.com/path: "/metrics"
         {{- include "dremio.executor.podAnnotations" (list $ $engineName) | nindent 8}}
+        {{- include "dremio.executor.prometheusAnnotations" (list $ $engineName) | nindent 8}}
     spec:
       {{- include "dremio.executor.serviceAccount" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.kubernetes.terminationGracePeriodSeconds" (list $ $engineName) | nindent 6}}

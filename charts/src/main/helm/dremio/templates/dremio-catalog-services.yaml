@@ -28,9 +28,9 @@ spec:
         {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
         {{- end }}
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9001"
-        prometheus.io/path: "/q/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: "9001"
+        metrics.dremio.com/path: "/q/metrics"
     spec:
       {{- if .Values.catalogservices.imagePullSecrets }}
       imagePullSecrets:

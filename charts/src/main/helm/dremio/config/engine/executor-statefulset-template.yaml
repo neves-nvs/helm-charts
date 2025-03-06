@@ -26,9 +26,9 @@ spec:
         role: dremio-cluster-pod
         diagnostics-collector-role: dremio-executor
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9010"
-        prometheus.io/path: "/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: "9010"
+        metrics.dremio.com/path: "/metrics"
     spec:
       terminationGracePeriodSeconds: 720
       securityContext:

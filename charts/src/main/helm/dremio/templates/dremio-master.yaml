@@ -26,9 +26,9 @@ spec:
         {{- include "dremio.coordinator.podLabels" $ | nindent 8}}
       annotations:
         dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/*").AsConfig $) | sha256sum }}
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9010"
-        prometheus.io/path: "/metrics"
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: "9010"
+        metrics.dremio.com/path: "/metrics"
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8}}
     spec:
       {{- include "dremio.coordinator.serviceAccount" $ | nindent 6 }}
