@@ -34,14 +34,13 @@ spec:
       mountPath: /opt/dremio/data
     - name: dremio-config
       mountPath: /opt/dremio/conf
-    {{- if (include "dremio.coordinator.extraStartParams" $) }}
     env:
       - name: DREMIO_HELM_VERSION
         value: "{{ .Chart.Version }}"
-      - name: DREMIO_JAVA_EXTRA_OPTS
+      - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
         value: >-
-        {{- include "dremio.coordinator.extraStartParams" $ | nindent 8 }}
-    {{- end }}
+          {{- include "dremio.coordinator.extraStartParams" $ | nindent 10 }}
+          -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
     command: ["sleep", "infinity"]
   {{- include "dremio.imagePullSecrets" $ | nindent 2 }}
   {{- include "dremio.admin.nodeSelector" $ | nindent 2 }}
