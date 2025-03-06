@@ -36,6 +36,8 @@ spec:
       mountPath: /opt/dremio/conf
     {{- if (include "dremio.coordinator.extraStartParams" $) }}
     env:
+      - name: DREMIO_HELM_VERSION
+        value: "{{ .Chart.Version }}"
       - name: DREMIO_JAVA_EXTRA_OPTS
         value: >-
         {{- include "dremio.coordinator.extraStartParams" $ | nindent 8 }}
