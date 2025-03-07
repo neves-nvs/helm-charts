@@ -79,3 +79,62 @@ Catalog Server - Dremio Catalog - Internal - Server JVM Options
 -Dservices.dremio.catalog.grpc.uri={{ include "dremio.catalog.internal.uri.grpc" $ }}
 -Dservices.dremio.catalog.grpc.port={{ include "dremio.catalog.internal.ports.grpc" $ }}
 {{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Secrets - Credentials - S3
+*/}}
+{{- define "dremio.catalog.storage.credentials.s3" -}}
+catalog-server-s3-storage-creds
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Secrets - Credentials - S3 - AWS Access Key ID
+*/}}
+{{- define "dremio.catalog.storage.credentials.s3.awsAccessKeyId" -}}
+awsAccessKeyId
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Secrets - Credentials - S3 - AWS Secret Access Key
+*/}}
+{{- define "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" -}}
+awsSecretAccessKey
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Storage - Environment variables
+*/}}
+{{- define "dremio.catalog.storage.env" -}}
+{{- if eq .Values.catalog.storage.type "s3" }}
+- name: dremio.catalog.storage.type
+  value: "{{ .Values.catalog.storage.type }}"
+- name: dremio.catalog.storage.base-location
+  value: "{{ .Values.catalog.storage.location }}"
+- name: dremio.catalog.storage.s3-role-arn
+  value: "{{ .Values.catalog.storage.s3.roleArn }}"
+{{- if .Values.catalog.storage.s3.userArn }}
+- name: dremio.catalog.storage.s3-user-arn
+  value: "{{ .Values.catalog.storage.s3.userArn }}"
+{{- end }}
+{{- if .Values.catalog.storage.s3.externalId }}
+- name: dremio.catalog.storage.s3-external-id
+  value: "{{ .Values.catalog.storage.s3.externalId }}"
+{{- end }}
+{{- if .Values.catalog.storage.s3.region }}
+- name: dremio.catalog.storage.s3-region
+  value: "{{ .Values.catalog.storage.s3.region }}"
+{{- end }}
+- name: AWS_REGION
+  value: "{{ .Values.catalog.storage.s3.region }}"
+- name: AWS_ACCESS_KEY_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
+      key: {{ include "dremio.catalog.storage.credentials.s3.awsAccessKeyId" $ }}
+- name: AWS_SECRET_ACCESS_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
+      key: {{ include "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" $ }}
+{{- end }}
+{{- end -}}

@@ -80,6 +80,7 @@ spec:
             {{- if .Values.catalog.extraEnv }}
             {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
             {{- end }}
+            {{- include "dremio.catalog.storage.env" $ | nindent 12 }}
           volumeMounts:
             - name: temp-dir
               mountPath: /tmp

@@ -830,6 +830,15 @@ catalog:
     capabilities:
       drop:
         - ALL
+  storage:
+    enabled: false
+    location: ~
+    type: ~
+    s3:
+      region: ~
+      roleArn: ~
+      userArn: ~
+      externalId: ~
 
 # TODO (DX-100672): catalogservices should be camel cased
 # TODO (DX-100650): add comments describing each config
