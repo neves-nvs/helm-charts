@@ -30,7 +30,7 @@ spec:
         metrics.dremio.com/port: "9010"
         metrics.dremio.com/path: "/metrics"
     spec:
-      terminationGracePeriodSeconds: 720
+      terminationGracePeriodSeconds: 10
       securityContext:
         fsGroup: 999
         fsGroupChangePolicy: OnRootMismatch
