@@ -136,6 +136,9 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            {{- if $.Values.telemetry.extraEnvs }}
+            {{- toYaml ($.Values.telemetry.extraEnvs) | nindent 12 }}
+            {{- end }}
           ports:
             - name: grpc-otlp
               containerPort: 4317

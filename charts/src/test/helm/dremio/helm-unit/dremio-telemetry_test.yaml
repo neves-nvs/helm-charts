@@ -1,0 +1,53 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Telemetry Tests
+templates:
+  - dremio-telemetry.yaml
+set:
+  telemetry.enabled: true
+tests:
+  - it: should have the correct image name
+    documentIndex: 3
+    set:
+      telemetry:
+        extraEnvs:
+          - name: HTTPS_PROXY
+            value: https://127.0.0.1:443
+          - name: HTTP_PROXY
+            value: http://127.0.0.1:80
+          - name: NO_PROXY
+            value: localhost
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: "otel/opentelemetry-collector-contrib:0.117.0"
+
+  - it: should set the environment variables correctly if supplied via values
+    documentIndex: 3
+    set:
+      telemetry:
+        extraEnvs:
+          - name: HTTPS_PROXY
+            value: https://127.0.0.1:443
+          - name: HTTP_PROXY
+            value: http://127.0.0.1:80
+          - name: NO_PROXY
+            value: localhost
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "1638MiB"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTPS_PROXY
+            value: https://127.0.0.1:443
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: NO_PROXY
+            value: localhost

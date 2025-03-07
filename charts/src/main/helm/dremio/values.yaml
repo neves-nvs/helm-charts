@@ -1062,3 +1062,12 @@ telemetry:
     limits:
       cpu: "2"
       memory: "2Gi"
+
+  # Additional Env provided to the telemetry collector
+  # for proxy traffic HTTP_PROXY, HTTPS_PROXY, NO_PROXY are supported.
+  # https://opentelemetry.io/docs/collector/configuration/#proxy-support
+  extraEnvs: []
+  #  - name: HTTP_PROXY
+  #    value: http://proxy.example.com:3128
+  #  - name: HTTPS_PROXY
+  #    value: https://proxy.example.com:443
