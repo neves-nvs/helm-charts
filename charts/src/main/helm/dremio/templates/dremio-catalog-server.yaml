@@ -49,6 +49,8 @@ spec:
       securityContext:
         {{- tpl (toYaml .Values.catalog.podSecurityContext) . | nindent 8 }}
       {{- end }}
+      initContainers:
+        {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: dremio-catalog-server
           {{- if .Values.catalog.securityContext }}

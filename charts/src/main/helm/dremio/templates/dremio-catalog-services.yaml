@@ -38,6 +38,8 @@ spec:
         - name: {{ . | quote }}
       {{- end }}
       {{- end }}
+      initContainers:
+        {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ $name }}
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
@@ -64,6 +66,8 @@ spec:
         - name: app-config
           configMap:
             name: {{ $name }}
+        - name: temp-dir
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
