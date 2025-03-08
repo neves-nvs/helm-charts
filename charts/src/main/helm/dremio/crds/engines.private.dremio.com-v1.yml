@@ -158,31 +158,8 @@ spec:
                 description: Replicas comprising this engine.
                 items:
                   properties:
-                    executors:
-                      items:
-                        properties:
-                          address:
-                            type: string
-                          ordinal:
-                            type: integer
-                          podConditions:
-                            items:
-                              enum:
-                              - ContainersReady
-                              - Initialized
-                              - PodReadyToStartContainers
-                              - PodScheduled
-                              - Ready
-                              type: string
-                            type: array
-                          podLastEventMessage:
-                            type: string
-                          podPhase:
-                            type: string
-                          podStatus:
-                            type: string
-                        type: object
-                      type: array
+                    engineId:
+                      type: string
                     replicaId:
                       type: string
                   type: object
