@@ -24,11 +24,11 @@
 
 {{- if $.Values.opensearch.enabled }}
 
-# Cluster role for reading config maps and creating/updating secrets.
+# Role for reading config maps and creating/updating secrets.
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-role
+  name: dremio-opensearch-aux-role
   annotations:
     "helm.sh/hook": pre-install
     "helm.sh/hook-delete-policy": before-hook-creation
@@ -37,6 +37,9 @@ rules:
 - apiGroups: [""]
   resources: ["secrets"]
   verbs: ["get", "create", "delete"]
+- apiGroups: ["opensearch.dremio.io"]
+  resources: ["opensearchclusters"]
+  verbs: ["get", "delete", "list", "watch"]
 - apiGroups: [""]
   resources: ["configmaps"]
   verbs: ["get"]
@@ -45,28 +48,28 @@ rules:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}
+  name: dremio-opensearch-aux
   annotations:
     "helm.sh/hook": pre-install
     "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 ---
-# Cluster role binding to give the service account access to secrets and config maps.
+# Role binding to give the service account access to secrets and config maps.
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
-  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-rolebinding
+  name: dremio-opensearch-aux-rolebinding
   annotations:
     "helm.sh/hook": pre-install
     "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: {{ .Values.opensearch.auxiliaryServiceAccountName }}-role
+  kind: Role
+  name: dremio-opensearch-aux-role
 subjects:
   - kind: ServiceAccount
-    name: {{ .Values.opensearch.auxiliaryServiceAccountName }}
+    name: dremio-opensearch-aux
     namespace: {{ .Release.Namespace }}
 ---
 # Config map to store the security configuration file template to update in the job.
@@ -80,17 +83,19 @@ metadata:
     "helm.sh/hook-weight": "-10"
 data:
   config.yml: |-
-{{ .Files.Get "config/opensearch/security-config.yaml" | indent 4 }}
+    {{ .Files.Get "config/opensearch/security-config.yaml" | nindent 4 }}
+  roles_mapping.yml: |-
+    {{ .Files.Get "config/opensearch/roles-mapping.yaml" | nindent 4 }}
   generate_security_config.sh: |-
-{{ .Files.Get "scripts/opensearch/generate_security_config.sh" | indent 4 }}
+    {{ .Files.Get "scripts/opensearch/generate_security_config.sh" | nindent 4 }}
   generate_tls_cert.sh: |-
-{{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | indent 4 }}
+    {{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | nindent 4 }}
 ---
 # OpenSearch security config generator job.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ .Values.opensearch.preInstallJobName }}
+  name: opensearch-pre-install
   annotations:
     "helm.sh/hook": pre-install
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
@@ -99,7 +104,7 @@ spec:
   backoffLimit: 2
   template:
     spec:
-      serviceAccountName: {{ .Values.opensearch.auxiliaryServiceAccountName }}
+      serviceAccountName: dremio-opensearch-aux
       volumes:
         - name: opensearch-config-scripts
           configMap:
@@ -107,13 +112,15 @@ spec:
             items:
               - key: config.yml
                 path: config.yml
+              - key: roles_mapping.yml
+                path: roles_mapping.yml
               - key: generate_security_config.sh
                 path: generate_security_config.sh
               - key: generate_tls_cert.sh
                 path: generate_tls_cert.sh
       {{- if .Values.opensearch.preInstallImagePullSecrets }}
       imagePullSecrets:
-{{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 8 }}
+      {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
       {{- end }}
       containers:
         - name: config-generator
@@ -136,28 +143,33 @@ spec:
               {{- if not $.Values.opensearch.disableTlsCertGeneration }}
               # Generate TLS certificate.
               TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
-              ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}
-              CERT_FILE_NAME={{ .Values.opensearch.certificateFileName }}
               # Include name of the opensearch service into cert domain names.
-              DOMAIN_NAMES={{ .Values.opensearch.clusterName }}-{{ .Values.opensearch.nodeGroup }}.{{ .Release.Namespace }}.svc.cluster.local
-              /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$ROOT_CA_FILE_NAME" "$CERT_FILE_NAME" "$DOMAIN_NAMES"
+              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+              /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               {{- end }}
 
               # Generate security config.
-              CONFIG_SECRET_NAME={{ .Values.opensearch.securityConfig.configSecret }}
+              CONFIG_SECRET_NAME=opensearch-security-config
               CONFIG_TEMPLATE_PATH="/opensearch/config.yml"
               ENABLE_HTTP_BASIC_AUTH={{ .Values.opensearch.enableHttpBasicAuth }}
-              /opensearch/generate_security_config.sh "$CONFIG_SECRET_NAME" "$CONFIG_TEMPLATE_PATH" "$ENABLE_HTTP_BASIC_AUTH"
+              NAMESPACE={{ .Release.Namespace }}
+              COORDINATOR_SERVICE_ACCOUNT={{ .Values.coordinator.serviceAccount }}
+              ROLES_MAPPING_TEMPLATE_PATH="/opensearch/roles_mapping.yml"
+              /opensearch/generate_security_config.sh \
+                "$CONFIG_SECRET_NAME" \
+                "$CONFIG_TEMPLATE_PATH" \
+                "$ENABLE_HTTP_BASIC_AUTH" \
+                "$NAMESPACE" \
+                "$COORDINATOR_SERVICE_ACCOUNT" \
+                "$ROLES_MAPPING_TEMPLATE_PATH"
       restartPolicy: OnFailure
 ---
-# TODO(DX-99996): enable and test rotation in OpenSearch
-#   once plugins.security.ssl.certificates_hot_reload.enabled is availble.
-{{- if not (or $.Values.opensearch.disableTlsCertGeneration $.Values.opensearch.disableTlsCertRotation) }}
+{{- if not $.Values.opensearch.disableTlsCertGeneration }}
 # OpenSearch TLS certificate rotation.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: {{ .Values.opensearch.certRotationJobName }}
+  name: opensearch-cert-rotation
 spec:
   # On the first of every month.
   schedule: "* * 1 * *"
@@ -170,7 +182,7 @@ spec:
       backoffLimit: 2
       template:
         spec:
-          serviceAccountName: {{ .Values.opensearch.auxiliaryServiceAccountName }}
+          serviceAccountName: dremio-opensearch-aux
           volumes:
             - name: opensearch-config-scripts
               configMap:
@@ -178,6 +190,10 @@ spec:
                 items:
                   - key: generate_tls_cert.sh
                     path: generate_tls_cert.sh
+          {{- if .Values.opensearch.preInstallImagePullSecrets }}
+          imagePullSecrets:
+          {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
+          {{- end }}
           containers:
             - name: config-generator
               image: {{ .Values.opensearch.preInstallJobImage }}
@@ -198,71 +214,13 @@ spec:
 
                   # Generate TLS certificate.
                   TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
-                  ROOT_CA_FILE_NAME={{ .Values.opensearch.rootCertificateFileName }}
-                  CERT_FILE_NAME={{ .Values.opensearch.certificateFileName }}
                   # Include name of the opensearch service into cert domain names.
-                  DOMAIN_NAMES={{ .Values.opensearch.clusterName }}-{{ .Values.opensearch.nodeGroup }}.{{ .Release.Namespace }}.svc.cluster.local
-                  /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$ROOT_CA_FILE_NAME" "$CERT_FILE_NAME" "$DOMAIN_NAMES"
+                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+                  /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
           # Retry on failure.
           restartPolicy: OnFailure
 ---
 {{- end }}
-# Secret with role mapping to give coordinator access to OpenSearch.
-apiVersion: v1
-kind: Secret
-metadata:
-  name: {{ .Values.opensearch.securityConfig.rolesMappingSecret }}
-type: Opaque
-stringData:
-  # Role mappings provided by opensearch by default are defined in:
-  #   https://github.com/opensearch-project/security/blob/d2daa9870ca586d80588428d90caacd9739de583/config/roles_mapping.yml
-  # Below adds coordinator service account to all_access role.
-  roles_mapping.yml: |
-    _meta:
-      type: "config"
-      config_version: 2
-
-    # Maps coordinator service account to admin role.
-    all_access:
-      reserved: false
-      backend_roles:
-      - "admin"
-      users:
-        - system:serviceaccount:{{ .Release.Namespace }}:{{ .Values.coordinator.serviceAccount }}
-      description: "Maps admin to all_access"
-
-    own_index:
-      reserved: false
-      users:
-      - "*"
-      description: "Allow full access to an index named like the username"
-
-    logstash:
-      reserved: false
-      backend_roles:
-      - "logstash"
-
-    kibana_user:
-      reserved: false
-      backend_roles:
-      - "kibanauser"
-      description: "Maps kibanauser to kibana_user"
-
-    readall:
-      reserved: false
-      backend_roles:
-      - "readall"
-
-    manage_snapshots:
-      reserved: false
-      backend_roles:
-      - "snapshotrestore"
-
-    kibana_server:
-      reserved: true
-      users:
-      - "kibanaserver"
----
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -278,73 +236,117 @@ data:
 
     rootLogger.level = info
     rootLogger.appenderRef.console.ref = console
+---
+apiVersion: opensearch.dremio.io/v1
+kind: OpenSearchCluster
+metadata:
+  name: {{ .Values.opensearch.clusterName }}
+spec:
+  security:
+    config:
+      # This is used by the securityconfig-update job to initialize security.
+      # It takes ~4-6 minutes due to the hard-coded 120s delay between checks:
+      #   https://github.com/opensearch-project/opensearch-k8s-operator/blob/335eb90abc97598655d4127d9d7e140f6c933e36/opensearch-operator/pkg/reconcilers/securityconfig.go#L36
+      adminSecret:
+        name: {{ .Values.opensearch.tlsCertsSecretName }}-admin
+      securityConfigSecret:
+        name: opensearch-security-config
+    tls:
+      http:
+        secret:
+          name: {{ .Values.opensearch.tlsCertsSecretName }}
+        generate: false
+      transport:
+        secret:
+          name: {{ .Values.opensearch.tlsCertsSecretName }}
+        generate: false
+        adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+        nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+  general:
+    image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
+    {{- if .Values.opensearch.imagePullSecrets }}
+    imagePullSecrets:
+    {{ toYaml .Values.opensearch.imagePullSecrets | indent 2 }}
+    {{- end }}
+    version: {{ .Values.opensearch.image.tag }}
+    serviceName: {{ .Values.opensearch.serviceName }}
+    # This can be disabled to prevent privileged container, in that
+    # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
+    setVMMaxMapCount: true
+    additionalConfig:
+      # Disable running models only on dedicated 'ml' nodes.
+      plugins.ml_commons.only_run_on_ml_node: "false"
 
-  opensearch.yml: |
-    cluster.name: {{ .Values.opensearch.clusterName }}
+      # Allow registering custom models.
+      plugins.ml_commons.allow_registering_model_via_url: "true"
 
-    # All nodes have the same roles.
-    node.roles: [ cluster_manager, data, ml, ingest ]
+      # These thresholds trigger this message "Memory Circuit Breaker is open, please check your resources"
+      # It's unclear how the memory is calculated, setting these to 100 to disable.
+      #   https://opensearch.org/docs/latest/ml-commons-plugin/cluster-settings/#set-native-memory-threshold
+      plugins.ml_commons.native_memory_threshold: "100"
+      plugins.ml_commons.jvm_heap_memory_threshold: "100"
 
-    # Bind to all interfaces because it is not known what IP address will be assigned to OpenSearch.
-    network.host: 0.0.0.0
+      # Search thread pool parameters.
+      thread_pool.search.queue_size: "1000"
+      thread_pool.search.size: "30"
 
-    # Disable running models only on dedicated 'ml' nodes.
-    plugins.ml_commons.only_run_on_ml_node: false
+      # Disable automatic creation of indices on ingest.
+      #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
+      action.auto_create_index: "security-auditlog-*"
 
-    # Allow registering custom models.
-    plugins.ml_commons.allow_registering_model_via_url: true
+      ######## Start OpenSearch Security Configuration ########
+      # Enables watching changes to TLS cert files and reloading of them.
+      plugins.security.ssl.certificates_hot_reload.enabled: "true"
+      ######## End OpenSearch Security Configuration ########
 
-    # These thresholds trigger this message "Memory Circuit Breaker is open, please check your resources"
-    # It's unclear how the memory is calculated, setting these to 100 to disable.
-    #   https://opensearch.org/docs/latest/ml-commons-plugin/cluster-settings/#set-native-memory-threshold
-    plugins.ml_commons.native_memory_threshold: 100
-    plugins.ml_commons.jvm_heap_memory_threshold: 100
-
-    # Search thread pool parameters.
-    thread_pool.search.queue_size: 1000
-    thread_pool.search.size: 30
-
-    # Disable automatic creation of indices on ingest.
-    #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
-    action.auto_create_index: "security-auditlog-*"
-
-    ######## Start OpenSearch Security Configuration ########
-    # Certificate names match certificateFileName.
-    plugins.security.disabled: false
-    # Enables watching changes to TLS cert files and reloading of them.
-    # TODO(DX-99996): enable it once it is released, as of 01/27/25, the image from version 2.18 didn't include it.
-    # plugins.security.ssl.certificates_hot_reload.enabled: true
-    # Node-to-node TLS.
-    plugins.security.ssl.transport.pemcert_filepath: certs/{{ .Values.opensearch.certificateFileName }}.pem
-    plugins.security.ssl.transport.pemkey_filepath: certs/{{ .Values.opensearch.certificateFileName }}-key.pem
-    plugins.security.ssl.transport.pemtrustedcas_filepath: certs/{{ .Values.opensearch.rootCertificateFileName }}.pem
-    plugins.security.ssl.transport.enforce_hostname_verification: false
-    # Http TLS.
-    plugins.security.ssl.http.enabled: true
-    plugins.security.ssl.http.pemcert_filepath: certs/{{ .Values.opensearch.certificateFileName }}.pem
-    plugins.security.ssl.http.pemkey_filepath: certs/{{ .Values.opensearch.certificateFileName }}-key.pem
-    plugins.security.ssl.http.pemtrustedcas_filepath: certs/{{ .Values.opensearch.rootCertificateFileName }}.pem
-    plugins.security.allow_unsafe_democertificates: false
-    plugins.security.allow_default_init_securityindex: true
-    # CN=admin is in the admin certificate, which can be used to change security config in a running cluster.
-    plugins.security.authcz.admin_dn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US']
-    plugins.security.audit.type: internal_opensearch
-    plugins.security.enable_snapshot_restore_privilege: true
-    plugins.security.check_snapshot_restore_write_privileges: true
-    plugins.security.restapi.roles_enabled: [all_access, security_rest_api_access]
-    plugins.security.system_indices.enabled: true
-    # Allowed system indices.
-    plugins.security.system_indices.indices: [.plugins-ml-agent, .plugins-ml-config, .plugins-ml-connector,
-      .plugins-ml-controller, .plugins-ml-model-group, .plugins-ml-model, .plugins-ml-task,
-      .plugins-ml-conversation-meta, .plugins-ml-conversation-interactions, .plugins-ml-memory-meta,
-      .plugins-ml-memory-message, .plugins-ml-stop-words, .opendistro-alerting-config,
-      .opendistro-alerting-alert*, .opendistro-anomaly-results*, .opendistro-anomaly-detector*,
-      .opendistro-anomaly-checkpoints, .opendistro-anomaly-detection-state, .opendistro-reports-*,
-      .opensearch-notifications-*, .opensearch-notebooks, .opensearch-observability, .ql-datasources,
-      .opendistro-asynchronous-search-response*, .replication-metadata-store, .opensearch-knn-models,
-      .geospatial-ip2geo-data*, .plugins-flow-framework-config, .plugins-flow-framework-templates,
-      .plugins-flow-framework-state]
-    ######## End OpenSearch Security Configuration ########
-
+  nodePools:
+    - component: nodes
+      replicas: {{ .Values.opensearch.replicas }}
+      diskSize: {{ .Values.opensearch.volumeSize }}
+      jvm: {{ .Values.opensearch.opensearchJavaOpts }}
+      resources:  {{ toYaml .Values.opensearch.resources | nindent 8 }}
+      # All replicas share the required roles.
+      roles: [ cluster_manager, data, ml, ingest ]
+      persistence:
+        pvc:
+          storageClass: {{ .Values.opensearch.storageClass }}
+          accessModes:
+            - ReadWriteOnce
+      {{- if .Values.opensearch.affinity }}
+      affinity: {{ toYaml .Values.opensearch.affinity | nindent 8 }}
+      {{- end }}
+      env:
+        # Disable demo security config.
+        - name: DISABLE_INSTALL_DEMO_CONFIG
+          value: "true"
+---
+# "helm uninstall" could delete the operator before the custom resources,
+# use pre-delete hook to delete open search cluster.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: delete-opensearchcluster
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      serviceAccountName: dremio-opensearch-aux
+      restartPolicy: Never
+      {{- if .Values.opensearch.preInstallImagePullSecrets }}
+      imagePullSecrets:
+      {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
+      {{- end }}
+      containers:
+        - name: delete-opensearchcluster
+          image: {{ .Values.opensearch.preInstallJobImage }}
+          command:
+            - "/bin/sh"
+            - "-c"
+            - |
+              kubectl delete  -n {{ .Release.Namespace }} opensearchcluster --all --ignore-not-found=true
 # End of opensearch.enabled if.
 {{- end }}
