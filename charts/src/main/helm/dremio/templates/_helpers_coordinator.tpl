@@ -75,6 +75,7 @@ Coordinator - Search Enabled
 -Ddremio.debug.sysopt.nextgen_search.ui.enable=true
 -Ddremio.debug.sysopt.search.logging.enabled=true
 -Ddremio.debug.sysopt.search.versioned_entity_ingest.enabled=true
+-Ddremio.debug.sysopt.search.scheduled_reconciliation.enabled=true
 {{ printf "-Ddremio.debug.sysopt.search.job_ingest.enabled=true\n" }}
 {{- end -}}
 {{- end -}}
