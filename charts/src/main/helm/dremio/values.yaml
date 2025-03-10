@@ -900,6 +900,10 @@ mongodb:
 
 # OpenSearch operator that manages OpenSearchCluster CRD.
 dremio-opensearch-operator-helm:
+  # This parameter is expected to be used in conjunction with
+  # manager.watchNamespace, but the namespace is not known in advance,
+  # as result instances of opensearch-operator may cache across namespaces.
+  useRoleBindings: true
   manager:
     # TODO: put production image here.
     image:
