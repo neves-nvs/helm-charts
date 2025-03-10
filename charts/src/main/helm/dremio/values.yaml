@@ -845,12 +845,11 @@ catalog:
 # Catalog Services server configuration
 catalogservices:
   enabled: true
+  #logLevel: INFO
   image:
     repository: quay.io/dremio/dremio-ee-catalog-services-server
     tag: latest
   imagePullSecrets: []
-  # TODO (DX-100648): 'name' won't be needed
-  name: dremio-catalog-services-server
   replicas: 1
   resources:
     requests:
@@ -858,24 +857,6 @@ catalogservices:
       memory: "8Gi"
     limits:
       memory: "8Gi"
-  # TODO (DX-100648): 'service' won't be needed
-  service:
-    type: ClusterIP
-    ports:
-      - port: 9000
-        name: catalog-grpc
-      - port: 9001
-        name: catalog-mgmt
-  mongodb:
-    name: dremio-catalog
-    connectionString: mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false
-    secret:
-      name: mongodb
-      username: ""
-      password: mongodb-passwords
-  logLevel: INFO
-  advancedConfig:
-    quarkus.mongodb.credentials.username: dremio
 
 # MongoDB configuration
 mongodb:

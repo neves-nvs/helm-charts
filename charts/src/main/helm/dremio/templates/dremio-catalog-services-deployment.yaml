@@ -1,0 +1,76 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+{{- if $.Values.catalogservices.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dremio.catalogservices.app.name" $ }}
+
+spec:
+  replicas: {{ .Values.catalogservices.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dremio.catalogservices.app.name" $ }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "dremio.catalogservices.app.name" $ }}
+        app-group: dremio
+        diagnostics-collector-role: {{ include "dremio.catalogservices.app.name" $ }}
+        {{- if .Values.podLabels }}
+        {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- if .Values.catalogservices.imagePullSecrets }}
+      imagePullSecrets:
+      {{- range .Values.catalogservices.imagePullSecrets }}
+        - name: {{ . | quote }}
+      {{- end }}
+      {{- end }}
+      initContainers:
+        {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
+      containers:
+        - name: server
+          image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
+          imagePullPolicy: {{ $.Values.imagePullPolicy }}
+          resources:
+            {{- .Values.catalogservices.resources | toYaml | nindent 12 }}
+          ports:
+            - name: catalog-grpc
+              containerPort: {{ include "dremio.catalog.internal.ports.grpc" $ }}
+            - name: catalog-mgmt
+              containerPort: {{ include "dremio.catalog.internal.ports.mgmt" $ }}
+          volumeMounts:
+            - name: temp-dir
+              mountPath: /tmp
+              readOnly: false
+          env:
+            - name: "services.dremio.catalog.port"
+              value: "{{ include "dremio.catalog.internal.ports.http" $ }}"
+            - name: "services.dremio.catalog.uri"
+              value: {{ include "dremio.catalog.internal.uri" $ }}
+            - name: "quarkus.grpc.server.port"
+              value: "{{ include "dremio.catalog.internal.ports.grpc" $ }}"
+            - name: "quarkus.management.port"
+              value: "{{ include "dremio.catalog.internal.ports.mgmt" $ }}"
+            - name: "quarkus.mongodb.connection-string"
+              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+            - name: "quarkus.log.console.level"
+              value: INFO
+            - name: "quarkus.log.file.level"
+              value: INFO
+            - name: "quarkus.mongodb.credentials.username"
+              value: "dremio"
+            - name: "quarkus.mongodb.database"
+              value: "dremio-catalog"
+            - name: "quarkus.mongodb.credentials.password"
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb
+                  key: mongodb-passwords
+      volumes:
+        - name: temp-dir
+          emptyDir: {}
+{{- end -}}

@@ -4,13 +4,6 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
-Catalog - Dremio Catalog GRPC Port
-*/}}
-{{- define "dremio.catalog.ports.grpc" -}}
-9000
-{{- end -}}
-
-{{/*
 Catalog - Dremio Catalog - Internal - HTTP Port
 */}}
 {{- define "dremio.catalog.internal.ports.http" -}}
@@ -60,12 +53,19 @@ Catalog - Dremio Catalog - Internal - GRPC Port
 {{- end -}}
 
 {{/*
+Catalog Service - Dremio Catalog Services - App Name
+*/}}
+{{- define "dremio.catalogservices.app.name" -}}
+dremio-catalog-services-server
+{{- end -}}
+
+{{/*
 Catalog Services - Dremio Catalog Services JVM Options
 */}}
 {{- define "dremio.catalogservices.java.options" -}}
 {{- if $.Values.catalogservices.enabled }}
--Dservices.dremiocatalog.services-port={{ include "dremio.catalog.ports.grpc" $ }}
--Dservices.dremiocatalog.services-uri=dremio-catalog-services-server
+-Dservices.dremiocatalog.services-port={{ include "dremio.catalog.internal.ports.grpc" $ }}
+-Dservices.dremiocatalog.services-uri={{ include "dremio.catalogservices.app.name" $ }}
 {{- end -}}
 {{- end -}}
 
