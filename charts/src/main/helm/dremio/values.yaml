@@ -1016,11 +1016,11 @@ telemetry:
   # The specific image to be used for telemetry collector
   # DO NOT change this unless specifically notified by Dremio
   image: otel/opentelemetry-collector-contrib:0.117.0
+  # This should 80% of the memory limit
+  goMemLimit: "1638MiB"
   # CPU & Memory
   # CPU allocated to the telemetry collector pod
   resources:
-    # This should 80% of the memory limit
-    goMemLimit: "1638MiB"
     requests:
       cpu: "1"
       # Memory allocated to telemetry collector pod

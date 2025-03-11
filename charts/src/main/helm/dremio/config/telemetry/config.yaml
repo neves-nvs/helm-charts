@@ -226,6 +226,8 @@ exporters:
     tls:
       insecure: true
     {{- end }}
+    headers:
+      Authorization: "Bearer ${env:DREMIO_LICENSE}"
 
 service:
   pipelines:

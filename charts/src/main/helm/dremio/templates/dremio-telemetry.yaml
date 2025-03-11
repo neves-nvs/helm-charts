@@ -131,7 +131,12 @@ spec:
               subPath: config.yaml
           env:
             - name: GOMEMLIMIT
-              value: {{ $.Values.telemetry.resources.goMemLimit }}
+              value: {{ $.Values.telemetry.goMemLimit }}
+            - name: DREMIO_LICENSE
+              valueFrom:
+                secretKeyRef:
+                  name: dremio-license
+                  key: license
             - name: NAMESPACE_ID
               valueFrom:
                 fieldRef:
