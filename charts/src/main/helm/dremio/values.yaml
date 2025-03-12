@@ -858,10 +858,10 @@ opensearch:
   affinity: {}
   # Size of PVC per replica (diskSize parameter).
   volumeSize: "10Gi"
-  # "standard" is Kubernetes' default storage class, which may or may not
+  # "" is Kubernetes' default storage class, which may or may not
   # support volume expansion. To enable volume expansion a CSI driver
   # is required.
-  storageClass: "standard"
+  storageClass: ""
   # Java heap parameters.
   opensearchJavaOpts: "-Xms6144m -Xmx6144m"
   # Per replica resources.
