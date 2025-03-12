@@ -71,26 +71,6 @@ coordinator:
   # Uncomment below to use a custom Kubernetes service account for the coordinator.
   serviceAccount: dremio-coordinator
 
-  # Pod Security Context for all Dremio coordinators.
-  podSecurityContext:
-    fsGroup: 999
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
-
-  # TODO (DX-100673): Should securityContext be in values.yaml?
-  # Security Context for all Dremio coordinator containers.
-  securityContext:
-    allowPrivilegeEscalation: false
-    privileged: false
-    readOnlyRootFilesystem: false
-    runAsNonRoot: true
-    runAsUser: 999
-    runAsGroup: 999
-    capabilities:
-      drop:
-        - ALL
-
   # Uncomment the lines below to use a custom set of extra startup parameters for the coordinator.
   #extraStartParams: >-
   #  -DsomeKey=someValue
@@ -211,25 +191,6 @@ executor:
   # Kubernetes Service Account
   # Uncomment below to use a custom Kubernetes service account for executors.
   #serviceAccount: ""
-
-  # Pod Security Context for all Dremio executors. Can be overridden on a per-engine basis, see below.
-  podSecurityContext:
-    fsGroup: 999
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
-
-  # Security Context for all Dremio executor containers. Can be overridden on a per-engine basis, see below.
-  securityContext:
-    allowPrivilegeEscalation: false
-    privileged: false
-    readOnlyRootFilesystem: false
-    runAsNonRoot: true
-    runAsUser: 999
-    runAsGroup: 999
-    capabilities:
-      drop:
-        - ALL
 
   # Uncomment the lines below to use a custom set of extra startup parameters for executors.
   #extraStartParams: >-
@@ -552,25 +513,6 @@ zookeeper:
   # Uncomment below to use a custom Kubernetes service account for Zookeeper.
   #serviceAccount: ""
 
-  # Pod Security Context for all Zookeeper pods.
-  podSecurityContext:
-    fsGroup: 1000
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
-
-  # Container Security Context for all Zookeeper containers.
-  securityContext:
-    privileged: false
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: false
-    runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
-    capabilities:
-      drop:
-        - ALL
-
   # Uncomment this value to use a different storage class for Zookeeper.
   #storageClass:
 
@@ -589,7 +531,7 @@ distStorage:
   # The supported distributed storage types are: aws, gcp, or azureStorage.
   #
   # aws: AWS S3, additional parameters required, see "aws" section.
-  # azureStorage: Azure Storage Gen2, additional paramters required, see "azureStorage" section.
+  # azureStorage: Azure Storage Gen2, additional parameters required, see "azureStorage" section.
   # gcp: Google Cloud Storage, additional parameters required, see "gcp" section.
   #
   # make sure to set the type before deploying the chart.
@@ -810,26 +752,6 @@ catalog:
       memory: "8Gi"
     limits:
       memory: "8Gi"
-  podSecurityContext:
-    # The fsGroup is used to set the group ID for the container's main process.
-    # The default value is 10001, which matches the group ID of the dremio user used in all
-    # images provided by Dremio. Change this value only if you are using a custom image.
-    fsGroup: 10001
-    seccompProfile:
-      type: RuntimeDefault
-  securityContext:
-    # The runAsUser and runAsGroup options are used to set the user and group ID for the container's main process.
-    # The default values are 10000 and 10001, which match the user ID and group ID of the dremio user used in all
-    # images provided by Dremio. Change this value only if you are using a custom image.
-    runAsUser: 10000
-    runAsGroup: 10001
-    runAsNonRoot: true
-    privileged: false
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: true
-    capabilities:
-      drop:
-        - ALL
   storage:
     location: ~
     type: ~
@@ -968,16 +890,6 @@ opensearch:
 nats:
   auth:
     enabled: false # TODO(DX-94901)
-  containerSecurityContext:
-    enabled: true
-    privileged: false
-    allowPrivilegeEscalation: false
-    runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
-    capabilities:
-      drop:
-        - ALL
   enabled: true
   extraEnvVars:
     - name: NATS_EXTRA_ARGS # required for logs to be picked up by DDC

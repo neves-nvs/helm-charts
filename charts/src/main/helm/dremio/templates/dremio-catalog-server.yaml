@@ -45,18 +45,24 @@ spec:
       {{- end }}
       {{- end }}
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
-      {{- if .Values.catalog.podSecurityContext }}
       securityContext:
-        {{- tpl (toYaml .Values.catalog.podSecurityContext) . | nindent 8 }}
-      {{- end }}
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: dremio-catalog-server
-          {{- if .Values.catalog.securityContext }}
           securityContext:
-            {{- tpl (toYaml .Values.catalog.securityContext) . | nindent 12 }}
-          {{- end }}
+            runAsUser: 10000
+            runAsGroup: 10001
+            runAsNonRoot: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . | default .Chart.Version }}"
           imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
           env:

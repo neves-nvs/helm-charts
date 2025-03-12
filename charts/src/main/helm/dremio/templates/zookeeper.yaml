@@ -143,9 +143,18 @@ spec:
         - name: datadir
           mountPath: /data
         securityContext:
-          {{- .Values.zookeeper.securityContext | toYaml | nindent 10 }}
+          privileged: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          capabilities:
+            drop:
+              - ALL
       securityContext:
-        {{- .Values.zookeeper.podSecurityContext | toYaml | nindent 8 }}
+        runAsUser: 1000
+        fsGroup: 1000
       {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   - metadata:

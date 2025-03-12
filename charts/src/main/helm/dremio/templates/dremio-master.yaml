@@ -45,12 +45,10 @@ spec:
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
-      securityContext:
-        {{- .Values.coordinator.podSecurityContext | toYaml | nindent 8 }}
+      {{- include "dremio.podSecurityContext" $ | nindent 6 }}
       containers:
       - name: dremio-master-coordinator
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         resources:
@@ -149,8 +147,7 @@ spec:
       initContainers:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
       - name: start-only-one-dremio-master
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         command: ["sh",
@@ -159,8 +156,7 @@ spec:
       - name: wait-for-zookeeper-and-nats
         image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         command:  ["sh", "-c"]
         args:
           - |
@@ -180,8 +176,7 @@ spec:
       - name: opensearch-init
         image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         volumeMounts:
         - name: dremio-opensearch
           mountPath: /opt/dremio/opensearch
@@ -208,8 +203,7 @@ spec:
             done
       {{- end }}
       - name: upgrade-task
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
@@ -225,8 +219,7 @@ spec:
           value: "{{ .Chart.Version }}"
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
@@ -248,8 +241,7 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:
@@ -271,8 +263,7 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
-        securityContext:
-          {{- toYaml .Values.coordinator.securityContext | nindent 10 }}
+        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
         imagePullPolicy: {{ $.Values.imagePullPolicy }}
         volumeMounts:

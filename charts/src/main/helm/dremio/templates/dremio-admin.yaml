@@ -17,12 +17,10 @@ metadata:
   {{- include "dremio.admin.podLabels" $ | nindent 2}}
 spec:
   {{- include "dremio.admin.serviceAccount" $ | nindent 2 }}
-  securityContext:
-    {{- .Values.coordinator.podSecurityContext | toYaml | nindent 4 }}
+  {{- include "dremio.podSecurityContext" $ | nindent 2 }}
   containers:
   - name: dremio-admin
-    securityContext:
-      {{- .Values.coordinator.securityContext | toYaml | nindent 6 }}
+    {{- include "dremio.containerSecurityContext" $ | nindent 4 }}
     image: {{ $.Values.image }}:{{ $.Values.imageTag }}
     imagePullPolicy: {{ $.Values.imagePullPolicy }}
     stdin: true

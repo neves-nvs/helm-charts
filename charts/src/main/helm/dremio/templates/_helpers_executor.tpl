@@ -14,28 +14,6 @@ Executor - Resources
 {{- end -}}
 
 {{/*
-Executor - Pod Security Context
-*/}}
-{{- define "dremio.executor.podSecurityContext" -}}
-{{- $context := index . 0 -}}
-{{- $engineName := index . 1 -}}
-{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $enginePodSecurityContext := deepCopy (default (dict) $context.Values.executor.podSecurityContext) | merge (default (dict) $engineConfiguration.podSecurityContext) -}}
-{{- toYaml $enginePodSecurityContext -}}
-{{- end -}}
-
-{{/*
-Executor - Container Security Context
-*/}}
-{{- define "dremio.executor.containerSecurityContext" -}}
-{{- $context := index . 0 -}}
-{{- $engineName := index . 1 -}}
-{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $engineContainerSecurityContext := deepCopy (default (dict) $context.Values.executor.securityContext) | merge (default (dict) $engineConfiguration.securityContext) -}}
-{{- toYaml $engineContainerSecurityContext -}}
-{{- end -}}
-
-{{/*
 Executor - Dremio Heap Memory Allocation
 */}}
 {{- define "dremio.executor.heapMemory" -}}
