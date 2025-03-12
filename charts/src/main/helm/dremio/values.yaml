@@ -839,6 +839,7 @@ catalog:
       roleArn: ~
       userArn: ~
       externalId: ~
+      useAccessKeys: false
 
 # TODO (DX-100672): catalogservices should be camel cased
 # TODO (DX-100650): add comments describing each config

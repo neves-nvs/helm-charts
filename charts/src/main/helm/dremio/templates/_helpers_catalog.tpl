@@ -126,6 +126,7 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- end }}
 - name: AWS_REGION
   value: "{{ .Values.catalog.storage.s3.region }}"
+{{- if .Values.catalog.storage.s3.useAccessKeys }}
 - name: AWS_ACCESS_KEY_ID
   valueFrom:
     secretKeyRef:
@@ -136,5 +137,6 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
     secretKeyRef:
       name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
       key: {{ include "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" $ }}
+{{- end }}
 {{- end }}
 {{- end -}}
