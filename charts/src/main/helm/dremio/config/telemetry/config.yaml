@@ -6,6 +6,9 @@ extensions:
   health_check:
     endpoint: 0.0.0.0:13133
 
+  bearertokenauth:
+    filename: "/var/opt/dremio/license"
+
 receivers:
   k8s_cluster:
     allocatable_types_to_report: [cpu, memory]
@@ -225,9 +228,11 @@ exporters:
     {{- if $.Values.telemetry.insecure }}
     tls:
       insecure: true
+    {{- else }}
+    auth:
+      authenticator: bearertokenauth
     {{- end }}
     headers:
-      Authorization: "Bearer ${env:DREMIO_LICENSE}"
       X-Dremio-ClusterID: ${env:DREMIO_CLUSTER_ID}
 
 service:
@@ -252,4 +257,4 @@ service:
       output_paths:	["stdout"]
       error_output_paths: ["stderr"]
 
-  extensions: [health_check]
+  extensions: [health_check,bearertokenauth]

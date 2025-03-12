@@ -128,14 +128,12 @@ spec:
             - name: config
               mountPath: /etc/otelcol-contrib/config.yaml
               subPath: config.yaml
+            - name: license
+              mountPath: /var/opt/dremio/license
+              subPath: license
           env:
             - name: GOMEMLIMIT
               value: {{ $.Values.telemetry.goMemLimit }}
-            - name: DREMIO_LICENSE
-              valueFrom:
-                secretKeyRef:
-                  name: dremio-license
-                  key: license
             - name: DREMIO_CLUSTER_ID
               valueFrom:
                 configMapKeyRef:
@@ -176,6 +174,9 @@ spec:
         - name: config
           configMap:
             name: dremio-telemetry-config
+        - name: license
+          secret:
+            secretName: dremio-license
 ---
 # Service definition
 apiVersion: v1
