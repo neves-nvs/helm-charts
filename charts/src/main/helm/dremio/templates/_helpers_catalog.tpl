@@ -138,5 +138,20 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
       name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
       key: {{ include "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" $ }}
 {{- end }}
+{{- else if eq .Values.catalog.storage.type "azure" }}
+- name: dremio.catalog.storage.type
+  value: "{{ .Values.catalog.storage.type }}"
+- name: dremio.catalog.storage.base-location
+  value: "{{ .Values.catalog.storage.location }}"
+- name: dremio.catalog.storage.azure-tenant-id
+  value: "{{ .Values.catalog.storage.azure.tenantId }}"
+{{- if .Values.catalog.storage.azure.consentUrl }}
+- name: dremio.catalog.storage.azure-consent-url
+  value: "{{ .Values.catalog.storage.azure.consentUrl }}"
+{{- end }}
+{{- if .Values.catalog.storage.azure.multiTenantAppName }}
+- name: dremio.catalog.storage.azure-multi-tenant-app-name
+  value: "{{ .Values.catalog.storage.azure.multiTenantAppName }}"
+{{- end }}
 {{- end }}
 {{- end -}}

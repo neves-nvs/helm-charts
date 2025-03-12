@@ -831,7 +831,6 @@ catalog:
       drop:
         - ALL
   storage:
-    enabled: false
     location: ~
     type: ~
     s3:
@@ -840,6 +839,10 @@ catalog:
       userArn: ~
       externalId: ~
       useAccessKeys: false
+    azure:
+      tenantId: ~
+      consentUrl: ~
+      multiTenantAppName: ~
 
 # TODO (DX-100672): catalogservices should be camel cased
 # TODO (DX-100650): add comments describing each config
