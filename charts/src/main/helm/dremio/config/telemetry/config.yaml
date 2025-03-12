@@ -228,6 +228,7 @@ exporters:
     {{- end }}
     headers:
       Authorization: "Bearer ${env:DREMIO_LICENSE}"
+      X-Dremio-ClusterID: ${env:DREMIO_CLUSTER_ID}
 
 service:
   pipelines:

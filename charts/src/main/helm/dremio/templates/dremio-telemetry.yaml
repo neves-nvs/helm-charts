@@ -72,7 +72,6 @@ rules:
       - get
       - list
       - watch
-
 ---
 # RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -137,6 +136,11 @@ spec:
                 secretKeyRef:
                   name: dremio-license
                   key: license
+            - name: DREMIO_CLUSTER_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: dremio-cluster-id
+                  key: cluster_id
             - name: NAMESPACE_ID
               valueFrom:
                 fieldRef:
