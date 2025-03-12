@@ -774,6 +774,8 @@ catalog:
       tenantId: ~
       consentUrl: ~
       multiTenantAppName: ~
+    gcs:
+      serviceAccount: ~
 
 # TODO (DX-100672): catalogservices should be camel cased
 # TODO (DX-100650): add comments describing each config
