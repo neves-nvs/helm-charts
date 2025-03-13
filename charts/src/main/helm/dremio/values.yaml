@@ -903,7 +903,9 @@ opensearch:
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # After initial installation, this value can only be changed via securityadmin.sh
   #   https://opensearch.org/docs/latest/security/configuration/security-admin/
-  enableHttpBasicAuth: false
+  # TODO(DX-101541): the operator checks cluster health using basic auth. If this
+  #   stays with true, then admin password must be configured in a secret.
+  enableHttpBasicAuth: true
 
 nats:
   auth:
