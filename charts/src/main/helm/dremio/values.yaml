@@ -901,10 +901,8 @@ opensearch:
   preInstallImagePullSecrets: []
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
-  # After initial installation, this value can only be changed via securityadmin.sh
-  #   https://opensearch.org/docs/latest/security/configuration/security-admin/
-  # TODO(DX-101541): the operator checks cluster health using basic auth. If this
-  #   stays with true, then admin password must be configured in a secret.
+  # The operator creates "opensearch-cluster-admin-password" secret, cluster
+  # admins can change the password by updating the secret.
   enableHttpBasicAuth: true
 
 nats:

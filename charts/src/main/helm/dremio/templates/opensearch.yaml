@@ -30,7 +30,7 @@ kind: Role
 metadata:
   name: dremio-opensearch-aux-role
   annotations:
-    "helm.sh/hook": pre-install
+    "helm.sh/hook": pre-install,pre-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 rules:
@@ -50,7 +50,7 @@ kind: ServiceAccount
 metadata:
   name: dremio-opensearch-aux
   annotations:
-    "helm.sh/hook": pre-install
+    "helm.sh/hook": pre-install,pre-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 ---
@@ -78,7 +78,7 @@ kind: ConfigMap
 metadata:
   name: opensearch-config-scripts
   annotations:
-    "helm.sh/hook": pre-install
+    "helm.sh/hook": pre-install,pre-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation
     "helm.sh/hook-weight": "-10"
 data:
@@ -97,7 +97,7 @@ kind: Job
 metadata:
   name: opensearch-pre-install
   annotations:
-    "helm.sh/hook": pre-install
+    "helm.sh/hook": pre-install,pre-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
     "helm.sh/hook-weight": "0"
 spec:
