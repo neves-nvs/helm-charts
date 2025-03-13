@@ -24,7 +24,7 @@ spec:
         {{- end }}
       annotations:
         metrics.dremio.com/scrape: "true"
-        metrics.dremio.com/port: {{ include "dremio.catalog.internal.ports.mgmt" $ | quote }}
+        metrics.dremio.com/port: {{ include "dremio.catalogservices.ports.mgmt" $ | quote }}
         metrics.dremio.com/path: "/q/metrics"
     spec:
       {{- if .Values.catalogservices.imagePullSecrets }}
