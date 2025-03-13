@@ -4,80 +4,56 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
-Catalog - Dremio Catalog - Internal - HTTP Port
+Catalog Server - Dremio Catalog - App Name
 */}}
-{{- define "dremio.catalog.internal.ports.http" -}}
-9181
-{{- end -}}
-
-{{/*
-Catalog - Dremio Catalog - Internal - URI
-*/}}
-{{- define "dremio.catalog.internal.uri" -}}
+{{- define "dremio.catalog.app.name" -}}
 dremio-catalog-server
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog - External - HTTP Port
+Catalog Server - Dremio Catalog- HTTP Port - Internal
 */}}
-{{- define "dremio.catalog.external.ports.http" -}}
+{{- define "dremio.catalog.ports.http.internal" -}}
+9181
+{{- end -}}
+
+{{/*
+Catalog - Dremio Catalog - HTTP Port - External
+*/}}
+{{- define "dremio.catalog.ports.http.external" -}}
 8181
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog - Internal - Management Port
+Catalog Server - Dremio Catalog - Management Port - Internal
 */}}
-{{- define "dremio.catalog.internal.ports.mgmt" -}}
-9001
+{{- define "dremio.catalog.ports.mgmt.internal" -}}
+9182
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog - External - Management Port
+Catalog Server - Dremio Catalog - Management Port - External
 */}}
-{{- define "dremio.catalog.external.ports.mgmt" -}}
-9001
+{{- define "dremio.catalog.ports.mgmt.external" -}}
+8182
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog - Internal - GRPC URI
+Catalog Server - Dremio Catalog - GRPC Port
 */}}
-{{- define "dremio.catalog.internal.uri.grpc" -}}
-dremio-catalog-server-grpc
+{{- define "dremio.catalog.ports.grpc" -}}
+9000
 {{- end -}}
 
 {{/*
-Catalog - Dremio Catalog - Internal - GRPC Port
+Catalog Server - Dremio Catalog - Server JVM Options
 */}}
-{{- define "dremio.catalog.internal.ports.grpc" -}}
-50051
-{{- end -}}
-
-{{/*
-Catalog Service - Dremio Catalog Services - App Name
-*/}}
-{{- define "dremio.catalogservices.app.name" -}}
-dremio-catalog-services-server
-{{- end -}}
-
-{{/*
-Catalog Services - Dremio Catalog Services JVM Options
-*/}}
-{{- define "dremio.catalogservices.java.options" -}}
-{{- if $.Values.catalogservices.enabled }}
--Dservices.dremiocatalog.services-port={{ include "dremio.catalog.internal.ports.grpc" $ }}
--Dservices.dremiocatalog.services-uri={{ include "dremio.catalogservices.app.name" $ }}
-{{- end -}}
-{{- end -}}
-
-{{/*
-Catalog Server - Dremio Catalog - Internal - Server JVM Options
-*/}}
-{{- define "dremio.catalog.internal.java.options" -}}
--Dservices.dremio.catalog.port={{ include "dremio.catalog.internal.ports.http" $ }}
--Dservices.dremio.catalog.uri={{ include "dremio.catalog.internal.uri" $ }}
+{{- define "dremio.catalog.java.options" -}}
 -Ddremio.debug.sysopt.dremio.catalog.enabled=true
--Dservices.dremio.catalog.grpc.uri={{ include "dremio.catalog.internal.uri.grpc" $ }}
--Dservices.dremio.catalog.grpc.port={{ include "dremio.catalog.internal.ports.grpc" $ }}
+-Dservices.dremio.catalog.uri={{ include "dremio.catalog.app.name" $ }}
+-Dservices.dremio.catalog.port={{ include "dremio.catalog.ports.http.internal" $ }}
+-Dservices.dremio.catalog.grpc.uri={{ include "dremio.catalog.app.name" $ }}-grpc
+-Dservices.dremio.catalog.grpc.port={{ include "dremio.catalog.ports.grpc" $ }}
 {{- end -}}
 
 {{/*

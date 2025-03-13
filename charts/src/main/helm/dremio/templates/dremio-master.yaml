@@ -22,6 +22,7 @@ spec:
         app: dremio-coordinator
         role: dremio-cluster-pod
         app-group: dremio
+        external-client-access: "true"
         diagnostics-collector-role: dremio-coordinator
         {{- include "dremio.coordinator.podLabels" $ | nindent 8}}
       annotations:
@@ -88,7 +89,7 @@ spec:
           value: >-
             {{- include "dremio.coordinator.extraStartParams" $ | nindent 12 -}}
             {{- include "dremio.coordinator.search.enabled" $ | nindent 12 -}}
-            {{- include "dremio.catalog.internal.java.options" $ | nindent 12 }}
+            {{- include "dremio.catalog.java.options" $ | nindent 12 }}
             {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=true

@@ -1,0 +1,35 @@
+
+{{/**
+Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+**/}}
+
+{{/*
+Catalog Services - Dremio Catalog Services - App Name
+*/}}
+{{- define "dremio.catalogservices.app.name" -}}
+dremio-catalog-services-server
+{{- end -}}
+
+{{/*
+Catalog Services - Dremio Catalog Services - GRPC Port
+*/}}
+{{- define "dremio.catalogservices.ports.grpc" -}}
+9000
+{{- end -}}
+
+{{/*
+Catalog Services - Dremio Catalog Services - Management Port
+*/}}
+{{- define "dremio.catalogservices.ports.mgmt" -}}
+9001
+{{- end -}}
+
+{{/*
+Catalog Services - Dremio Catalog Services - JVM Options
+*/}}
+{{- define "dremio.catalogservices.java.options" -}}
+{{- if $.Values.catalogservices.enabled -}}
+-Dservices.dremiocatalog.services-uri={{ include "dremio.catalogservices.app.name" $ }}
+-Dservices.dremiocatalog.services-port={{ include "dremio.catalogservices.ports.grpc" $ }}
+{{- end -}}
+{{- end -}}

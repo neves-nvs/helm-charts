@@ -13,7 +13,7 @@ spec:
     app: {{ include "dremio.catalogservices.app.name" $ }}
   ports:
     - name: catalog-grpc
-      port: {{ include "dremio.catalog.internal.ports.grpc" $ }}
-      targetPort: {{ include "dremio.catalog.internal.ports.grpc" $ }}
+      port: {{ include "dremio.catalogservices.ports.grpc" $ }}
+      targetPort: {{ include "dremio.catalogservices.ports.grpc" $ }}
       protocol: TCP
 {{- end -}}

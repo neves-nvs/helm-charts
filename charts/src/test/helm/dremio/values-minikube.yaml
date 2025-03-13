@@ -111,7 +111,7 @@ opensearch:
 catalog:
   image:
     repository: gcr.io/dremio-1093/dremio-ee-catalog-server
-    tag: dremio-release-master-10610
+    tag: latest
   resources:
     requests:
       cpu: "0.5"
@@ -119,3 +119,10 @@ catalog:
     limits:
       cpu: "0.5"
       memory: "400Mi"
+  externalAccess:
+    enabled: false
+    image:
+      repository: gcr.io/dremio-1093/dremio-ee-catalog-server-external
+      tag: latest
+    replicas: 1
+    serviceType: ClusterIP

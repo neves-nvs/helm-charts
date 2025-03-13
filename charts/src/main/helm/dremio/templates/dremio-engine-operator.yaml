@@ -298,7 +298,7 @@ data:
                     -Dservices.coordinator.master.embedded-zookeeper.enabled=false
                     -Dservices.executor.enabled=true
                     -Dservices.conduit.port=45679
-                    {{- include "dremio.catalog.internal.java.options" $ | nindent 20 }}
+                    {{- include "dremio.catalog.java.options" $ | nindent 20 }}
                     {{- include "dremio.catalogservices.java.options" $ | nindent 20 }}
                 - name: DREMIO_LOG_TO_CONSOLE
                   value: "0"

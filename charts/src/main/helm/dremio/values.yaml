@@ -761,6 +761,14 @@ catalog:
       memory: "8Gi"
     limits:
       memory: "8Gi"
+  externalAccess:
+    enabled: true
+    image:
+      repository: quay.io/dremio/dremio-ee-catalog-server-external
+      tag: latest
+    replicas: 1
+    serviceType: LoadBalancer
+    internalLoadBalancer: false
   storage:
     location: ~
     type: ~

@@ -1,0 +1,128 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+{{- if .Values.catalog.externalAccess.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dremio.catalog.app.name" $ }}-external
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: dremio
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app: {{ include "dremio.catalog.app.name" $ }}
+    app-group: dremio
+    catalog-type: external
+spec:
+  replicas: {{ .Values.catalog.externalAccess.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dremio.catalog.app.name" $ }}
+      catalog-type: external
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dremio
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app: {{ include "dremio.catalog.app.name" $ }}
+        app-group: dremio
+        catalog-type: external
+        external-client-access: "true"
+      annotations:
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: {{ include "dremio.catalog.ports.mgmt.external" $ | quote }}
+        metrics.dremio.com/path: "/metrics"
+    spec:
+      {{- if .Values.catalog.imagePullSecrets }}
+      imagePullSecrets:
+      {{- range .Values.catalog.imagePullSecrets }}
+        - name: {{ . | quote }}
+      {{- end }}
+      {{- end }}
+      serviceAccountName: {{ .Values.catalog.serviceAccount }}
+      {{- if .Values.catalog.podSecurityContext }}
+      securityContext:
+        {{- tpl (toYaml .Values.catalog.podSecurityContext) . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
+      containers:
+        - name: dremio-catalog-server
+          {{- if .Values.catalog.securityContext }}
+          securityContext:
+            {{- tpl (toYaml .Values.catalog.securityContext) . | nindent 12 }}
+          {{- end }}
+          image: "{{ tpl .Values.catalog.externalAccess.image.repository . }}:{{ tpl .Values.catalog.externalAccess.image.tag . | default .Chart.Version }}"
+          imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
+          env:
+            - name: quarkus.http.port
+              value: "{{ include "dremio.catalog.ports.http.external" $ }}"
+            - name: quarkus.management.port
+              value: "{{ include "dremio.catalog.ports.mgmt.external" $ }}"
+            - name: quarkus.grpc.server.port
+              value: "{{ include "dremio.catalog.ports.grpc" $ }}"
+            - name: quarkus.grpc.clients.roles.host
+              value: "dremio-master-0.dremio-cluster-pod"
+            - name: quarkus.grpc.clients.roles.port
+              value: "45679"
+            - name: quarkus.oidc.auth-server-url
+              value: "http://dremio-master-0.dremio-cluster-pod:9047"
+            - name: quarkus.oidc.jwks-path
+              value: "http://dremio-master-0.dremio-cluster-pod:9047/.well-known/jwks.json"
+            - name: quarkus.mongodb.database
+              value: "{{ first .Values.mongodb.auth.databases }}"
+            - name: quarkus.mongodb.connection-string
+              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false&uuidRepresentation=javaLegacy"
+            - name: "quarkus.mongodb.credentials.username"
+              value: "{{ first .Values.mongodb.auth.usernames }}"
+            - name: "quarkus.mongodb.credentials.password"
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb
+                  key: mongodb-passwords
+            {{- if .Values.catalog.extraEnv }}
+            {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
+            {{- end }}
+            {{- include "dremio.catalog.storage.env" $ | nindent 12 }}
+          volumeMounts:
+            - name: temp-dir
+              mountPath: /tmp
+              readOnly: false
+          ports:
+            - name: cat-http-ext
+              containerPort: {{ include "dremio.catalog.ports.http.external" $ }}
+              protocol: TCP
+            - name: cat-mgmt-ext
+              containerPort: {{ include "dremio.catalog.ports.mgmt.external" $ }}
+              protocol: TCP
+            - name: cat-grpc-ext
+              containerPort: {{ include "dremio.catalog.ports.grpc" $ }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: cat-mgmt-ext
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+            timeoutSeconds: 10
+            terminationGracePeriodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: cat-mgmt-ext
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+            timeoutSeconds: 10
+          resources:
+            {{- tpl (toYaml .Values.catalog.resources) . | nindent 12 }}
+      volumes:
+        - name: temp-dir
+          emptyDir: {}
+{{- end }}
