@@ -22,6 +22,10 @@ spec:
         {{- if .Values.podLabels }}
         {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
         {{- end }}
+      annotations:
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: {{ include "dremio.catalog.internal.ports.mgmt" $ | quote }}
+        metrics.dremio.com/path: "/q/metrics"
     spec:
       {{- if .Values.catalogservices.imagePullSecrets }}
       imagePullSecrets:
