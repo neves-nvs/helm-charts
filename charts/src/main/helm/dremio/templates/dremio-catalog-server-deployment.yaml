@@ -60,6 +60,8 @@ spec:
           image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . | default .Chart.Version }}"
           imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
           env:
+            - name: polaris.backend.name
+              value: "MongoDb"
             - name: quarkus.http.port
               value: "{{ include "dremio.catalog.ports.http.internal" $ }}"
             - name: quarkus.management.port
