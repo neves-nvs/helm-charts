@@ -821,8 +821,7 @@ dremio-opensearch-operator-helm:
   # This parameter is expected to be used in conjunction with
   # manager.watchNamespace, but the namespace is not known in advance,
   # as result instances of opensearch-operator may cache across namespaces.
-  # TODO(DX-101444): need to use release namespace instead of watchNamespace.
-  useRoleBindings: false
+  useRoleBindings: true
   manager:
     # TODO: put production image here.
     image:
