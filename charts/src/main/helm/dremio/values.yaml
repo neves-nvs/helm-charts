@@ -857,7 +857,10 @@ opensearch:
   # TODO: use prod image here.
   image:
     repository: gcr.io/dremio-1093/dremio-ee-search-opensearch
+    # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
+  # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
+  # version: "2.19.1" 
   imagePullSecrets: []
 
   # Operator requires a minimum of 3 replicas.

@@ -268,7 +268,7 @@ spec:
     imagePullSecrets:
     {{ toYaml .Values.opensearch.imagePullSecrets | indent 2 }}
     {{- end }}
-    version: {{ .Values.opensearch.image.tag }}
+    version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}
     serviceName: {{ .Values.opensearch.serviceName }}
     # This can be disabled to prevent privileged container, in that
     # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
