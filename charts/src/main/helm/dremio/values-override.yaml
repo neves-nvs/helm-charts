@@ -1,0 +1,156 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+# A Dremio License is required
+license: ""
+
+# Dremio Coordinator
+coordinator:
+  resources:
+    requests:
+      cpu: "16"
+      memory: "128Gi"
+    limits:
+      memory: "128Gi"
+
+# Dremio Catalog
+catalog:
+  imagePullSecrets:
+    - "Name of Secret from Quay"
+
+# Dremio Catalog Services
+catalogservices:
+  imagePullSecrets:
+    - "Name of Secret from Quay"
+
+# Dremio Open Search
+opensearch:
+  preInstallImagePullSecrets:
+    - name: "Name of Secret from Quay"
+  imagePullSecrets:
+    - name: "Name of Secret from Quay"
+
+# Dremio Open Search Operator
+dremio-opensearch-operator-helm:
+  manager:
+    imagePullSecrets:
+      - name: "Name of Secret from Quay"
+
+# Control where uploaded files are stored for Dremio.
+# For more information, see https://docs.dremio.com/current/get-started/cluster-deployments/architecture/distributed-storage/
+distStorage:
+  # The supported distributed storage types are: aws, gcp, or azureStorage.
+  # aws: AWS S3, additional parameters required, see "aws" section.
+  # azureStorage: Azure Storage Gen2, additional parameters required, see "azureStorage" section.
+  # gcp: Google Cloud Storage, additional parameters required, see "gcp" section.
+  type: "Distributed Storage Type"
+
+  # Google Cloud Storage
+  #
+  # bucketName: The name of the GCS bucket for distributed storage.
+  # path: The path, relative to the bucket, to create Dremio's directories.
+  # authentication: Valid types are: serviceAccountKeys or auto.
+  #   - When using "auto" authentication, Dremio uses Google Application Default Credentials to
+  #     authenticate. This is platform dependent and may not be available in all Kubernetes clusters.
+  #   - Note: When using a GCS bucket on GKE, we recommend enabling Workload Identity and configuring
+  #       a Kubernetes Service Accountfor Dremio with an associated workload identity that
+  #       has access to the GCS bucket.
+  # credentials: If using serviceAccountKeys authentication, uncomment the credentials section below.
+  gcp:
+    bucketName: "GCS Bucket Name"
+    path: "/"
+    authentication: "auto"
+
+    # If using serviceAccountKeys, uncomment the section below, referencing the values from
+    # the service account credentials JSON file that you generated:
+    #
+    #credentials:
+    #  projectId: GCP Project ID that the Google Cloud Storage bucket belongs to.
+    #  clientId: Client ID for the service account that has access to Google Cloud Storage bucket.
+    #  clientEmail: Email for the service account that has access to Google Cloud Storage bucket.
+    #  privateKeyId: Private key ID for the service account that has access to Google Cloud Storage bucket.
+    #  privateKey: |-
+    #    -----BEGIN PRIVATE KEY-----\n Replace me with full private key value. \n-----END PRIVATE KEY-----\n
+
+    # Extra Properties
+    # Use the extra properties block to provide additional parameters to configure the distributed
+    # storage in the generated core-site.xml file.
+    #
+    #extraProperties: |
+    #  <property>
+    #    <name></name>
+    #    <value></value>
+    #  </property>
+
+  # AWS S3
+  # For more details of S3 configuration, see https://docs.dremio.com/deployment/dist-store-config.html#amazon-s3
+  #
+  # bucketName: The name of the S3 bucket for distributed storage.
+  # path: The path, relative to the bucket, to create Dremio's directories.
+  # authentication: Valid types are: accessKeySecret, instanceMetadata, or awsProfile.
+  #   - Note: Instance metadata is only supported in AWS EKS and requires that the
+  #       EKS worker node IAM role is configured with sufficient access rights. At this time,
+  #       Dremio does not support using an K8s service account based IAM role.
+  # credentials: If using accessKeySecret authentication, uncomment the credentials section below.
+  aws:
+    bucketName: "AWS Bucket Name"
+    path: "/"
+    authentication: "metadata"
+    # If using accessKeySecret for authentication against S3, uncomment the lines below and use the values
+    # to configure the appropriate credentials.
+    #
+    #credentials:
+    #  accessKey: "AWS Access Key"
+    #  secret: "AWS Secret"
+    #
+    # If using awsProfile for authentication against S3, uncomment the lines below and use the values
+    # to choose the appropriate profile.
+    #
+    #credentials:
+    #  awsProfileName: "default"
+    #
+    # Extra Properties
+    # Use the extra properties block to provide additional parameters to configure the distributed
+    # storage in the generated core-site.xml file.
+    #
+    #extraProperties: |
+    #  <property>
+    #    <name></name>
+    #    <value></value>
+    #  </property>
+
+  # Azure Storage Gen2
+  # For more details of Azure Storage Gen2 storage configuration, see
+  # https://docs.dremio.com/deployment/dist-store-config.html#azure-storage
+  #
+  # accountName: The name of the storage account.
+  # authentication: Valid types are: accessKey or entraID
+  # filesystem: The name of the blob container to use within the storage account.
+  # path: The path, relative to the filesystem, to create Dremio's directories.
+  # credentials:
+  azureStorage:
+    accountName: "Azure Storage Account Name"
+    authentication: "accessKey"
+    filesystem: "Azure Storage Account Blob Container"
+    path: "/"
+    credentials:
+    # If using accessKey for authentication against Azure Storage, uncomment the lines below and use the values
+    # to configure the appropriate credentials.
+    #accessKey: "Azure Storage Account Access Key"
+
+    # If using entraID for authentication against Azure Storage, uncomment the lines below and use the values
+    # to configure the appropriate credentials.
+    #clientId: "Azure Application Client ID"
+    #tokenEndpoint: "Azure Entra ID Token Endpoint"
+    #clientSecret: "Azure Application Client Secret"
+
+    # Extra Properties
+    # Use the extra properties block to provide additional parameters to configure the distributed
+    # storage in the generated core-site.xml file.
+    #
+    #extraProperties: |
+    #  <property>
+    #    <name></name>
+    #    <value></value>
+    #  </property>
