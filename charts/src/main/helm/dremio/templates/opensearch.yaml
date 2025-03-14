@@ -39,7 +39,7 @@ rules:
   verbs: ["get", "create", "delete"]
 - apiGroups: ["opensearch.dremio.io"]
   resources: ["opensearchclusters"]
-  verbs: ["get", "delete", "list", "watch"]
+  verbs: ["get", "delete", "list", "watch", "patch"]
 - apiGroups: [""]
   resources: ["configmaps"]
   verbs: ["get"]
@@ -347,6 +347,29 @@ spec:
             - "/bin/sh"
             - "-c"
             - |
-              kubectl delete  -n {{ .Release.Namespace }} opensearchcluster --all --ignore-not-found=true
+              set -e
+              kubectl delete  -n {{ .Release.Namespace }} opensearchclusters.opensearch.dremio.io --all --ignore-not-found=true &
+              # we try to check the status of the delete operation for 90 seconds with 10 seconds intervals between checks
+              # if it does not complete in that time we leave 30 seconds (subtracting 90 seconds from the activeDeadlineSeconds of 120 seconds = 30)
+              # for the patch operations to remove finalizers
+              for i in 1 2 3 4 5 6 7 8 9; do
+                CLUSTER_COUNT=$(kubectl get opensearchclusters.opensearch.dremio.io -n {{ .Release.Namespace }} --no-headers | wc -l)
+                echo "cluster count $CLUSTER_COUNT"
+                if [ $CLUSTER_COUNT -eq 0 ]; then
+                  echo "opensearchcluster object deleted blocking until process kubectl exits"
+                  wait
+                  exit 0
+                else
+                  echo "waiting for $CLUSTER_COUNT opensearchcluster(s) to be deleted - $i/9"
+                  sleep 10
+                fi
+              done
+              echo "delete is being blocked by finalizers, force removing finalizers"
+              # run the patch operation to remove finalizers
+              OBJECTS=$(kubectl get opensearchclusters.opensearch.dremio.io -n {{ .Release.Namespace }} -o jsonpath='{.items[*].metadata.name}')
+              for OBJECT in $OBJECTS; do
+                kubectl patch opensearchcluster.opensearch.dremio.io $OBJECT -n {{ .Release.Namespace }} --type=json -p='[{"op": "remove", "path": "/metadata/finalizers"}]'
+              done
+              echo "delete opensearch cluster completed" 
 # End of opensearch.enabled if.
 {{- end }}
