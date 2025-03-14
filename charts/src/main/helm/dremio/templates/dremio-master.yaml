@@ -97,7 +97,7 @@ spec:
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
-            -Dservices.nats.service-name={{ .Values.nats.serviceName }}
+            -Dservices.nats.service-name={{ include "dremio.coordinator.nats.serviceName" .}}
             -Dservices.nats.service-port={{ .Values.nats.servicePort }}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
@@ -167,7 +167,7 @@ spec:
               sleep 2
             done
             {{- if $.Values.nats.enabled }}
-            until nc {{ .Values.nats.serviceName }} {{ .Values.nats.servicePort }} -w1 > /dev/null
+            until nc {{ include "dremio.coordinator.nats.serviceName" . }} {{ .Values.nats.servicePort }} -w1 > /dev/null
             do
               echo Waiting for NATS to be ready
               sleep 2

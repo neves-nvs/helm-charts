@@ -928,7 +928,11 @@ nats:
   podLabels:
     role: dremio-cluster-pod
   replicaCount: 3
-  serviceName: dremio-nats
+  # if you set this it has to match to the service name of nats
+  # this is actually only consumed by the dremio-master and dremio-coordinator
+  # and does not set the upstream Helm chart service name
+  # by default the bitnami Helm chart deploys this service to {{ .Release.Namespace }}-nats
+  # serviceName: custom-nats
   servicePort: 4222
   resources:
     requests:

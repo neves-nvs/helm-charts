@@ -265,3 +265,11 @@ Coordinator - Active Processor Count
 {{- $coordinatorCpu -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Coordinator - Nats Service Name
+*/}}
+{{- define "dremio.coordinator.nats.serviceName" -}}
+{{- $defaultName := printf "%s-nats" .Release.Name -}}
+{{- .Values.nats.serviceName | default $defaultName -}}
+{{- end -}}
