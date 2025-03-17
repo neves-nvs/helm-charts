@@ -3,27 +3,70 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
+MongoDB - Cluster Name
+*/}}
+{{- define "dremio.mongodb.cluster" -}}
+{{ .Release.Name }}-mongodb
+{{- end -}}
+
+{{/*
+MongoDB - Database Name
+*/}}
+{{- define "dremio.mongodb.db" -}}
+dremio
+{{- end -}}
+
+{{/*
+MongoDB - User Name
+*/}}
+{{- define "dremio.mongodb.user" -}}
+dremio
+{{- end -}}
+
+{{/*
+MongoDB - User Secret Name
+*/}}
+{{- define "dremio.mongodb.userSecret" -}}
+{{ include "dremio.mongodb.cluster" . }}-app-users
+{{- end -}}
+
+{{/*
+MongoDB - Connection String
+*/}}
+{{- define "dremio.mongodb.connectionString" -}}
+mongodb+srv://{{ include "dremio.mongodb.cluster" . }}-rs0.{{ .Release.Namespace }}.svc.cluster.local/{{ include "dremio.mongodb.db" . }}?ssl=false
+{{- end -}}
+
+{{/*
 MongoDB - Wait for MongoDB Init Container
 Note: a Volume named "temp-dir" must be declared in the parent Pod template.
 Note: this template is tailored for Bitnami MongoDB Helm Chart.
 */}}
 {{- define "dremio.mongodb.waitForMongoInitContainer" -}}
 - name: wait-for-mongo
-  image: "{{ .Values.mongodb.image.registry }}/{{ .Values.mongodb.image.repository }}:{{ .Values.mongodb.image.tag }}"
+  image: "{{ tpl .Values.mongodb.image.repository . }}:{{ tpl .Values.mongodb.image.tag . }}"
   imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
   env:
+    - name: MONGODB_USERNAME
+      value: "{{ include "dremio.mongodb.user" $ }}"
+    - name: MONGODB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: "{{ include "dremio.mongodb.userSecret" $ }}"
+          key: "{{ include "dremio.mongodb.user" $ }}"
     - name: MONGODB_CONNECTION_STRING
-      value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+      value: "{{ include "dremio.mongodb.connectionString" $ }}"
   command:
     - "sh"
     - "-c"
     - |
       while : ; do
         echo "Waiting for MongoDB connectivity..."
-        if mongosh --no-db --quiet "$(MONGODB_CONNECTION_STRING)" --eval '
+        if mongosh --quiet "$(MONGODB_CONNECTION_STRING)" --username "$(MONGODB_USERNAME)" --password "$(MONGODB_PASSWORD)" \
+         --eval '
           disableTelemetry()
           let hello = db.hello()
-          if ((hello.isWritablePrimary || hello.secondary) && hello.hosts.length > 1) {
+          if ((hello.isWritablePrimary || hello.secondary) && hello.hosts.length > {{ if .Values.devMode -}}0{{- else -}}2{{- end }}) {
             print("MongoDB service looks ready")
           } else {
             throw new Error("MongoDB service not ready, retrying in 5 seconds...")

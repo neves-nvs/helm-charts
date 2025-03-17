@@ -41,19 +41,25 @@ spec:
       {{- end }}
       {{- end }}
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
-      {{- if .Values.catalog.podSecurityContext }}
       securityContext:
-        {{- tpl (toYaml .Values.catalog.podSecurityContext) . | nindent 8 }}
-      {{- end }}
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
-        - name: dremio-catalog-server
-          {{- if .Values.catalog.securityContext }}
+        - name: {{ include "dremio.catalog.app.name" $ }}
           securityContext:
-            {{- tpl (toYaml .Values.catalog.securityContext) . | nindent 12 }}
-          {{- end }}
-          image: "{{ tpl .Values.catalog.externalAccess.image.repository . }}:{{ tpl .Values.catalog.externalAccess.image.tag . | default .Chart.Version }}"
+            runAsUser: 10000
+            runAsGroup: 10001
+            runAsNonRoot: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          image: "{{ tpl .Values.catalog.externalAccess.image.repository . }}:{{ tpl .Values.catalog.externalAccess.image.tag . }}"
           imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
           env:
             - name: polaris.backend.name
@@ -73,16 +79,16 @@ spec:
             - name: quarkus.oidc.jwks-path
               value: "http://dremio-master-0.dremio-cluster-pod:9047/.well-known/jwks.json"
             - name: quarkus.mongodb.database
-              value: "{{ first .Values.mongodb.auth.databases }}"
+              value: "{{ include "dremio.mongodb.db" $ }}"
             - name: quarkus.mongodb.connection-string
-              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false&uuidRepresentation=javaLegacy"
+              value: "{{ include "dremio.mongodb.connectionString" $ }}"
             - name: "quarkus.mongodb.credentials.username"
-              value: "{{ first .Values.mongodb.auth.usernames }}"
+              value: "{{ include "dremio.mongodb.user" $ }}"
             - name: "quarkus.mongodb.credentials.password"
               valueFrom:
                 secretKeyRef:
-                  name: mongodb
-                  key: mongodb-passwords
+                  name: "{{ include "dremio.mongodb.userSecret" $ }}"
+                  key: "{{ include "dremio.mongodb.user" $ }}"
             {{- if .Values.catalog.extraEnv }}
             {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
             {{- end }}
@@ -111,7 +117,7 @@ spec:
             successThreshold: 1
             failureThreshold: 5
             timeoutSeconds: 10
-            terminationGracePeriodSeconds: 30
+            terminationGracePeriodSeconds: 10
           readinessProbe:
             httpGet:
               path: /q/health/ready

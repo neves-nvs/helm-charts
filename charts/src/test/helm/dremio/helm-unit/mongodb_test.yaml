@@ -1,0 +1,340 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.MongoDB Tests
+
+templates:
+  - mongodb.yaml
+
+release:
+  name: my-release
+  namespace: my-namespace
+
+tests:
+
+  - it: should create default service account
+    asserts:
+      - hasDocuments: { count: 3 }
+      - equal: { path: kind, value: ServiceAccount }
+        documentIndex: 0
+      - equal: { path: metadata.name, value: default }
+        documentIndex: 0
+
+  - it: should create 1 custom service account
+    set:
+      mongodb.serviceAccount: custom-service-account
+      mongodb.backup.enabled: false
+    asserts:
+      - hasDocuments: { count: 3 }
+      - equal: { path: kind, value: ServiceAccount }
+        documentIndex: 0
+      - equal: { path: metadata.name, value: custom-service-account }
+        documentIndex: 0
+
+  - it: should create 2 custom service accounts
+    set:
+      mongodb.serviceAccount: custom-service-account
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: custom-backup-service-account
+    asserts:
+      - hasDocuments: { count: 4 }
+      - equal: { path: kind, value: ServiceAccount }
+        documentIndex: 0
+      - equal: { path: metadata.name, value: custom-service-account }
+        documentIndex: 0
+      - equal: { path: kind, value: ServiceAccount }
+        documentIndex: 1
+      - equal: { path: metadata.name, value: custom-backup-service-account }
+        documentIndex: 1
+
+  - it: should not create service accounts if they already exist
+    kubernetesProvider:
+      scheme: { "v1/ServiceAccount": { gvr: { version: "v1", resource: "serviceaccounts" }, namespaced: true } }
+      objects:
+        - { kind: ServiceAccount, apiVersion: v1, metadata: { name: custom-service-account, namespace: my-namespace } }
+        - { kind: ServiceAccount, apiVersion: v1, metadata: { name: custom-backup-service-account, namespace: my-namespace } }
+    set:
+      mongodb.serviceAccount: custom-service-account
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: custom-backup-service-account
+    asserts:
+      - hasDocuments: { count: 2 }
+
+  - it: should create users secret
+    asserts:
+      - hasDocuments: { count: 3 }
+      - equal: { path: kind, value: Secret }
+        documentIndex: 1
+      - equal: { path: metadata.name, value: my-release-mongodb-app-users }
+        documentIndex: 1
+
+  - it: should not create users secret if it already exists
+    kubernetesProvider:
+      scheme: { "v1/Secret": { gvr: { version: "v1", resource: "secrets" }, namespaced: true } }
+      objects:
+        - { kind: Secret, apiVersion: v1, metadata: { name: my-release-mongodb-app-users, namespace: my-namespace } }
+    asserts:
+      - hasDocuments: { count: 2 }
+
+  - it: should create MongoDB cluster
+    documentIndex: 2
+    asserts:
+      - containsDocument:
+          kind: PerconaServerMongoDB
+          apiVersion: psmdb.dremio.com/v1
+          name: my-release-mongodb
+          namespace: my-namespace
+
+  - it: should set labels
+    set:
+      mongodb.labels: { "label1": "value1", "label2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: metadata.labels, content: { "label1": "value1", "label2": "value2" } }
+
+  - it: should set annotations
+    set:
+      mongodb.annotations: { "annotation1": "value1", "annotation2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: metadata.annotations, content: { "annotation1": "value1", "annotation2": "value2" } }
+
+  - it: should set image
+    set:
+      mongodb.image: { repository: "my-repo", tag: "my-tag" }
+    documentIndex: 2
+    asserts:
+      - equal: { path: spec.image, value: my-repo:my-tag }
+
+  - it: should set image pull policy
+    set:
+      imagePullPolicy: "Always"
+    documentIndex: 2
+    asserts:
+      - equal: { path: spec.imagePullPolicy, value: Always }
+
+  - it: should set image pull secrets
+    set:
+      mongodb.imagePullSecrets: [ "my-secret" ]
+    documentIndex: 2
+    asserts:
+      - contains: { path: spec.imagePullSecrets, content: { name: my-secret } }
+
+  - it: should set unsafe flags in dev mode
+    set:
+      devMode: true
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: spec, content: { unsafeFlags: { replsetSize: true } } }
+
+  - it: should define secret names
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: spec, content: { secrets: { users: "my-release-mongodb-system-users" } } }
+
+  - it: should define users
+    documentIndex: 2
+    asserts:
+      - contains: { path: spec.users, content: { name: "dremio", db: "dremio", passwordSecretRef: { name: "my-release-mongodb-app-users", key: "dremio" }, roles: [ { name: readWrite, db: dremio } ] } }
+
+  - it: should define 1 replicaset
+    documentIndex: 2
+    asserts:
+      - lengthEqual: { path: spec.replsets, count: 1 }
+      - contains: { any: true, path: spec.replsets, content: { name: "rs0", size: 3, serviceAccountName: "default" } }
+
+  - it: should set replicaset resources
+    set:
+      mongodb.resources: { requests: { cpu: 3, memory: 3Gi }, limits: { cpu: 4, memory: 4Gi } }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.replsets[0].resources", content: { requests: { cpu: 3, memory: 3Gi }, limits: { cpu: 4, memory: 4Gi } } }
+
+  - it: should set replicaset service account
+    set:
+      mongodb.serviceAccount: my-service-account
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.replsets[0].serviceAccountName", value: "my-service-account" }
+
+  - it: should set replicaset labels
+    set:
+      mongodb.labels: { "label1": "value1", "label2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.replsets[0].labels", content: { "label1": "value1", "label2": "value2" } }
+
+  - it: should set replicaset annotations
+    set:
+      mongodb.annotations: { "annotation1": "value1", "annotation2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.replsets[0].annotations", content: { "annotation1": "value1", "annotation2": "value2" } }
+
+  - it: should set replicaset affinity
+    set:
+      mongodb.affinity: { antiAffinityTopologyKey: "kubernetes.io/hostname" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.replsets[0].affinity", content: { antiAffinityTopologyKey: "kubernetes.io/hostname" } }
+
+  - it: should set replicaset topology
+    set:
+      mongodb.topologySpreadConstraints:
+       - labelSelector:
+           matchLabels:
+             app.kubernetes.io/name: percona-server-mongodb
+         maxSkew: 1
+         topologyKey: kubernetes.io/hostname
+         whenUnsatisfiable: DoNotSchedule
+    documentIndex: 2
+    asserts:
+      - contains:
+          path: "spec.replsets[0].topologySpreadConstraints"
+          content:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: percona-server-mongodb
+            maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+
+  - it: should set replicaset tolerations
+    set:
+      mongodb.tolerations: [ { key: "key1", operator: "Equal", value: "value1", effect: "NoSchedule" } ]
+    documentIndex: 2
+    asserts:
+      - contains: { path: "spec.replsets[0].tolerations", content: { key: key1, operator: Equal, value: value1, effect: NoSchedule } }
+
+  - it: should set replicaset priority class name
+    set:
+      mongodb.priorityClassName: "high-priority"
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.replsets[0].priorityClassName", value: "high-priority" }
+
+  - it: should set replicaset pod disruption budget
+    set:
+      mongodb.podDisruptionBudget: { maxUnavailable: 1 }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.replsets[0].podDisruptionBudget", content: { maxUnavailable: 1 } }
+
+  - it: should set replicaset storage
+    set:
+      mongodb.persistence.size: "10Gi"
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.resources.requests.storage", value: 10Gi }
+
+  - it: should disable backup by default
+    documentIndex: 2
+    asserts:
+      - notExists: { path: "spec.backup" }
+
+  - it: should enable backup
+    set:
+      mongodb.backup.enabled: true
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.backup.enabled", value: true }
+
+  - it: should set backup image
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.image: { repository: "my-backup-repo", tag: "my-backup-tag" }
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.backup.image", value: "my-backup-repo:my-backup-tag" }
+
+  - it: should set backup service account
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: my-backup-service-account
+    documentIndex: 3
+    asserts:
+      - equal: { path: "spec.backup.serviceAccountName", value: "my-backup-service-account" }
+
+  - it: should set backup labels
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.labels: { "label1": "value1", "label2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.backup.labels", content: { "label1": "value1", "label2": "value2" } }
+
+  - it: should set backup annotations
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.annotations: { "annotation1": "value1", "annotation2": "value2" }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.backup.annotations", content: { "annotation1": "value1", "annotation2": "value2" } }
+
+  - it: should set backup point in time recovery
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.pointInTimeRecovery: true
+    documentIndex: 2
+    asserts:
+      - equal: { path: "spec.backup.pitr.enabled", value: true }
+
+  - it: should set backup task
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.schedule: "*/5 * * * *"
+      mongodb.backup.keep: 5
+    documentIndex: 2
+    asserts:
+      - contains:
+          path: "spec.backup.tasks"
+          content: { name: "dremio-mongodb-backup", enabled: true, schedule: "*/5 * * * *", keep: 5, type: logical, storageName: dremio-mongodb-backups }
+
+  - it: should set backup storage (S3)
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.storage:
+        type: s3
+        s3:
+          bucket: bucket1
+          region: us-west-2
+          credentialsSecret: mongodb-s3-backup
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: "spec.backup.storages.dremio-mongodb-backups"
+          content:
+            type: s3
+            s3:
+              bucket: bucket1
+              region: us-west-2
+              credentialsSecret: mongodb-s3-backup
+
+  - it: should set backup storage (Azure)
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.storage:
+        type: azure
+        azure:
+          container: container1
+          prefix: psmdb
+          credentialsSecret: mongodb-azure-backup
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: "spec.backup.storages.dremio-mongodb-backups"
+          content:
+            type: azure
+            azure:
+              container: container1
+              prefix: psmdb
+              credentialsSecret: mongodb-azure-backup
+
+  - it: should set backup resources
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.resources: { requests: { cpu: 1, memory: 1Gi }, limits: { cpu: 2, memory: 2Gi } }
+    documentIndex: 2
+    asserts:
+      - isSubset: { path: "spec.backup.resources", content: { requests: { cpu: 1, memory: 1Gi }, limits: { cpu: 2, memory: 2Gi } } }

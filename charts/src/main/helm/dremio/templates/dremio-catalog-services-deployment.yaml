@@ -60,7 +60,7 @@ spec:
             successThreshold: 1
             failureThreshold: 5
             timeoutSeconds: 10
-            terminationGracePeriodSeconds: 30
+            terminationGracePeriodSeconds: 10
           readinessProbe:
             httpGet:
               path: /q/health/ready
@@ -81,20 +81,20 @@ spec:
             - name: "quarkus.management.port"
               value: "{{ include "dremio.catalogservices.ports.mgmt" $ }}"
             - name: "quarkus.mongodb.connection-string"
-              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false"
+              value: "{{ include "dremio.mongodb.connectionString" $ }}"
             - name: "quarkus.log.console.level"
               value: INFO
             - name: "quarkus.log.file.level"
               value: INFO
             - name: "quarkus.mongodb.credentials.username"
-              value: "dremio"
+              value: "{{ include "dremio.mongodb.user" $ }}"
             - name: "quarkus.mongodb.database"
-              value: "dremio-catalog"
+              value: "{{ include "dremio.mongodb.db" $ }}"
             - name: "quarkus.mongodb.credentials.password"
               valueFrom:
                 secretKeyRef:
-                  name: mongodb
-                  key: mongodb-passwords
+                  name: "{{ include "dremio.mongodb.userSecret" $ }}"
+                  key: "{{ include "dremio.mongodb.user" $ }}"
       volumes:
         - name: temp-dir
           emptyDir: {}

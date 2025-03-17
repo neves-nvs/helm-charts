@@ -57,7 +57,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . | default .Chart.Version }}"
+          image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . }}"
           imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
           env:
             - name: polaris.backend.name
@@ -73,16 +73,16 @@ spec:
             - name: quarkus.grpc.clients.roles.port
               value: "45679"
             - name: quarkus.mongodb.database
-              value: "{{ first .Values.mongodb.auth.databases }}"
+              value: "{{ include "dremio.mongodb.db" $ }}"
             - name: quarkus.mongodb.connection-string
-              value: "mongodb+srv://mongodb-headless.{{ .Release.Namespace }}.svc.cluster.local/?tls=false&uuidRepresentation=javaLegacy"
+              value: "{{ include "dremio.mongodb.connectionString" $ }}"
             - name: "quarkus.mongodb.credentials.username"
-              value: "{{ first .Values.mongodb.auth.usernames }}"
+              value: "{{ include "dremio.mongodb.user" $ }}"
             - name: "quarkus.mongodb.credentials.password"
               valueFrom:
                 secretKeyRef:
-                  name: mongodb
-                  key: mongodb-passwords
+                  name: "{{ include "dremio.mongodb.userSecret" $ }}"
+                  key: "{{ include "dremio.mongodb.user" $ }}"
             {{- if .Values.catalog.extraEnv }}
             {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
             {{- end }}
@@ -111,7 +111,7 @@ spec:
             successThreshold: 1
             failureThreshold: 5
             timeoutSeconds: 10
-            terminationGracePeriodSeconds: 30
+            terminationGracePeriodSeconds: 10
           readinessProbe:
             httpGet:
               path: /q/health/ready

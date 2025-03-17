@@ -805,24 +805,129 @@ catalogservices:
 
 # MongoDB configuration
 mongodb:
-  fullnameOverride: mongodb
-  architecture: replicaset
-  replicaCount: 2
+  image:
+    repository: percona/percona-server-mongodb
+    tag: 8.0.4-1-multi
+  imagePullSecrets: []
+  serviceAccount: default
+  replicaCount: 3
+  # Labels to apply to the custom resource and the stateful set.
+  labels: {}
+  # Annotations to apply to the custom resource and the stateful set.
+  annotations: {}
+  nodeSelector: {}
+  affinity: {}
+    # antiAffinityTopologyKey: "kubernetes.io/hostname"
+    # advanced: {}
+  topologySpreadConstraints: []
+    # - labelSelector:
+    #     matchLabels:
+    #       app.kubernetes.io/name: percona-server-mongodb
+    #   maxSkew: 1
+    #   topologyKey: kubernetes.io/hostname
+    #   whenUnsatisfiable: DoNotSchedule
+  tolerations: []
+    # - key: "node.alpha.kubernetes.io/unreachable"
+    #   operator: "Exists"
+    #   effect: "NoExecute"
+    #   tolerationSeconds: 6000
+  priorityClassName: ~ # high-priority
+  podDisruptionBudget: {}
+    # maxUnavailable: 1
   resources:
     requests:
-      cpu: 2000m
+      cpu: 2
       memory: 1Gi
     limits:
-      memory: 1Gi
-  arbiter:
-    enabled: true
+      cpu: 4
+      memory: 2Gi
   persistence:
     size: 8Gi
-  auth:
-    usernames:
-      - dremio
-    databases:
-      - dremio-catalog
+  preDeleteImage:
+    repository: alpine/k8s
+    tag: 1.30.10
+  # TODO this is a placeholder for backups until they can be done via Dremio Admin.
+  # https://dremio.atlassian.net/browse/DX-100690
+  backup:
+    enabled: false
+    image:
+      repository: percona/percona-backup-mongodb
+      tag: 2.8.0-multi
+    serviceAccount: default
+    labels: {}
+    annotations: {}
+    schedule: "0 3 * * 0"
+    keep: 3
+    pointInTimeRecovery: true
+    resources:
+      requests:
+        cpu: 2
+        memory: 1Gi
+      limits:
+        cpu: 4
+        memory: 2Gi
+    storage:
+      type: s3 # or azure
+      s3:
+        bucket: "AWS Bucket Name"
+        region: us-west-2
+        # Required, unless the cluster is using IAM.
+        # Secret must be created beforehand with 2 keys:
+        # AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
+        credentialsSecret: ~
+        #serverSideEncryption:
+        #  # with KMS
+        #  kmsKeyID: <kms_key_ID>
+        #  sseAlgorithm: aws:kms
+        #  # With local encryption
+        #  sseCustomerAlgorithm: AES256
+        #  sseCustomerKey: <your_encryption_key_in_base64>
+      #azure:
+      #  container: <your-container-name>
+      #  prefix: psmdb
+      #  # Required. Secret must be created beforehand with 2 keys:
+      #  # AZURE_STORAGE_ACCOUNT_NAME and AZURE_STORAGE_ACCOUNT_KEY
+      #  credentialsSecret: ~
+
+# MongoDB Operator configuration.
+mongodbOperator:
+  fullnameOverride: "dremio-mongodb-operator"
+  podSecurityContext:
+     runAsNonRoot: true
+     runAsUser: 1001
+     runAsGroup: 1001
+     fsGroup: 1001
+     fsGroupChangePolicy: "OnRootMismatch"
+  securityContext:
+     allowPrivilegeEscalation: false
+     capabilities:
+       drop:
+       - ALL
+     seccompProfile:
+       type: RuntimeDefault
+  serviceAccount:
+    create: true
+    annotations: {}
+  # annotations to add to the operator deployment
+  annotations: {}
+  # labels to add to the operator deployment
+  labels: {}
+  # annotations to add to the operator pod
+  podAnnotations: {}
+    # prometheus.io/scrape: "true"
+    # prometheus.io/port: "8080"
+  # labels to add to the operator pod
+  podLabels: {}
+  resources:
+     limits:
+       cpu: 100m
+       memory: 128Mi
+     requests:
+       cpu: 100m
+       memory: 128Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
 
 # OpenSearch operator that manages OpenSearchCluster CRD.
 dremio-opensearch-operator-helm:

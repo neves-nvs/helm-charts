@@ -81,9 +81,9 @@ awsSecretAccessKey
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
-{{- if eq .Values.catalog.storage.type "S3" }}
+{{- if eq (upper (.Values.catalog.storage.type | default "" )) "S3" }}
 - name: dremio.catalog.storage.type
-  value: "{{ .Values.catalog.storage.type }}"
+  value: "S3"
 - name: dremio.catalog.storage.base-location
   value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.s3-role-arn
@@ -114,9 +114,9 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
       name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
       key: {{ include "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" $ }}
 {{- end }}
-{{- else if eq .Values.catalog.storage.type "AZURE" }}
+{{- else if eq (upper (.Values.catalog.storage.type | default "" )) "AZURE" }}
 - name: dremio.catalog.storage.type
-  value: "{{ .Values.catalog.storage.type }}"
+  value: "AZURE"
 - name: dremio.catalog.storage.base-location
   value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.azure-tenant-id
@@ -129,9 +129,9 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: dremio.catalog.storage.azure-multi-tenant-app-name
   value: "{{ .Values.catalog.storage.azure.multiTenantAppName }}"
 {{- end }}
-{{- else if eq .Values.catalog.storage.type "GCS" }}
+{{- else if eq (upper (.Values.catalog.storage.type | default "" )) "GCS" }}
 - name: dremio.catalog.storage.type
-  value: "{{ .Values.catalog.storage.type }}"
+  value: "GCS"
 - name: dremio.catalog.storage.base-location
   value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.gcs-service-account
