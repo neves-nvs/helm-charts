@@ -103,7 +103,7 @@ opensearch:
   enabled: true
 
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-search-opensearch
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
     tag: 2.19.1
 
   preInstallJobImage: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-search-init:latest

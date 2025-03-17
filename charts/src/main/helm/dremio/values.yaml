@@ -961,7 +961,7 @@ opensearch:
   # Image with model files built by Dremio.
   # TODO: use prod image here.
   image:
-    repository: gcr.io/dremio-1093/dremio-ee-search-opensearch
+    repository: gcr.io/dremio-1093/dremio-search-opensearch
     # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
   # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
