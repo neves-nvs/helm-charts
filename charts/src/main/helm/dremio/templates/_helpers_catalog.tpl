@@ -57,27 +57,6 @@ Catalog Server - Dremio Catalog - Server JVM Options
 {{- end -}}
 
 {{/*
-Catalog Server - Dremio Catalog - Secrets - Credentials - S3
-*/}}
-{{- define "dremio.catalog.storage.credentials.s3" -}}
-catalog-server-s3-storage-creds
-{{- end -}}
-
-{{/*
-Catalog Server - Dremio Catalog - Secrets - Credentials - S3 - AWS Access Key ID
-*/}}
-{{- define "dremio.catalog.storage.credentials.s3.awsAccessKeyId" -}}
-awsAccessKeyId
-{{- end -}}
-
-{{/*
-Catalog Server - Dremio Catalog - Secrets - Credentials - S3 - AWS Secret Access Key
-*/}}
-{{- define "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" -}}
-awsSecretAccessKey
-{{- end -}}
-
-{{/*
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
@@ -106,13 +85,13 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: AWS_ACCESS_KEY_ID
   valueFrom:
     secretKeyRef:
-      name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
-      key: {{ include "dremio.catalog.storage.credentials.s3.awsAccessKeyId" $ }}
+      name: catalog-server-s3-storage-creds
+      key: awsAccessKeyId
 - name: AWS_SECRET_ACCESS_KEY
   valueFrom:
     secretKeyRef:
-      name: {{ include "dremio.catalog.storage.credentials.s3" $ }}
-      key: {{ include "dremio.catalog.storage.credentials.s3.awsSecretAccessKey" $ }}
+      name: catalog-server-s3-storage-creds
+      key: awsSecretAccessKey
 {{- end }}
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "AZURE" }}
 - name: dremio.catalog.storage.type
@@ -121,13 +100,23 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
   value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.azure-tenant-id
   value: "{{ .Values.catalog.storage.azure.tenantId }}"
-{{- if .Values.catalog.storage.azure.consentUrl }}
-- name: dremio.catalog.storage.azure-consent-url
-  value: "{{ .Values.catalog.storage.azure.consentUrl }}"
-{{- end }}
 {{- if .Values.catalog.storage.azure.multiTenantAppName }}
 - name: dremio.catalog.storage.azure-multi-tenant-app-name
   value: "{{ .Values.catalog.storage.azure.multiTenantAppName }}"
+{{- end }}
+{{- if .Values.catalog.storage.azure.useClientSecrets }}
+- name: AZURE_CLIENT_ID
+  valueFrom:
+    secretKeyRef:
+      name: catalog-server-azure-storage-creds
+      key: azureClientId
+- name: AZURE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: catalog-server-azure-storage-creds
+      key: azureClientSecret
+ name: AZURE_TENANT_ID
+ value: "{{ .Values.catalog.storage.azure.tenantId }}"
 {{- end }}
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "GCS" }}
 - name: dremio.catalog.storage.type

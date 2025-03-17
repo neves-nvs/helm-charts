@@ -780,8 +780,8 @@ catalog:
       useAccessKeys: false
     azure:
       tenantId: ~
-      consentUrl: ~
       multiTenantAppName: ~
+      useClientSecrets: false
     gcs:
       serviceAccount: ~
 
