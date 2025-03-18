@@ -77,7 +77,7 @@ spec:
             - name: quarkus.oidc.auth-server-url
               value: "http://dremio-master-0.dremio-cluster-pod:9047"
             - name: quarkus.oidc.jwks-path
-              value: "http://dremio-master-0.dremio-cluster-pod:9047/.well-known/jwks.json"
+              value: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
             - name: quarkus.mongodb.database
               value: "{{ include "dremio.mongodb.db" $ }}"
             - name: quarkus.mongodb.connection-string
