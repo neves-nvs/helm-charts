@@ -86,19 +86,22 @@ dremio-opensearch-operator-helm:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
       tag: "26.0.0"
 
-# To update security configuration after the cluster is started, follow these steps:
-#  - Reinstall helm chart ot make new security config available in opensearch pod
-#  - Get admin cert: kubectl get secret opensearch-tls-certs-admin -oyaml
-#  - echo "<CONTENTS of cert-admin.pem>" | base64 -d
-#  - kubectl exec -it pod/opensearch-cluster-master-0 -- /bin/bash
-#  - cd /usr/share/opensearch
-#  - cat > admin.pem <<EOL
-#  - paste pem
-#  - EOL
-#  - Repeat above steps for admin-key.pem
-#  - plugins/opensearch-security/tools/securityadmin.sh -cd config/opensearch-security/ -icl -nhnv -arc -cert admin.pem -key admin-key.pem -cacert config/certs/root-ca.pem
-# Similarly, the config can be changed w/o helm re-install, by copying and modifying config/opensearch-security/.
+# To update security configuration after the cluster is started, follow below steps. This example is for admin password.
+#  1. Reinstall helm chart ot make new security config available in opensearch pod
+#  2. Get admin cert: kubectl get secret opensearch-tls-certs-admin -oyaml
+#  3. Decode cert and key: echo "<CONTENTS of tls.crt>" | base64 -d
+#  4. Login to pod: kubectl exec -it pod/opensearch-cluster-nodes-0 -- /bin/bash
+#  5. Store decoded crt and key files:
+#      cat > tls.crt <<EOL
+#      <DECODED tls.crt>
+#      EOL
+#     Repeat for tls.key
+#  6. Generate hash of a new admin password: ./plugins/opensearch-security/tools/hash.sh
+#  7. Update config/opensearch-security/internal_users.yml to use new hash for admin. Hint: sed is useful.
+#  8. Run below to update the password:
+#     plugins/opensearch-security/tools/securityadmin.sh -cd config/opensearch-security/ -icl -nhnv -arc -cert tls.crt -key tls.key -cacert ./config/tls-http/ca.crt
 # More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
+#       and: https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html
 opensearch:
   enabled: true
 

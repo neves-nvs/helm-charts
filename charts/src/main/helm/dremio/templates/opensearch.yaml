@@ -148,6 +148,14 @@ spec:
               /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               {{- end }}
 
+              # Create admin password secret.
+              ADMIN_CREDENTIALS_SECRET={{ .Values.opensearch.clusterName }}-admin-credentials
+              kubectl delete secret $ADMIN_CREDENTIALS_SECRET --ignore-not-found
+              kubectl create secret generic $ADMIN_CREDENTIALS_SECRET \
+                -n {{ .Release.Namespace }} \
+                --from-literal=username='admin' \
+                --from-literal=password='{{ .Values.opensearch.initialAdminPassword }}'
+
               # Generate security config.
               CONFIG_SECRET_NAME=opensearch-security-config
               CONFIG_TEMPLATE_PATH="/opensearch/config.yml"
@@ -244,6 +252,10 @@ metadata:
 spec:
   security:
     config:
+      # Secret with username and password that is copied by the operator to another secret
+      # which in turn is mounted to /mnt/admin-credentials in the pods.
+      adminCredentialsSecret:
+        name: {{ .Values.opensearch.clusterName }}-admin-credentials
       # This is used by the securityconfig-update job to initialize security.
       # It takes ~4-6 minutes due to the hard-coded 120s delay between checks:
       #   https://github.com/opensearch-project/opensearch-k8s-operator/blob/335eb90abc97598655d4127d9d7e140f6c933e36/opensearch-operator/pkg/reconcilers/securityconfig.go#L36

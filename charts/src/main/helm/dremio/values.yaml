@@ -1004,6 +1004,14 @@ opensearch:
   # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
 
+  # After the initial installation, the password can only be changed using "securityadmin.sh"
+  # tool inside one of the opensearch pods, see below docs:
+  #    https://opensearch.org/docs/latest/security/configuration/security-admin/
+  #    https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html 
+  # The admin TLS cert is stored in "opensearch-tls-certs-admin" secret. It is
+  # required when using the tool.
+  initialAdminPassword: admin
+
   # Pre-install hook job parameters. The job generates TLS certificates and security config.
   preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
   preInstallImagePullSecrets: []
