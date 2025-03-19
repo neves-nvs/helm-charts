@@ -777,6 +777,9 @@ catalog:
       roleArn: ~
       userArn: ~
       externalId: ~
+      endpoint: ~
+      stsEndpoint: ~
+      pathStyleAccess: false
       useAccessKeys: false
     azure:
       tenantId: ~

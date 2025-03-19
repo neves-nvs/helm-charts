@@ -75,6 +75,18 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: dremio.catalog.storage.s3-external-id
   value: "{{ .Values.catalog.storage.s3.externalId }}"
 {{- end }}
+{{- if .Values.catalog.storage.s3.endpoint }}
+- name: polaris.storage.aws.s3-endpoint
+  value: "{{ .Values.catalog.storage.s3.endpoint }}"
+{{- end }}
+{{- if .Values.catalog.storage.s3.stsEndpoint }}
+- name: polaris.storage.aws.sts-endpoint
+  value: "{{ .Values.catalog.storage.s3.stsEndpoint }}"
+{{- end }}
+{{- if .Values.catalog.storage.s3.pathStyleAccess }}
+- name: polaris.storage.aws.path-style-access-enabled
+  value: true
+{{- end }}
 {{- if .Values.catalog.storage.s3.region }}
 - name: dremio.catalog.storage.s3-region
   value: "{{ .Values.catalog.storage.s3.region }}"
