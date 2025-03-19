@@ -894,6 +894,9 @@ mongodb:
 
 # MongoDB Operator configuration.
 mongodbOperator:
+  image:
+    repository: quay.io/dremio/dremio-mongodb-operator
+    tag: 1.19.1-dremio-20250319164744-5670cbfe
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
      runAsNonRoot: true
