@@ -74,6 +74,10 @@ spec:
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.roles.port
               value: "45679"
+            - name: quarkus.grpc.clients.fgac.host
+              value: "dremio-master-0.dremio-cluster-pod"
+            - name: quarkus.grpc.clients.fgac.port
+              value: "45679"
             - name: quarkus.oidc.auth-server-url
               value: "http://dremio-master-0.dremio-cluster-pod:9047"
             - name: quarkus.oidc.jwks-path
