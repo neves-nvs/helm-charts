@@ -62,6 +62,8 @@ spec:
         {{- include "dremio.coordinator.engine.volume.mounts" $ | nindent 8 }}
         - name: dremio-hive2-config
           mountPath: /opt/dremio/plugins/connectors/hive2.d
+        - name: dremio-license
+          mountPath: /opt/dremio/license
         - name: dremio-hive2-config
           mountPath: /opt/dremio/plugins/connectors/hive2-ee.d
         - name: dremio-hive3-config
@@ -97,6 +99,7 @@ spec:
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
+            -Dservices.coordinator.auto-upgrade={{ ne .Values.coordinator.autoUpgrade false }}
             -Dservices.nats.service-name={{ include "dremio.coordinator.nats.serviceName" .}}
             -Dservices.nats.service-port={{ .Values.nats.servicePort }}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
@@ -203,21 +206,6 @@ spec:
               sleep 2
             done
       {{- end }}
-      - name: upgrade-task
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-        imagePullPolicy: {{ $.Values.imagePullPolicy }}
-        volumeMounts:
-        - name: dremio-master-volume
-          mountPath: /opt/dremio/data
-        - name: dremio-config
-          mountPath: /opt/dremio/conf
-        command: ["/opt/dremio/bin/dremio-admin"]
-        args:
-        - "upgrade"
-        env:
-        - name: DREMIO_HELM_VERSION
-          value: "{{ .Chart.Version }}"
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
@@ -309,6 +297,12 @@ spec:
           - key: tls.crt
             path: tls.crt
       {{- end }}
+      - name: dremio-license
+        secret:
+          secretName: dremio-license
+          items:
+            - key: license
+              path: key
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: dremio-tls-secret-client
         secret:

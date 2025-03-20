@@ -22,7 +22,7 @@ imageTag: latest
 imagePullPolicy: IfNotPresent
 
 # A Dremio License is required
-license: ""
+license: "eyJraWQiOiI3YWVmMDE3Y2NhNzg2NzAyMTg3MjE2MDE0NWMzYTMwNTk2Mjk1NjAzM2M0NDliMTRkOGZlODU0MTFhOTEwOGM3IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiI0OTJhYTMwZS1jMGM0LTQ4ZDUtYjE1ZC1iMjA3OWViMTU5ZTQiLCJuYmYiOjE3NDIzMjE5NzIsImV4cCI6MTc0NDkxMzk3MywiaWF0IjoxNzQyMzIxOTc1LCJqdGkiOiIzMTgxZDBlMy1mZGViLTRmNjUtODY2ZC1lZjE4MTg4OWM5MzgifQ.M1Lm7CGsrRVHXhWli3R45fu6xqG0NYW5K27acCpIJhAVZezazzoNKUoc_BrHuGZTy6uys2rOo9mYDVItWgQKzw"
 
 # A general-purpose image to use for short-lived, auxiliary init containers.
 initImage: busybox
@@ -104,6 +104,9 @@ coordinator:
   # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
   # When disabled, log messages are logged to the console only.
   #writeLogsToFile: true
+
+  # Automatically upgrade dremio when starting the coordinator. Enabled by default.
+  autoUpgrade: true
 
   # These values, when defined, override the provided shared annotations, labels, node selectors, or tolerations.
   # Uncomment only if you are trying to override the chart's shared values.

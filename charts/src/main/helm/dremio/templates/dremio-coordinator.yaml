@@ -64,6 +64,8 @@ spec:
         {{- if $.Values.opensearch.enabled }}
         - name: dremio-opensearch
           mountPath: /opt/dremio/opensearch
+        - name: dremio-license
+          mountPath: /opt/dremio/license
         - name: {{ .Values.opensearch.tlsCertsSecretName }}
           mountPath: /opt/dremio/opensearch/tls
         {{- end }}
@@ -265,6 +267,12 @@ spec:
           - key: tls.crt
             path: tls.crt
       {{- end }}
+      - name: dremio-license
+        secret:
+          secretName: dremio-license
+          items:
+            - key: license
+              path: key
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: dremio-tls-secret-client
         secret:

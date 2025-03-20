@@ -278,6 +278,8 @@ data:
                   mountPath: /opt/dremio/plugins/connectors/hive3-ee.d
                 - name: dremio-default-executor-volume
                   mountPath: /opt/dremio/data
+                - name: dremio-license
+                  mountPath: /opt/dremio/license
                 - name: dremio-default-executor-c3-0
                   mountPath: /opt/dremio/cloudcache/c0
               env:
@@ -347,6 +349,12 @@ data:
             - name: dremio-hive3-config
               configMap:
                 name: dremio-hive3-config
+            - name: dremio-license
+              secret:
+                secretName: dremio-license
+                items:
+                  - key: license
+                    path: key
           {{- include "dremio.imagePullSecrets" $ | nindent 10 }}
       volumeClaimTemplates:
         - metadata:
