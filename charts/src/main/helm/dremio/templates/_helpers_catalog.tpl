@@ -87,6 +87,10 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: polaris.storage.aws.path-style-access-enabled
   value: true
 {{- end }}
+{{- if .Values.catalog.storage.s3.skipSts }}
+- name: polaris.storage.aws.skip-sts
+  value: true
+{{- end }}
 {{- if .Values.catalog.storage.s3.region }}
 - name: dremio.catalog.storage.s3-region
   value: "{{ .Values.catalog.storage.s3.region }}"

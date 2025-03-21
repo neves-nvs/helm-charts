@@ -783,6 +783,7 @@ catalog:
       endpoint: ~
       stsEndpoint: ~
       pathStyleAccess: false
+      skipSts: false
       useAccessKeys: false
     azure:
       tenantId: ~
