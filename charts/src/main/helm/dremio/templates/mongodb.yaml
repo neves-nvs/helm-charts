@@ -2,27 +2,27 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
-{{- if not ( lookup "v1" "ServiceAccount" .Release.Namespace .Values.mongodb.serviceAccount ) }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: {{ .Values.mongodb.serviceAccount }}
   namespace: {{ .Release.Namespace }}
   annotations:
-    helm.sh/resource-policy: keep
-{{- end }}
-
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+{{- include "dremio.imagePullSecrets" $ }}
 ---
-{{- if and .Values.mongodb.backup.enabled ( and ( ne .Values.mongodb.serviceAccount .Values.mongodb.backup.serviceAccount ) ( not ( lookup "v1" "ServiceAccount" .Release.Namespace .Values.mongodb.backup.serviceAccount ))) }}
+{{- if and .Values.mongodb.backup.enabled (ne .Values.mongodb.serviceAccount .Values.mongodb.backup.serviceAccount) }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: {{ .Values.mongodb.backup.serviceAccount }}
   namespace: {{ .Release.Namespace }}
   annotations:
-    helm.sh/resource-policy: keep
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+{{- include "dremio.imagePullSecrets" $ }}
 {{- end }}
-
 ---
 {{- if not ( lookup "v1" "Secret" .Release.Namespace ( include "dremio.mongodb.userSecret" . ) ) }}
 apiVersion: v1
@@ -58,12 +58,6 @@ spec:
   crVersion: 1.19.1
   image: {{ tpl .Values.mongodb.image.repository . }}:{{ tpl .Values.mongodb.image.tag . }}
   imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
-  {{- if .Values.mongodb.imagePullSecrets }}
-  imagePullSecrets:
-  {{- range .Values.mongodb.imagePullSecrets }}
-  - name: {{ . | quote }}
-  {{- end }}
-  {{- end }}
   {{ if .Values.devMode -}}
   unsafeFlags:
     replsetSize: true

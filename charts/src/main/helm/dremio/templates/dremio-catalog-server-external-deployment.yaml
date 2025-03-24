@@ -34,12 +34,6 @@ spec:
         metrics.dremio.com/port: {{ include "dremio.catalog.ports.mgmt.external" $ | quote }}
         metrics.dremio.com/path: "/metrics"
     spec:
-      {{- if .Values.catalog.imagePullSecrets }}
-      imagePullSecrets:
-      {{- range .Values.catalog.imagePullSecrets }}
-        - name: {{ . | quote }}
-      {{- end }}
-      {{- end }}
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
       securityContext:
         fsGroup: 10001

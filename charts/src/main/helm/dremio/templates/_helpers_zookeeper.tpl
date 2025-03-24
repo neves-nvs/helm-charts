@@ -16,9 +16,8 @@ storageClassName: {{ $zookeeperStorageClass }}
 Zookeeper - Service Account
 */}}
 {{- define "dremio.zookeeper.serviceAccount" -}}
-{{- $zookeeperServiceAccount := coalesce $.Values.zookeeper.serviceAccount $.Values.serviceAccount -}}
-{{- if $zookeeperServiceAccount -}}
-serviceAccountName: {{ $zookeeperServiceAccount }}
+{{- if $.Values.zookeeper.serviceAccount -}}
+serviceAccountName: {{ $.Values.zookeeper.serviceAccount }}
 {{- end -}}
 {{- end -}}
 

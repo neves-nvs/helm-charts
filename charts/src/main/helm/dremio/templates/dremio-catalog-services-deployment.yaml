@@ -27,12 +27,6 @@ spec:
         metrics.dremio.com/port: {{ include "dremio.catalogservices.ports.mgmt" $ | quote }}
         metrics.dremio.com/path: "/q/metrics"
     spec:
-      {{- if .Values.catalogservices.imagePullSecrets }}
-      imagePullSecrets:
-      {{- range .Values.catalogservices.imagePullSecrets }}
-        - name: {{ . | quote }}
-      {{- end }}
-      {{- end }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:

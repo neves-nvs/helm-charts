@@ -35,11 +35,11 @@ spec:
         {{- include "dremio.executor.podAnnotations" (list $ $engineName) | nindent 8}}
         {{- include "dremio.executor.prometheusAnnotations" (list $ $engineName) | nindent 8}}
     spec:
-      {{- include "dremio.executor.serviceAccount" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.kubernetes.terminationGracePeriodSeconds" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.nodeSelector" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.tolerations" (list $ $engineName) | nindent 6}}
       {{- include "dremio.podSecurityContext" $ | nindent 6 }}
+      serviceAccountName: {{ include "dremio.executor.serviceAccount" (list $ $engineName) }}
       containers:
       - name: dremio-executor
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
@@ -128,7 +128,6 @@ spec:
             - key: license
               path: key
       {{- include "dremio.executor.extraVolumes" (list $ $engineName) | nindent 6 }}
-      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   {{- include "dremio.executor.log.volumeClaimTemplate" (list $ $engineName) | nindent 2 }}
   - metadata:

@@ -50,9 +50,10 @@ kind: ServiceAccount
 metadata:
   name: dremio-opensearch-aux
   annotations:
-    "helm.sh/hook": pre-install,pre-upgrade
-    "helm.sh/hook-delete-policy": before-hook-creation
-    "helm.sh/hook-weight": "-10"
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    helm.sh/hook-weight: "-10"
+{{- include "dremio.imagePullSecrets" $ }}
 ---
 # Role binding to give the service account access to secrets and config maps.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -118,10 +119,6 @@ spec:
                 path: generate_security_config.sh
               - key: generate_tls_cert.sh
                 path: generate_tls_cert.sh
-      {{- if .Values.opensearch.preInstallImagePullSecrets }}
-      imagePullSecrets:
-      {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
-      {{- end }}
       containers:
         - name: config-generator
           image: {{ .Values.opensearch.preInstallJobImage }}
@@ -198,10 +195,6 @@ spec:
                 items:
                   - key: generate_tls_cert.sh
                     path: generate_tls_cert.sh
-          {{- if .Values.opensearch.preInstallImagePullSecrets }}
-          imagePullSecrets:
-          {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
-          {{- end }}
           containers:
             - name: config-generator
               image: {{ .Values.opensearch.preInstallJobImage }}
@@ -276,12 +269,9 @@ spec:
         nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
   general:
     image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
-    {{- if .Values.opensearch.imagePullSecrets }}
-    imagePullSecrets:
-    {{ toYaml .Values.opensearch.imagePullSecrets | indent 2 }}
-    {{- end }}
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}
     serviceName: {{ .Values.opensearch.serviceName }}
+    serviceAccount: {{ .Values.opensearch.serviceAccount }}
     # This can be disabled to prevent privileged container, in that
     # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
     setVMMaxMapCount: true
@@ -348,10 +338,6 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       restartPolicy: Never
-      {{- if .Values.opensearch.preInstallImagePullSecrets }}
-      imagePullSecrets:
-      {{ toYaml .Values.opensearch.preInstallImagePullSecrets | indent 2 }}
-      {{- end }}
       containers:
         - name: delete-opensearchcluster
           image: {{ .Values.opensearch.preInstallJobImage }}

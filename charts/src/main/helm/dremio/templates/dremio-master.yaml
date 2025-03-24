@@ -32,7 +32,7 @@ spec:
         metrics.dremio.com/path: "/metrics"
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8}}
     spec:
-      {{- include "dremio.coordinator.serviceAccount" $ | nindent 6 }}
+      serviceAccountName: {{ .Values.coordinator.serviceAccount }}
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -335,7 +335,6 @@ spec:
         emptyDir: {}
       {{- end }}
       {{- include "dremio.coordinator.extraVolumes" $ | nindent 6 }}
-      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   {{- include "dremio.coordinator.log.volumeClaimTemplate" $ | nindent 2 }}
   - metadata:

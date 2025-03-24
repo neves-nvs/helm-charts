@@ -8,7 +8,11 @@ kind: ServiceAccount
 metadata:
   labels:
     app: engine-operator
-  name: engine-operator
+  name: {{ .Values.engine.operator.serviceAccount }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+{{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: "apps/v1"
 kind: "Deployment"
@@ -38,7 +42,6 @@ spec:
       {{- include "dremio.engine.operator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.engine.operator.tolerations" $ | nindent 6 }}
       {{- include "dremio.engine.operator.podSecurityContext" $ | nindent 6 }}
-      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
@@ -168,7 +171,7 @@ roleRef:
 subjects:
   - kind: "ServiceAccount"
     namespace: {{ .Release.Namespace }}
-    name: {{ default "engine-operator" (((.Values.engine).operator).serviceAccount) }}
+    name: {{ .Values.engine.operator.serviceAccount }}
 ---
 apiVersion: "rbac.authorization.k8s.io/v1"
 kind: "Role"
@@ -207,7 +210,7 @@ roleRef:
 subjects:
   - kind: "ServiceAccount"
     namespace: {{ .Release.Namespace }}
-    name: {{ default "default" (default .Values.serviceAccount .Values.coordinator.serviceAccount)}}
+    name: {{ .Values.coordinator.serviceAccount }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -355,7 +358,6 @@ data:
                 items:
                   - key: license
                     path: key
-          {{- include "dremio.imagePullSecrets" $ | nindent 10 }}
       volumeClaimTemplates:
         - metadata:
             name: dremio-default-executor-volume

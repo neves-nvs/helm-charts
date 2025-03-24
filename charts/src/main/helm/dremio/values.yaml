@@ -20,12 +20,13 @@
 image: quay.io/dremio/dremio-ee
 imageTag: latest
 imagePullPolicy: IfNotPresent
+imagePullSecrets: []
 
 # A Dremio License is required
 license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3NzQ1NjZjZTI4MGY0ODVlMDNmMWU2IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJkZGViZDkzYi1kNWVlLTRiZTAtYTQ0Yi02YjA0NzQwZjU2MGEiLCJuYmYiOjE3NDI1MTM5NDEsIm5hbWUiOiJvbmUtdGltZS1ub25wcm9kIiwiaXNzIjoiRHJlbWlvIiwiZXhwIjoxNzQ1MjE3MDk1LCJpYXQiOjE3NDI1MTM5NDEsImNvbS5kcmVtaW8uaW50ZXJuYWwtdXNlIjp0cnVlLCJqdGkiOiIxNzQyNTEzOTQxNDA2eEw2QiJ9.szs4bRb_CtJ7Lk3drokOJtjWdOgCnX-uAYmacKNTY0SYzYRkThkEj1QcjQ63RAgmHApBo44J0Oae9EmdO4h-Mg"
 
 # A general-purpose image to use for short-lived, auxiliary init containers.
-initImage: busybox
+initImage: quay.io/dremio/busybox
 initImageTag: latest
 
 # Annotations, labels, node selectors, and tolerations
@@ -191,9 +192,7 @@ executor:
   # Executor volume size.
   volumeSize: 128Gi
 
-  # Kubernetes Service Account
-  # Uncomment below to use a custom Kubernetes service account for executors.
-  #serviceAccount: ""
+  serviceAccount: dremio-executor
 
   # Uncomment the lines below to use a custom set of extra startup parameters for executors.
   #extraStartParams: >-
@@ -460,19 +459,16 @@ engine:
     #  tolerations:
 
   # Specific configuration for the engine operator.
-  #operator:
+  operator:
     #image: quay.io/dremio/dremio-ee-engine-operator
     #imageTag: latest
-    #imagePullSecrets: []
     #cpu: 0.5
     #memory: 1024
     #count: 1
 
     # NOTE: The following options relate to the engine operator pod and not the executors created by the operator.
 
-    # Kubernetes Service Account
-    # Uncomment below to use a custom Kubernetes service account for the operator.
-    #serviceAccount: ""
+    serviceAccount: dremio-engine-operator
 
     # Extra Init Containers
     # Uncomment the below lines to use a custom set of extra init containers for the operator.
@@ -718,13 +714,6 @@ service:
 # Otherwise the default storage class configured for your K8s cluster is used.
 #storageClass: managed-premium
 
-# For private and protected docker image repository, you should store
-# the credentials in a kubernetes secret and provide the secret name
-# here.  For more information, see
-# https://kubernetes.io/docs/concepts/containers/images/#specifying-imagepullsecrets-on-a-pod
-# imagePullSecrets:
-#  - secretname
-
 # ddc is for the integrated Dremio Diagnostic Collection tool that collects logs and other diagnostic information
 # from the Dremio cluster. By default it only will capture logs for the master coordinator. Enable the settings below
 # to capture data from all pods in the Dremio cluster and diagnostic information for the Kubernetes namespace and cluster.
@@ -754,7 +743,6 @@ catalog:
   image:
     repository: quay.io/dremio/dremio-ee-catalog-server
     tag: latest
-  imagePullSecrets: []
   replicas: 1
   serviceAccount: dremio-catalog-server
   extraEnv: []
@@ -801,7 +789,7 @@ catalogservices:
   image:
     repository: quay.io/dremio/dremio-ee-catalog-services-server
     tag: latest
-  imagePullSecrets: []
+  serviceAccount: dremio-catalog-services
   replicas: 1
   resources:
     requests:
@@ -815,8 +803,7 @@ mongodb:
   image:
     repository: percona/percona-server-mongodb
     tag: 8.0.4-1-multi
-  imagePullSecrets: []
-  serviceAccount: default
+  serviceAccount: dremio-mongodb
   replicaCount: 3
   # Labels to apply to the custom resource and the stateful set.
   labels: {}
@@ -860,7 +847,7 @@ mongodb:
     image:
       repository: percona/percona-backup-mongodb
       tag: 2.8.0-multi
-    serviceAccount: default
+    serviceAccount: dremio-mongodb
     labels: {}
     annotations: {}
     schedule: "0 3 * * 0"
@@ -916,7 +903,7 @@ mongodbOperator:
      seccompProfile:
        type: RuntimeDefault
   serviceAccount:
-    create: true
+    create: false
     annotations: {}
   # annotations to add to the operator deployment
   annotations: {}
@@ -940,8 +927,8 @@ mongodbOperator:
   affinity: {}
 
 # OpenSearch operator that manages OpenSearchCluster CRD.
-dremio-opensearch-operator-helm:
-  # Use namespaced roleBindings, this is used in conjuction with
+opensearchOperator:
+  # Use namespaced roleBindings, this is used in conjunction with
   # watchNamespace which is set to .Release.Namespace.
   useRoleBindings: true
   manager:
@@ -949,8 +936,9 @@ dremio-opensearch-operator-helm:
     image:
       repository: gcr.io/dremio-1093/dremio-opensearch-operator
       tag: "26.0.0"
-    imagePullSecrets: []
-
+  serviceAccount:
+    create: false
+    name: dremio-opensearch-operator
   # TODO: what to do about this image?
   kubeRbacProxy:
     image:
@@ -966,7 +954,7 @@ opensearch:
   # Name of the Kubernetes service. Avoid changing it,
   # there is Dremio option for it.
   serviceName: "opensearch-cluster"
-
+  serviceAccount: opensearch-cluster
   # Image with model files built by Dremio.
   # TODO: use prod image here.
   image:
@@ -975,7 +963,6 @@ opensearch:
     tag: 2.19.1
   # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
   version: "2.19.1" 
-  imagePullSecrets: []
 
   # Operator requires a minimum of 3 replicas.
   replicas: 3
@@ -1023,7 +1010,6 @@ opensearch:
 
   # Pre-install hook job parameters. The job generates TLS certificates and security config.
   preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
-  preInstallImagePullSecrets: []
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # The operator creates "opensearch-cluster-admin-password" secret, cluster

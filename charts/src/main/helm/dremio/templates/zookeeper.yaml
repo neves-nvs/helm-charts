@@ -155,7 +155,6 @@ spec:
       securityContext:
         runAsUser: 1000
         fsGroup: 1000
-      {{- include "dremio.imagePullSecrets" $ | nindent 6 }}
   volumeClaimTemplates:
   - metadata:
       name: datadir
