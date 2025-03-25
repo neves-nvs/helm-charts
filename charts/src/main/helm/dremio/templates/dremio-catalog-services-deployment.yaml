@@ -27,6 +27,7 @@ spec:
         metrics.dremio.com/port: {{ include "dremio.catalogservices.ports.mgmt" $ | quote }}
         metrics.dremio.com/path: "/q/metrics"
     spec:
+      serviceAccountName: {{ .Values.catalogservices.serviceAccount }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
