@@ -960,8 +960,8 @@ opensearch:
     # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
   # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
-  version: "2.19.1" 
-
+  version: "2.19.1"
+  
   # Operator requires a minimum of 3 replicas.
   replicas: 3
   # Optional node/pod affinity and anti-affinity as defined by:
@@ -1001,7 +1001,7 @@ opensearch:
   # After the initial installation, the password can only be changed using "securityadmin.sh"
   # tool inside one of the opensearch pods, see below docs:
   #    https://opensearch.org/docs/latest/security/configuration/security-admin/
-  #    https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html 
+  #    https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html
   # The admin TLS cert is stored in "opensearch-tls-certs-admin" secret. It is
   # required when using the tool.
   initialAdminPassword: admin
@@ -1014,27 +1014,23 @@ opensearch:
   # admins can change the password by updating the secret.
   enableHttpBasicAuth: true
 
+
+
 nats:
-  image:
-    registry: quay.io
-    repository: dremio/bitnami/nats
-    tag: 2.10.21-debian-12-r0
-  auth:
-    enabled: false # TODO(DX-94901)
   enabled: true
-  jetstream:
-    enabled: true
-  persistence:
-    enabled: true # required for JetStream enablement
-  podLabels:
-    role: dremio-cluster-pod
-  replicaCount: 3
-  # if you set this it has to match to the service name of nats
-  # this is actually only consumed by the dremio-master and dremio-coordinator
-  # and does not set the upstream Helm chart service name
-  # by default the bitnami Helm chart deploys this service to {{ .Release.Namespace }}-nats
-  # serviceName: custom-nats
-  servicePort: 4222
+  config:
+    jetstream:
+      enabled: true
+      fileStore:
+        pvc:
+          size: 2Gi
+    cluster:
+      enabled: true
+      replicas: 3
+  container:
+    image:
+      repository: nats
+      tag: 2.11.0-alpine
   resources:
     requests:
       cpu: "500m"
@@ -1044,7 +1040,6 @@ nats:
       cpu: "750m"
       memory: "1536Mi"
       ephemeral-storage: "2Gi"
-
 
 # Dremio Telemetry Collection
 telemetry:

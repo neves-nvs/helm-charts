@@ -67,6 +67,10 @@ spec:
             failureThreshold: 5
             timeoutSeconds: 10
           env:
+            - name: "services.nats.service-name"
+              value: "{{ include "dremio.nats.serviceName" $ }}"
+            - name: "services.nats.service-port"
+              value: "{{ include "dremio.nats.servicePort" $ }}"
             - name: "services.dremio.catalog.port"
               value: "{{ include "dremio.catalog.ports.http.internal" $ }}"
             - name: "services.dremio.catalog.uri"

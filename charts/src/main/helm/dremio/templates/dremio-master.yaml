@@ -100,8 +100,8 @@ spec:
             -Dservices.executor.enabled=false
             -Dservices.conduit.port=45679
             -Dservices.coordinator.auto-upgrade={{ ne .Values.coordinator.autoUpgrade false }}
-            -Dservices.nats.service-name={{ include "dremio.coordinator.nats.serviceName" .}}
-            -Dservices.nats.service-port={{ .Values.nats.servicePort }}
+            -Dservices.nats.service-name={{ include "dremio.nats.serviceName" .}}
+            -Dservices.nats.service-port={{ include "dremio.nats.servicePort" .}}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"
@@ -170,7 +170,7 @@ spec:
               sleep 2
             done
             {{- if $.Values.nats.enabled }}
-            until nc {{ include "dremio.coordinator.nats.serviceName" . }} {{ .Values.nats.servicePort }} -w1 > /dev/null
+            until nc {{ include "dremio.nats.serviceName" . }} {{ include "dremio.nats.servicePort" . }} -w1 > /dev/null
             do
               echo Waiting for NATS to be ready
               sleep 2
