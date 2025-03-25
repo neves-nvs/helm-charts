@@ -59,7 +59,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: dremio-cluster-id
-          image: "quay.io/dremio/alpine/k8s:1.32.2"
+          image: {{ .Values.k8sImage }}:{{ .Values.k8sImageTag }}
           command: [ "sh", "-c" ]
           args:
             - |

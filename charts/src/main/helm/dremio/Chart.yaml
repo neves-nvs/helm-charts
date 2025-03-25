@@ -16,10 +16,9 @@ type: application
 # Then commit the changes, including those to the Chart.lock file.
 dependencies:
 
-  # TODO: put prod image here. https://dremio.atlassian.net/browse/DX-101558
   - name: dremio-mongodb-operator-helm
     version: 1.19.1+dremio-20250319174037-b8594c2
-    repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm
+    repository: oci://quay.io/dremio/dremio-mongodb-operator-helm
     alias: mongodbOperator
 
   - condition: nats.enabled
@@ -27,9 +26,8 @@ dependencies:
     version: 8.4.3
     repository: https://charts.bitnami.com/bitnami
 
-    # TODO DX-101513: put prod image here. How to customize requirements in dev/prod?
   - condition: opensearch.enabled
     name: dremio-opensearch-operator-helm
     version: 26.0.0
-    repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator-helm
+    repository: oci://quay.io/dremio/dremio-opensearch-operator-helm
     alias: opensearchOperator

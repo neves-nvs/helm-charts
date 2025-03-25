@@ -18,7 +18,7 @@
 # automatically during redeployments and may negatively impact
 # the cluster.
 image: quay.io/dremio/dremio-ee
-imageTag: latest
+imageTag: 26.0.0
 imagePullPolicy: IfNotPresent
 imagePullSecrets: []
 
@@ -27,7 +27,11 @@ license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3Nz
 
 # A general-purpose image to use for short-lived, auxiliary init containers.
 initImage: quay.io/dremio/busybox
-initImageTag: latest
+initImageTag: 1.37.0-glibc
+
+# A general-purpose image for use with k8s jobs.
+k8sImage: "quay.io/dremio/alpine/k8s"
+k8sImageTag: "1.32.2"
 
 # Annotations, labels, node selectors, and tolerations
 #
@@ -460,8 +464,8 @@ engine:
 
   # Specific configuration for the engine operator.
   operator:
-    #image: quay.io/dremio/dremio-ee-engine-operator
-    #imageTag: latest
+    #image: quay.io/dremio/dremio-engine-operator
+    #imageTag: 26.0.0
     #cpu: 0.5
     #memory: 1024
     #count: 1
@@ -492,7 +496,7 @@ engine:
 # Zookeeper
 zookeeper:
   # The Zookeeper image used in the cluster.
-  image: zookeeper
+  image: quay.io/dremio/zookeeper
   imageTag: 3.8.4-jre-17
 
   # Resources allocated to each zookeeper pod.
@@ -741,8 +745,8 @@ ddc:
 # Catalog server configuration
 catalog:
   image:
-    repository: quay.io/dremio/dremio-ee-catalog-server
-    tag: latest
+    repository: quay.io/dremio/dremio-catalog-server
+    tag: 26.0.0
   replicas: 1
   serviceAccount: dremio-catalog-server
   extraEnv: []
@@ -755,8 +759,8 @@ catalog:
   externalAccess:
     enabled: true
     image:
-      repository: quay.io/dremio/dremio-ee-catalog-server-external
-      tag: latest
+      repository: quay.io/dremio/dremio-catalog-server-external
+      tag: 26.0.0
     replicas: 1
     serviceType: LoadBalancer
     internalLoadBalancer: false
@@ -787,8 +791,8 @@ catalogservices:
   enabled: true
   #logLevel: INFO
   image:
-    repository: quay.io/dremio/dremio-ee-catalog-services-server
-    tag: latest
+    repository: quay.io/dremio/dremio-catalog-services-server
+    tag: 26.0.0
   serviceAccount: dremio-catalog-services
   replicas: 1
   resources:
@@ -801,7 +805,7 @@ catalogservices:
 # MongoDB configuration
 mongodb:
   image:
-    repository: percona/percona-server-mongodb
+    repository: quay.io/dremio/percona/percona-server-mongodb
     tag: 8.0.4-1-multi
   serviceAccount: dremio-mongodb
   replicaCount: 3
@@ -837,15 +841,11 @@ mongodb:
       memory: 2Gi
   persistence:
     size: 8Gi
-  preDeleteImage:
-    repository: alpine/k8s
-    tag: 1.30.10
-  # TODO this is a placeholder for backups until they can be done via Dremio Admin.
-  # https://dremio.atlassian.net/browse/DX-100690
+  # mongodb backups are not processed by the Dremio Admin.
   backup:
     enabled: false
     image:
-      repository: percona/percona-backup-mongodb
+      repository: quay.io/dremio/percona/percona-backup-mongodb
       tag: 2.8.0-multi
     serviceAccount: dremio-mongodb
     labels: {}
@@ -932,9 +932,8 @@ opensearchOperator:
   # watchNamespace which is set to .Release.Namespace.
   useRoleBindings: true
   manager:
-    # TODO: put production image here.
     image:
-      repository: gcr.io/dremio-1093/dremio-opensearch-operator
+      repository: quay.io/dremio/dremio-opensearch-operator
       tag: "26.0.0"
   serviceAccount:
     create: false
@@ -942,7 +941,7 @@ opensearchOperator:
   # TODO: what to do about this image?
   kubeRbacProxy:
     image:
-      repository: "gcr.io/kubebuilder/kube-rbac-proxy"
+      repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
       tag: "v0.15.0"
 
 # Open Search configuration.
@@ -956,9 +955,8 @@ opensearch:
   serviceName: "opensearch-cluster"
   serviceAccount: opensearch-cluster
   # Image with model files built by Dremio.
-  # TODO: use prod image here.
   image:
-    repository: gcr.io/dremio-1093/dremio-search-opensearch
+    repository: quay.io/dremio/dremio-search-opensearch
     # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
   # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
@@ -1009,7 +1007,7 @@ opensearch:
   initialAdminPassword: admin
 
   # Pre-install hook job parameters. The job generates TLS certificates and security config.
-  preInstallJobImage: quay.io/dremio/dremio-ee-search-init:latest
+  preInstallJobImage: quay.io/dremio/dremio-search-init:26.0.0
 
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # The operator creates "opensearch-cluster-admin-password" secret, cluster
@@ -1017,6 +1015,10 @@ opensearch:
   enableHttpBasicAuth: true
 
 nats:
+  image:
+    registry: quay.io
+    repository: dremio/bitnami/nats
+    tag: 2.10.21-debian-12-r0
   auth:
     enabled: false # TODO(DX-94901)
   enabled: true
@@ -1056,7 +1058,7 @@ telemetry:
 
   # The specific image to be used for telemetry collector
   # DO NOT change this unless specifically notified by Dremio
-  image: otel/opentelemetry-collector-contrib:0.117.0
+  image: quay.io/dremio/otel/opentelemetry-collector-contrib:0.117.0
   # This should 80% of the memory limit
   goMemLimit: "1638MiB"
   # CPU & Memory

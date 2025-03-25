@@ -12,13 +12,13 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: quay.io/dremio/busybox:latest
+          value: quay.io/dremio/busybox:1.37.0-glibc
       - equal:
           path: spec.template.spec.initContainers[0].imagePullPolicy
           value: IfNotPresent
       - equal:
           path: spec.template.spec.initContainers[1].image
-          value: quay.io/dremio/busybox:latest
+          value: quay.io/dremio/busybox:1.37.0-glibc
       - equal:
           path: spec.template.spec.initContainers[1].imagePullPolicy
           value: IfNotPresent

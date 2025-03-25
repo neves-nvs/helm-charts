@@ -1,12 +1,12 @@
 dependencies:
 - name: dremio-mongodb-operator-helm
-  repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm
+  repository:  oci://quay.io/dremio/dremio-mongodb-operator-helm
   version: 1.19.1+dremio-20250319174037-b8594c2
 - name: nats
   repository: https://charts.bitnami.com/bitnami
   version: 8.4.3
 - name: dremio-opensearch-operator-helm
-  repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator-helm
+  repository: oci://quay.io/dremio/dremio-opensearch-operator-helm
   version: 26.0.0
 digest: sha256:91707e684f1340aaa788ef67fcca0c5a6fe973096e51718d37f42a8beb7b28e3
 generated: "2025-03-19T18:53:45.983162+01:00"

@@ -22,7 +22,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "otel/opentelemetry-collector-contrib:0.117.0"
+          value: "quay.io/dremio/otel/opentelemetry-collector-contrib:0.117.0"
 
   - it: should set the environment variables correctly if supplied via values
     documentIndex: 3
