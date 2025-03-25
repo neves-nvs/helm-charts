@@ -1031,7 +1031,7 @@ nats:
       replicas: 3
   container:
     image:
-      repository: nats
+      repository: quay.io/dremio/nats
       tag: 2.11.0-alpine
   resources:
     requests:
