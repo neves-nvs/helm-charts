@@ -490,7 +490,9 @@ engine:
     #nodeSelector: {}
     #tolerations: []
 
-  #executor:
+  # NOTE: The following options relate to the executor StatefulSets created by the operator.
+  executor:
+    serviceAccount: dremio-engine-executor
   #  logVolumeSize: 10Gi
 
 # Zookeeper
