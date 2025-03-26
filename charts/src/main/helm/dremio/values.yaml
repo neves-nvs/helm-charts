@@ -673,7 +673,7 @@ initResources:
     cpu: 10m
     memory: 10Mi
   limits:
-    memory: 10Mi
+    memory: 512Mi
 
 # Kubernetes Service Account
 # Uncomment the below line to provide a Kubernetes service account that Dremio should run with.
