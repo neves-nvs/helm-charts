@@ -102,8 +102,8 @@ spec:
                 done
                 echo "all $kind deleted"
               }
-              delete_and_wait perconaservermongodbs.psmdb.dremio.com && \
-              delete_and_wait perconaservermongodbbackups.psmdb.dremio.com
+              delete_and_wait perconaservermongodbbackups.psmdb.dremio.com && \
+              delete_and_wait perconaservermongodbs.psmdb.dremio.com
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

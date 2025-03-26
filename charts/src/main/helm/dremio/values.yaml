@@ -843,47 +843,6 @@ mongodb:
       memory: 2Gi
   persistence:
     size: 8Gi
-  # mongodb backups are not processed by the Dremio Admin.
-  backup:
-    enabled: false
-    image:
-      repository: quay.io/dremio/percona/percona-backup-mongodb
-      tag: 2.8.0-multi
-    serviceAccount: dremio-mongodb
-    labels: {}
-    annotations: {}
-    schedule: "0 3 * * 0"
-    keep: 3
-    pointInTimeRecovery: true
-    resources:
-      requests:
-        cpu: 2
-        memory: 1Gi
-      limits:
-        cpu: 4
-        memory: 2Gi
-    storage:
-      type: s3 # or azure
-      s3:
-        bucket: "AWS Bucket Name"
-        region: us-west-2
-        # Required, unless the cluster is using IAM.
-        # Secret must be created beforehand with 2 keys:
-        # AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
-        credentialsSecret: ~
-        #serverSideEncryption:
-        #  # with KMS
-        #  kmsKeyID: <kms_key_ID>
-        #  sseAlgorithm: aws:kms
-        #  # With local encryption
-        #  sseCustomerAlgorithm: AES256
-        #  sseCustomerKey: <your_encryption_key_in_base64>
-      #azure:
-      #  container: <your-container-name>
-      #  prefix: psmdb
-      #  # Required. Secret must be created beforehand with 2 keys:
-      #  # AZURE_STORAGE_ACCOUNT_NAME and AZURE_STORAGE_ACCOUNT_KEY
-      #  credentialsSecret: ~
 
 # MongoDB Operator configuration.
 mongodbOperator:

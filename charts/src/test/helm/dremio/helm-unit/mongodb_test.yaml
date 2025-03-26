@@ -13,32 +13,15 @@ release:
 
 tests:
 
-  - it: should create 1 custom service account
+  - it: should create custom service account
     set:
       mongodb.serviceAccount: custom-service-account
-      mongodb.backup.enabled: false
     asserts:
       - hasDocuments: { count: 3 }
       - equal: { path: kind, value: ServiceAccount }
         documentIndex: 0
       - equal: { path: metadata.name, value: custom-service-account }
         documentIndex: 0
-
-  - it: should create 2 custom service accounts
-    set:
-      mongodb.serviceAccount: custom-service-account
-      mongodb.backup.enabled: true
-      mongodb.backup.serviceAccount: custom-backup-service-account
-    asserts:
-      - hasDocuments: { count: 4 }
-      - equal: { path: kind, value: ServiceAccount }
-        documentIndex: 0
-      - equal: { path: metadata.name, value: custom-service-account }
-        documentIndex: 0
-      - equal: { path: kind, value: ServiceAccount }
-        documentIndex: 1
-      - equal: { path: metadata.name, value: custom-backup-service-account }
-        documentIndex: 1
 
   - it: should create users secret
     asserts:
@@ -199,114 +182,3 @@ tests:
     documentIndex: 2
     asserts:
       - equal: { path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.resources.requests.storage", value: 10Gi }
-
-  - it: should disable backup by default
-    documentIndex: 2
-    asserts:
-      - notExists: { path: "spec.backup" }
-
-  - it: should enable backup
-    set:
-      mongodb.backup.enabled: true
-    documentIndex: 2
-    asserts:
-      - equal: { path: "spec.backup.enabled", value: true }
-
-  - it: should set backup image
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.image: { repository: "my-backup-repo", tag: "my-backup-tag" }
-    documentIndex: 2
-    asserts:
-      - equal: { path: "spec.backup.image", value: "my-backup-repo:my-backup-tag" }
-
-  - it: should set backup service account
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.serviceAccount: my-backup-service-account
-    documentIndex: 3
-    asserts:
-      - equal: { path: "spec.backup.serviceAccountName", value: "my-backup-service-account" }
-
-  - it: should set backup labels
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.labels: { "label1": "value1", "label2": "value2" }
-    documentIndex: 2
-    asserts:
-      - isSubset: { path: "spec.backup.labels", content: { "label1": "value1", "label2": "value2" } }
-
-  - it: should set backup annotations
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.annotations: { "annotation1": "value1", "annotation2": "value2" }
-    documentIndex: 2
-    asserts:
-      - isSubset: { path: "spec.backup.annotations", content: { "annotation1": "value1", "annotation2": "value2" } }
-
-  - it: should set backup point in time recovery
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.pointInTimeRecovery: true
-    documentIndex: 2
-    asserts:
-      - equal: { path: "spec.backup.pitr.enabled", value: true }
-
-  - it: should set backup task
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.schedule: "*/5 * * * *"
-      mongodb.backup.keep: 5
-    documentIndex: 2
-    asserts:
-      - contains:
-          path: "spec.backup.tasks"
-          content: { name: "dremio-mongodb-backup", enabled: true, schedule: "*/5 * * * *", keep: 5, type: logical, storageName: dremio-mongodb-backups }
-
-  - it: should set backup storage (S3)
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.storage:
-        type: s3
-        s3:
-          bucket: bucket1
-          region: us-west-2
-          credentialsSecret: mongodb-s3-backup
-    documentIndex: 2
-    asserts:
-      - isSubset:
-          path: "spec.backup.storages.dremio-mongodb-backups"
-          content:
-            type: s3
-            s3:
-              bucket: bucket1
-              region: us-west-2
-              credentialsSecret: mongodb-s3-backup
-
-  - it: should set backup storage (Azure)
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.storage:
-        type: azure
-        azure:
-          container: container1
-          prefix: psmdb
-          credentialsSecret: mongodb-azure-backup
-    documentIndex: 2
-    asserts:
-      - isSubset:
-          path: "spec.backup.storages.dremio-mongodb-backups"
-          content:
-            type: azure
-            azure:
-              container: container1
-              prefix: psmdb
-              credentialsSecret: mongodb-azure-backup
-
-  - it: should set backup resources
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.resources: { requests: { cpu: 1, memory: 1Gi }, limits: { cpu: 2, memory: 2Gi } }
-    documentIndex: 2
-    asserts:
-      - isSubset: { path: "spec.backup.resources", content: { requests: { cpu: 1, memory: 1Gi }, limits: { cpu: 2, memory: 2Gi } } }

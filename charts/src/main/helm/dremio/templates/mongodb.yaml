@@ -12,18 +12,6 @@ metadata:
     helm.sh/hook-weight: "-10"
 {{- include "dremio.imagePullSecrets" $ }}
 ---
-{{- if and .Values.mongodb.backup.enabled (ne .Values.mongodb.serviceAccount .Values.mongodb.backup.serviceAccount) }}
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: {{ .Values.mongodb.backup.serviceAccount }}
-  namespace: {{ .Release.Namespace }}
-  annotations:
-    helm.sh/hook: pre-install,pre-upgrade
-    helm.sh/hook-weight: "-10"
-{{- include "dremio.imagePullSecrets" $ }}
-{{- end }}
----
 {{- if not ( lookup "v1" "Secret" .Release.Namespace ( include "dremio.mongodb.userSecret" . ) ) }}
 apiVersion: v1
 kind: Secret
@@ -36,7 +24,6 @@ type: Opaque
 stringData:
   {{ include "dremio.mongodb.user" . }}: "{{ randAlphaNum 32 }}"
 {{- end }}
-
 ---
 apiVersion: psmdb.dremio.com/v1
 kind: PerconaServerMongoDB
@@ -138,46 +125,3 @@ spec:
           resources:
             requests:
               storage: {{ .Values.mongodb.persistence.size }}
-  {{- if .Values.mongodb.backup.enabled }}
-  backup:
-    enabled: {{ .Values.mongodb.backup.enabled }}
-    image: {{ tpl .Values.mongodb.backup.image.repository . }}:{{ tpl .Values.mongodb.backup.image.tag . }}
-    serviceAccountName: {{ .Values.mongodb.backup.serviceAccount }}
-    {{- if .Values.mongodb.backup.labels }}
-    labels:
-      {{- tpl (toYaml .Values.mongodb.backup.labels) . | nindent 6 }}
-    {{- end }}
-    {{- if .Values.mongodb.backup.annotations }}
-    annotations:
-      {{- tpl (toYaml .Values.mongodb.backup.annotations) . | nindent 6 }}
-    {{- end }}
-    pitr:
-      enabled: {{ .Values.mongodb.backup.pointInTimeRecovery }}
-    tasks:
-      - name: "dremio-mongodb-backup"
-        enabled: {{ .Values.mongodb.backup.enabled }}
-        schedule: {{ .Values.mongodb.backup.schedule | quote }}
-        keep: {{ .Values.mongodb.backup.keep }}
-        type: logical
-        storageName: dremio-mongodb-backups
-    storages:
-      dremio-mongodb-backups:
-        {{- tpl (toYaml .Values.mongodb.backup.storage) . | nindent 8 }}
-    resources:
-      {{- tpl (toYaml .Values.mongodb.backup.resources) . | nindent 6 }}
-    podSecurityContext:
-      runAsNonRoot: true
-      runAsUser: 1001
-      runAsGroup: 1001
-      fsGroup: 0
-      seccompProfile:
-        type: RuntimeDefault
-    containerSecurityContext:
-      allowPrivilegeEscalation: false
-      privileged: false
-      readOnlyRootFilesystem: false
-      runAsNonRoot: true
-      capabilities:
-        drop:
-          - ALL
-  {{- end }}
