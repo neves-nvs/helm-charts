@@ -58,8 +58,23 @@ spec:
           env:
             - name: polaris.backend.name
               value: "MongoDb"
+            {{- if $.Values.catalog.externalAccess.tls.enabled }}
+            - name: quarkus.http.ssl-port
+              value: "{{ include "dremio.catalog.ports.http.external" $ }}"
+            - name: quarkus.http.insecure-requests
+              value: "disabled"
+            - name: quarkus.http.tls-configuration-name
+              value: "catalog-server"
+            - name: quarkus.tls.catalog-server.key-store.pem.0.cert
+              value: "/certs/catalog-server/keystore/tls.crt"
+            - name: quarkus.tls.catalog-server.key-store.pem.0.key
+              value: "/certs/catalog-server/keystore/tls.key"
+            - name: quarkus.tls.catalog-server.reload-period
+              value: "30m"
+            {{- else }}
             - name: quarkus.http.port
               value: "{{ include "dremio.catalog.ports.http.external" $ }}"
+            {{- end }}
             - name: quarkus.management.port
               value: "{{ include "dremio.catalog.ports.mgmt.external" $ }}"
             - name: quarkus.grpc.server.port
@@ -72,10 +87,25 @@ spec:
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.fgac.port
               value: "45679"
+            {{- if $.Values.coordinator.web.tls.enabled }}
             - name: quarkus.oidc.auth-server-url
-              value: "http://dremio-master-0.dremio-cluster-pod:9047"
+              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
             - name: quarkus.oidc.jwks-path
-              value: "http://dremio-master-0.dremio-cluster-pod:9047/oauth/discovery/jwks.json"
+              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
+            - name: quarkus.oidc.tls.tls-configuration-name
+              value: "coordinator-web"
+            - name: quarkus.tls.coordinator-web.trust-store.pem.certs
+              value: "/certs/coordinator-web/truststore/tls.crt"
+            {{- if $.Values.catalog.externalAccess.authentication.disableHostnameVerification }}
+            - name: quarkus.tls.coordinator-web.hostname-verification-algorithm
+              value: "NONE"
+            {{- end }}
+            {{- else }}
+            - name: quarkus.oidc.auth-server-url
+              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
+            - name: quarkus.oidc.jwks-path
+              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
+            {{- end }}
             - name: quarkus.mongodb.database
               value: "{{ include "dremio.mongodb.db" $ }}"
             - name: quarkus.mongodb.connection-string
@@ -95,6 +125,14 @@ spec:
             - name: temp-dir
               mountPath: /tmp
               readOnly: false
+            {{- if .Values.catalog.externalAccess.tls.enabled }}
+            - name: catalog-server-tls
+              mountPath: /certs/catalog-server/keystore
+            {{- end }}
+            {{- if .Values.coordinator.web.tls.enabled }}
+            - name: coordinator-web-tls
+              mountPath: /certs/coordinator-web/truststore
+            {{- end }}
           ports:
             - name: cat-http-ext
               containerPort: {{ include "dremio.catalog.ports.http.external" $ }}
@@ -131,4 +169,19 @@ spec:
       volumes:
         - name: temp-dir
           emptyDir: {}
+        {{- if .Values.catalog.externalAccess.tls.enabled }}
+        - name: catalog-server-tls
+          secret:
+            optional: false
+            secretName: {{ .Values.catalog.externalAccess.tls.secret }}
+        {{- end }}
+        {{- if .Values.coordinator.web.tls.enabled }}
+        - name: coordinator-web-tls
+          secret:
+            optional: false
+            secretName: {{ .Values.coordinator.web.tls.secret }}
+            items:
+              - key: tls.crt
+                path: tls.crt
+        {{- end }}
 {{- end }}

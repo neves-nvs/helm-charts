@@ -21,7 +21,11 @@ Catalog Server - Dremio Catalog- HTTP Port - Internal
 Catalog - Dremio Catalog - HTTP Port - External
 */}}
 {{- define "dremio.catalog.ports.http.external" -}}
+{{- if $.Values.catalog.externalAccess.tls.enabled -}}
+8183
+{{- else -}}
 8181
+{{- end -}}
 {{- end -}}
 
 {{/*

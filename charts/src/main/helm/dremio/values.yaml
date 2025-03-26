@@ -132,6 +132,10 @@ coordinator:
 
       # To create a TLS secret, use the following command:
       # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
+      # Note: the CN in the certificate needs to match the hostname used for authentication
+      # from catalog servers; see catalog.externalAccess.authentication.authServerHostname.
+      # It is recommended to use a CN like
+      # "*.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
       secret: dremio-tls-secret-ui
 
   # ODBC/JDBC Client
@@ -766,6 +770,20 @@ catalog:
     replicas: 1
     serviceType: LoadBalancer
     internalLoadBalancer: false
+    authentication:
+      # If the coordinator web port is using TLS, the hostname must match its certificate's CN.
+      # Otherwise, you will need to disable hostname verification below.
+      authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
+      # Disable hostname verification of the coordinator's TLS certificate. This is useful when the coordinator's
+      # certificate is self-signed or otherwise not trusted by the Catalog server. Use with caution.
+      disableHostnameVerification: false
+    tls:
+      # To enable TLS for the Catalog server, set the enabled flag to true and provide
+      # the appropriate Kubernetes TLS secret.
+      enabled: false
+      # To create a TLS secret, use the following command:
+      # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
+      secret: dremio-tls-secret-catalog
   storage:
     location: ~
     type: ~

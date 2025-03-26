@@ -64,11 +64,11 @@ spec:
         {{- if $.Values.opensearch.enabled }}
         - name: dremio-opensearch
           mountPath: /opt/dremio/opensearch
-        - name: dremio-license
-          mountPath: /opt/dremio/license
         - name: {{ .Values.opensearch.tlsCertsSecretName }}
           mountPath: /opt/dremio/opensearch/tls
         {{- end }}
+        - name: dremio-license
+          mountPath: /opt/dremio/license
         {{- include "dremio.coordinator.extraVolumeMounts" $ | nindent 8 }}
         {{- include "dremio.coordinator.log.volumeMount" $ | nindent 8 }}
         env:
