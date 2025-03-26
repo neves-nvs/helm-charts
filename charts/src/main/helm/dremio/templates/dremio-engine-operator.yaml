@@ -9,9 +9,6 @@ metadata:
   labels:
     app: engine-operator
   name: {{ .Values.engine.operator.serviceAccount }}
-  annotations:
-    helm.sh/hook: pre-install,pre-upgrade
-    helm.sh/hook-weight: "-10"
 {{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: "apps/v1"
@@ -218,9 +215,6 @@ metadata:
   labels:
     app: engine-executor
   name: {{ .Values.engine.executor.serviceAccount }}
-  annotations:
-    helm.sh/hook: pre-install,pre-upgrade
-    helm.sh/hook-weight: "-10"
   {{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: v1
