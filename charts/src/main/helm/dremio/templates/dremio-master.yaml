@@ -176,6 +176,8 @@ spec:
               sleep 2
             done
             {{- end }}
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- if $.Values.opensearch.enabled }}
       - name: opensearch-init
         image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
@@ -205,6 +207,8 @@ spec:
               echo "Waiting for OpenSearch service to be ready at $SVC_NAME:$PORT"
               sleep 2
             done
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- end }}
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
@@ -227,6 +231,8 @@ spec:
                "/opt/dremio/tls/ui.pkcs12",
                "-passout",
                "pass:"]
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
@@ -249,6 +255,8 @@ spec:
                "/opt/dremio/tls/client.pkcs12",
                "-passout",
                "pass:"]
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
@@ -271,6 +279,8 @@ spec:
                "/opt/dremio/tls/flight.pkcs12",
                "-passout",
                "pass:"]
+        resources:
+          {{- .Values.initResources | toYaml | nindent 10 }}
       {{- end }}
       volumes:
       - name: dremio-config
