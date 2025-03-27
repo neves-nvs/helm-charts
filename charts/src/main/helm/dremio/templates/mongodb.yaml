@@ -40,8 +40,8 @@ metadata:
   {{- end }}
 spec:
   crVersion: 1.19.1
-  image: {{ tpl .Values.mongodb.image.repository . }}:{{ tpl .Values.mongodb.image.tag . }}
-  imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
+  image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
+  imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   {{ if .Values.devMode -}}
   unsafeFlags:
     replsetSize: true

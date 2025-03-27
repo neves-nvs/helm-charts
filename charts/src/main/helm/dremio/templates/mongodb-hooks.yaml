@@ -82,7 +82,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: delete-mongodbcluster
-          image: {{ .Values.k8sImage }}:{{ .Values.k8sImageTag }}
+          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
           command:
             - "/bin/sh"
             - "-c"

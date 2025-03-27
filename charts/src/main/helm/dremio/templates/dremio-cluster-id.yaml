@@ -19,6 +19,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: dremio-cluster-id
+{{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -59,7 +60,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: dremio-cluster-id
-          image: {{ .Values.k8sImage }}:{{ .Values.k8sImageTag }}
+          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
+          imagePullPolicy: {{ .Values.k8s.image.pullPolicy }}
           command: [ "sh", "-c" ]
           args:
             - |

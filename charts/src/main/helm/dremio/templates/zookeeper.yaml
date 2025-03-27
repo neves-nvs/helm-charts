@@ -85,7 +85,7 @@ spec:
       {{- include "dremio.zookeeper.tolerations" $ | nindent 6 }}
       containers:
       - name: zookeeper
-        imagePullPolicy: {{ $.Values.imagePullPolicy }}
+        imagePullPolicy: {{ $.Values.zookeeper.image.pullPolicy }}
         command:
         - bash
         - -ec
@@ -117,7 +117,7 @@ spec:
           value: "false"
         - name: ZOO_AUTOPURGE_PURGEINTERVAL
           value: "12"
-        image: "{{ $.Values.zookeeper.image }}:{{ $.Values.zookeeper.imageTag }}"
+        image: {{ $.Values.zookeeper.image.repository }}:{{ $.Values.zookeeper.image.tag }}
         resources:
           {{- .Values.zookeeper.resources | toYaml | nindent 10 }}
         ports:
@@ -164,10 +164,4 @@ spec:
       resources:
         requests:
           storage: {{ $.Values.zookeeper.volumeSize }}
-
-# use the official zookeeper kubernetes image
-  {{- if (eq $.Values.zookeeper.image "k8s.gcr.io/kubernetes-zookeeper") }}
-    {{- fail "\n\n** ERROR: Zookeeper image 'k8s.gcr.io/kubernetes-zookeeper' is no longer supported. Please see 'Upgrading Zookeeper' section in README.md. **\n" -}}
-  {{- end }}
-
 {{- end -}}

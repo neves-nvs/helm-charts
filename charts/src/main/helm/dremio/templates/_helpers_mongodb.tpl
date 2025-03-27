@@ -44,8 +44,8 @@ Note: this template is tailored for Bitnami MongoDB Helm Chart.
 */}}
 {{- define "dremio.mongodb.waitForMongoInitContainer" -}}
 - name: wait-for-mongo
-  image: "{{ tpl .Values.mongodb.image.repository . }}:{{ tpl .Values.mongodb.image.tag . }}"
-  imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
+  image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
+  imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   env:
     - name: MONGODB_USERNAME
       value: "{{ include "dremio.mongodb.user" $ }}"

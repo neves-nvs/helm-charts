@@ -121,8 +121,8 @@ spec:
                 path: generate_tls_cert.sh
       containers:
         - name: config-generator
-          image: {{ .Values.opensearch.preInstallJobImage }}
-          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+          imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
           volumeMounts:
             - name: opensearch-config-scripts
               mountPath: /opensearch-config-scripts
@@ -197,8 +197,8 @@ spec:
                     path: generate_tls_cert.sh
           containers:
             - name: config-generator
-              image: {{ .Values.opensearch.preInstallJobImage }}
-              imagePullPolicy: {{ .Values.imagePullPolicy }}
+              image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+              imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
               volumeMounts:
                 - name: opensearch-config-scripts
                   mountPath: /opensearch-config-scripts
@@ -340,7 +340,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: delete-opensearchcluster
-          image: {{ .Values.opensearch.preInstallJobImage }}
+          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+          imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
           command:
             - "/bin/sh"
             - "-c"

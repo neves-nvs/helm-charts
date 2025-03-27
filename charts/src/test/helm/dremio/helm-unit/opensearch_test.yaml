@@ -10,7 +10,10 @@ set:
 tests:
   - it: should use custom pre-install job image
     set:
-      opensearch.preInstallJobImage: custom-image:custom-tag
+      opensearch.preInstallJob:
+        image:
+          repository: custom-image
+          tag: custom-tag
     documentSelector:
       path: metadata.name
       value: opensearch-pre-install

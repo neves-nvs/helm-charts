@@ -3,7 +3,8 @@
 #
 
 # A Dremio License is required
-license: ""
+dremio:
+  license: ""
 
 # For private and protected docker image repository, you should store
 # the credentials in a kubernetes secret and provide the secret name

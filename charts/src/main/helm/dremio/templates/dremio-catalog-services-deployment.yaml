@@ -33,7 +33,7 @@ spec:
       containers:
         - name: server
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
-          imagePullPolicy: {{ $.Values.imagePullPolicy }}
+          imagePullPolicy: {{ $.Values.catalogservices.image.pullPolicy }}
           resources:
             {{- .Values.catalogservices.resources | toYaml | nindent 12 }}
           ports:

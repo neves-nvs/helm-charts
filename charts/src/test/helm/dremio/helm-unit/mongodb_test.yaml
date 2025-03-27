@@ -71,7 +71,7 @@ tests:
 
   - it: should set image pull policy
     set:
-      imagePullPolicy: "Always"
+      mongodb.image: { repository: "my-repo", tag: "my-tag", pullPolicy: "Always"}
     documentIndex: 2
     asserts:
       - equal: { path: spec.imagePullPolicy, value: Always }

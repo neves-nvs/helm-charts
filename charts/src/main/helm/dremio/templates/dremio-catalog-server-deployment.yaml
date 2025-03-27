@@ -51,8 +51,8 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: "{{ tpl .Values.catalog.image.repository . }}:{{ tpl .Values.catalog.image.tag . }}"
-          imagePullPolicy: {{ tpl .Values.imagePullPolicy . }}
+          image: {{ $.Values.catalog.image.repository }}:{{ $.Values.catalog.image.tag }}
+          imagePullPolicy: {{ $.Values.catalog.image.pullPolicy }}
           env:
             - name: polaris.backend.name
               value: "MongoDb"

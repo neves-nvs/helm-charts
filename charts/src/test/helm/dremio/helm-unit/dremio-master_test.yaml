@@ -24,9 +24,11 @@ tests:
           value: IfNotPresent
   - it: should use custom init container image
     set:
-      initImage: custom-image
-      initImageTag: custom-tag
-      imagePullPolicy: Always
+      busyBox:
+        image:
+          repository: custom-image
+          tag: custom-tag
+          pullPolicy: Always
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image

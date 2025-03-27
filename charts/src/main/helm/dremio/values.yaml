@@ -17,21 +17,30 @@
 # will potentially cause Dremio to upgrade versions
 # automatically during redeployments and may negatively impact
 # the cluster.
-image: quay.io/dremio/dremio-ee
-imageTag: 26.0.0
-imagePullPolicy: IfNotPresent
+dremio:
+  license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3NzQ1NjZjZTI4MGY0ODVlMDNmMWU2IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJkZGViZDkzYi1kNWVlLTRiZTAtYTQ0Yi02YjA0NzQwZjU2MGEiLCJuYmYiOjE3NDI1MTM5NDEsIm5hbWUiOiJvbmUtdGltZS1ub25wcm9kIiwiaXNzIjoiRHJlbWlvIiwiZXhwIjoxNzQ1MjE3MDk1LCJpYXQiOjE3NDI1MTM5NDEsImNvbS5kcmVtaW8uaW50ZXJuYWwtdXNlIjp0cnVlLCJqdGkiOiIxNzQyNTEzOTQxNDA2eEw2QiJ9.szs4bRb_CtJ7Lk3drokOJtjWdOgCnX-uAYmacKNTY0SYzYRkThkEj1QcjQ63RAgmHApBo44J0Oae9EmdO4h-Mg"
+  image:
+    repository: quay.io/dremio/dremio-ee
+    tag: 26.0.0
+    pullPolicy: IfNotPresent
+
 imagePullSecrets: []
 
 # A Dremio License is required
-license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3NzQ1NjZjZTI4MGY0ODVlMDNmMWU2IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJkZGViZDkzYi1kNWVlLTRiZTAtYTQ0Yi02YjA0NzQwZjU2MGEiLCJuYmYiOjE3NDI1MTM5NDEsIm5hbWUiOiJvbmUtdGltZS1ub25wcm9kIiwiaXNzIjoiRHJlbWlvIiwiZXhwIjoxNzQ1MjE3MDk1LCJpYXQiOjE3NDI1MTM5NDEsImNvbS5kcmVtaW8uaW50ZXJuYWwtdXNlIjp0cnVlLCJqdGkiOiIxNzQyNTEzOTQxNDA2eEw2QiJ9.szs4bRb_CtJ7Lk3drokOJtjWdOgCnX-uAYmacKNTY0SYzYRkThkEj1QcjQ63RAgmHApBo44J0Oae9EmdO4h-Mg"
 
 # A general-purpose image to use for short-lived, auxiliary init containers.
-initImage: quay.io/dremio/busybox
-initImageTag: 1.37.0-glibc
+busyBox:
+  image:
+    repository: quay.io/dremio/busybox
+    tag: 1.37.0-glibc
+    pullPolicy: IfNotPresent
 
 # A general-purpose image for use with k8s jobs.
-k8sImage: "quay.io/dremio/alpine/k8s"
-k8sImageTag: "1.32.2"
+k8s:
+  image:
+    repository: quay.io/dremio/alpine/k8s
+    tag: "1.32.2"
+    pullPolicy: IfNotPresent
 
 # Annotations, labels, node selectors, and tolerations
 #
@@ -468,8 +477,10 @@ engine:
 
   # Specific configuration for the engine operator.
   operator:
-    #image: quay.io/dremio/dremio-engine-operator
-    #imageTag: 26.0.0
+    image:
+      repository: quay.io/dremio/dremio-engine-operator
+      tag: 26.0.0
+      pullPolicy: IfNotPresent
     #cpu: 0.5
     #memory: 1024
     #count: 1
@@ -502,8 +513,10 @@ engine:
 # Zookeeper
 zookeeper:
   # The Zookeeper image used in the cluster.
-  image: quay.io/dremio/zookeeper
-  imageTag: 3.8.4-jre-17
+  image:
+    repository: quay.io/dremio/zookeeper
+    tag: 3.8.4-jre-17
+    pullPolicy: IfNotPresent
 
   # Resources allocated to each zookeeper pod.
   # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
@@ -753,6 +766,7 @@ catalog:
   image:
     repository: quay.io/dremio/dremio-catalog-server
     tag: 26.0.0
+    pullPolicy: IfNotPresent
   replicas: 1
   serviceAccount: dremio-catalog-server
   extraEnv: []
@@ -767,6 +781,7 @@ catalog:
     image:
       repository: quay.io/dremio/dremio-catalog-server-external
       tag: 26.0.0
+      pullPolicy: IfNotPresent
     replicas: 1
     serviceType: LoadBalancer
     internalLoadBalancer: false
@@ -804,8 +819,6 @@ catalog:
     gcs:
       serviceAccount: ~
 
-# TODO (DX-100672): catalogservices should be camel cased
-# TODO (DX-100650): add comments describing each config
 # Catalog Services server configuration
 catalogservices:
   enabled: true
@@ -813,6 +826,7 @@ catalogservices:
   image:
     repository: quay.io/dremio/dremio-catalog-services-server
     tag: 26.0.0
+    pullPolicy: IfNotPresent
   serviceAccount: dremio-catalog-services
   replicas: 1
   resources:
@@ -827,6 +841,7 @@ mongodb:
   image:
     repository: quay.io/dremio/percona/percona-server-mongodb
     tag: 8.0.4-1-multi
+    pullPolicy: IfNotPresent
   serviceAccount: dremio-mongodb
   replicaCount: 3
   # Labels to apply to the custom resource and the stateful set.
@@ -917,7 +932,6 @@ opensearchOperator:
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
-  # TODO: what to do about this image?
   kubeRbacProxy:
     image:
       repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
@@ -938,6 +952,7 @@ opensearch:
     repository: quay.io/dremio/dremio-search-opensearch
     # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
+    pullPolicy: IfNotPresent
   # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
   version: "2.19.1"
   
@@ -986,8 +1001,11 @@ opensearch:
   initialAdminPassword: admin
 
   # Pre-install hook job parameters. The job generates TLS certificates and security config.
-  preInstallJobImage: quay.io/dremio/dremio-search-init:26.0.0
-
+  preInstallJob:
+    image:
+      repository: quay.io/dremio/dremio-search-init
+      tag: 26.0.0
+      pullPolicy: IfNotPresent
   # Enables basic auth in security config for accessing OpenSearch via REST.
   # The operator creates "opensearch-cluster-admin-password" secret, cluster
   # admins can change the password by updating the secret.
@@ -1032,7 +1050,10 @@ telemetry:
 
   # The specific image to be used for telemetry collector
   # DO NOT change this unless specifically notified by Dremio
-  image: quay.io/dremio/otel/opentelemetry-collector-contrib:0.117.0
+  image:
+    repository: quay.io/dremio/otel/opentelemetry-collector-contrib
+    tag: 0.117.0
+    pullPolicy: IfNotPresent
   # This should 80% of the memory limit
   goMemLimit: "1638MiB"
   # CPU & Memory

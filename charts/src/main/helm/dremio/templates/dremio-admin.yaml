@@ -21,8 +21,8 @@ spec:
   containers:
   - name: dremio-admin
     {{- include "dremio.containerSecurityContext" $ | nindent 4 }}
-    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-    imagePullPolicy: {{ $.Values.imagePullPolicy }}
+    image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
+    imagePullPolicy: {{ .Values.dremio.image.pullPolicy }}
     stdin: true
     tty: true
     resources:

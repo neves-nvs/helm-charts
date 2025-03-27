@@ -42,15 +42,15 @@ spec:
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
-        image: {{ ((.Values.engine).operator).image | default "quay.io/dremio/dremio-ee-engine-operator" }}:{{ ((.Values.engine).operator).imageTag | default "latest" }}
-        imagePullPolicy: IfNotPresent
+        image: {{ $.Values.engine.operator.image.repository }}:{{ $.Values.engine.operator.image.tag }}
+        imagePullPolicy: {{ $.Values.engine.operator.image.pullPolicy }}
         resources:
           requests:
             cpu: {{ ((.Values.engine).operator).cpu | default "0.5"}}
             memory: {{ ((.Values.engine).operator).memory | default "1024Mi" }}
         env:
         - name: "EXECUTOR_IMAGE"
-          value: {{ $.Values.image }}:{{ $.Values.imageTag }}
+          value: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         - name: "KUBERNETES_NAMESPACE"
           value: {{ .Release.Namespace }}
         - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_REPLICA_NAMESPACES"
@@ -264,8 +264,8 @@ data:
                 runAsUser: 999
                 seccompProfile:
                   type: RuntimeDefault
-              image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-              imagePullPolicy: {{ $.Values.imagePullPolicy }}
+              image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
+              imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
               resources:
                 requests:
                   cpu: 0
@@ -340,8 +340,8 @@ data:
               runAsUser: 999
               seccompProfile:
                 type: RuntimeDefault
-            image: {{ $.Values.initImage }}:{{ $.Values.initImageTag }}
-            imagePullPolicy: {{ $.Values.imagePullPolicy }}
+            image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
+            imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
             command: [ "sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;" ]
             resources:
               {{- $.Values.initResources | toYaml | nindent 14 }}
