@@ -58,6 +58,8 @@ coordinator:
   volumeSize: 512Gi
   serviceAccount: dremio-coordinator
   autoUpgrade: true
+  kvstore:
+    type: "RocksDB"
   web:
     port: 9047
     tls:
