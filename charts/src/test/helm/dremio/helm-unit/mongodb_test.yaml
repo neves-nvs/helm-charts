@@ -93,6 +93,18 @@ tests:
     asserts:
       - contains: { path: spec.users, content: { name: "dremio", db: "dremio", passwordSecretRef: { name: "my-release-mongodb-app-users", key: "dremio" }, roles: [ { name: readWrite, db: dremio } ] } }
 
+  - it: should turn volume expansion off by default
+    documentIndex: 2
+    asserts:
+      - equal: { path: spec.enableVolumeExpansion, value: false }
+
+  - it: should turn volume expansion on
+    documentIndex: 2
+    set:
+      mongodb.enableVolumeExpansion: true
+    asserts:
+      - equal: { path: spec.enableVolumeExpansion, value: true }
+
   - it: should define 1 replicaset
     documentIndex: 2
     asserts:
@@ -178,7 +190,19 @@ tests:
 
   - it: should set replicaset storage
     set:
-      mongodb.persistence.size: "10Gi"
+      mongodb.storage:
+        annotations: { "annotation1": "value1", "annotation2": "value2" }
+        labels: { "label1": "value1", "label2": "value2" }
+        resources: { requests: { storage: 1Ti } }
+        storageClassName: "premium"
+        accessModes: [ ReadWriteMany ]
     documentIndex: 2
     asserts:
-      - equal: { path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.resources.requests.storage", value: 10Gi }
+      - isSubset:
+          path: "spec.replsets[0].volumeSpec.persistentVolumeClaim"
+          content:
+            annotations: { "annotation1": "value1", "annotation2": "value2" }
+            labels: { "label1": "value1", "label2": "value2" }
+            resources: { requests: { storage: 1Ti } }
+            storageClassName: "premium"
+            accessModes: [ ReadWriteMany ]

@@ -61,6 +61,7 @@ spec:
       roles:
         - name: readWrite
           db: {{ include "dremio.mongodb.db" . }}
+  enableVolumeExpansion: {{ .Values.mongodb.enableVolumeExpansion }}
   replsets:
     - name: rs0
       size: {{ .Values.mongodb.replicaCount }}
@@ -119,6 +120,4 @@ spec:
             - ALL
       volumeSpec:
         persistentVolumeClaim:
-          resources:
-            requests:
-              storage: {{ .Values.mongodb.persistence.size }}
+          {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
