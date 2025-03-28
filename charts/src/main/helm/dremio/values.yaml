@@ -2,21 +2,23 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
-# The Dremio image used in the cluster.
-#
-# It is *highly* recommended to update the version tag to
-# the version that you are using. This will ensure that all
-# the pods are using the same version of the software. If
-# you are directly consuming Dremio's images from Docker Hub,
-# when specifying which version to use, it is best to use the
-# full version tag in the form X.Y.Z (i.e. 21.1.0), as image
-# tags in the form X.Y (i.e. 21.1) are updated with the latest
-# patch version released.
-#
-# Using the image tag latest or in the form X.Y
-# will potentially cause Dremio to upgrade versions
-# automatically during redeployments and may negatively impact
-# the cluster.
+
+
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+#                     ____ _____ ___  ____  _                         #
+#                    / ___|_   _/ _ \|  _ \| |                        #
+#                    \___ \ | || | | | |_) | |                        #
+#                     ___) || || |_| |  __/|_|                        #
+#                    |____/ |_| \___/|_|   (_)                        #
+#                                                                     #
+#           !!!   DO NOT DIRECTLY EDIT THIS FILE   !!!                #
+# !!!   create a separate file to override values in this file   !!!  #
+#                                                                     #
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+
+
 dremio:
   trialImagePullCredentials: ""
   license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3NzQ1NjZjZTI4MGY0ODVlMDNmMWU2IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJkZGViZDkzYi1kNWVlLTRiZTAtYTQ0Yi02YjA0NzQwZjU2MGEiLCJuYmYiOjE3NDI1MTM5NDEsIm5hbWUiOiJvbmUtdGltZS1ub25wcm9kIiwiaXNzIjoiRHJlbWlvIiwiZXhwIjoxNzQ1MjE3MDk1LCJpYXQiOjE3NDI1MTM5NDEsImNvbS5kcmVtaW8uaW50ZXJuYWwtdXNlIjp0cnVlLCJqdGkiOiIxNzQyNTEzOTQxNDA2eEw2QiJ9.szs4bRb_CtJ7Lk3drokOJtjWdOgCnX-uAYmacKNTY0SYzYRkThkEj1QcjQ63RAgmHApBo44J0Oae9EmdO4h-Mg"
@@ -24,33 +26,20 @@ dremio:
     repository: quay.io/dremio/dremio-ee
     tag: 26.0.0
     pullPolicy: IfNotPresent
-
 imagePullSecrets: []
 
-# A general-purpose image to use for short-lived, auxiliary init containers.
 busyBox:
   image:
     repository: quay.io/dremio/busybox
     tag: 1.37.0-glibc
     pullPolicy: IfNotPresent
 
-# A general-purpose image for use with k8s jobs.
 k8s:
   image:
     repository: quay.io/dremio/alpine/k8s
     tag: "1.32.2"
     pullPolicy: IfNotPresent
 
-# Annotations, labels, node selectors, and tolerations
-#
-# annotations: Annotations are applied to the StatefulSets that are deployed.
-# podAnnotations: Pod annotations are applied to the pods that are deployed.
-# labels: Labels operate much like annotations.
-# podLabels: Labels that are applied to the pods that are deployed.
-# nodeSelector: Target pods to nodes based on labels set on the nodes. For more
-#   information, see https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#nodeselector
-# tolerations: Tolerations allow the negation of taints that have been applied to some set of nodes
-#   in the Kubernetes cluster so that pods can be scheduled on those tainted nodes.
 annotations: {}
 podAnnotations: {}
 labels: {}
@@ -58,319 +47,57 @@ podLabels: {}
 nodeSelector: {}
 tolerations: []
 
-# Dremio Coordinator
 coordinator:
-  # Resources allocated to each coordinator.
-  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
   resources:
     requests:
       cpu: "16"
       memory: "128Gi"
     limits:
       memory: "128Gi"
-
-  # This count is used for slave coordinators only.
-  # The total number of coordinators will always be count + 1.
-  # If this is greater than zero then the client and flight ports on the master
-  # will be deactivated to steer these requests away from the master node.
   count: 0
-
-  # Coordinator data volume size (applies to the master coordinator only).
-  # In most managed Kubernetes environments (AKS, GKE, etc.), the size of the disk has a direct impact on
-  # the provisioned and maximum performance of the disk.
   volumeSize: 512Gi
-
-  # Kubernetes Service Account
-  # Uncomment below to use a custom Kubernetes service account for the coordinator.
   serviceAccount: dremio-coordinator
-
-  # Uncomment the lines below to use a custom set of extra startup parameters for the coordinator.
-  #extraStartParams: >-
-  #  -DsomeKey=someValue
-
-  # Extra Init Containers
-  # Uncomment the below lines to use a custom set of extra init containers for the coordinator.
-  #extraInitContainers: |
-  #  - name: extra-init-container
-  #    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-  #    command: ["echo", "Hello World"]
-
-  # Extra Volumes
-  # Uncomment below to use a custom set of extra volumes for the coordinator.
-  #extraVolumes: []
-
-  # Extra Volume Mounts
-  # Uncomment below to use a custom set of extra volume mounts for the coordinator.
-  #extraVolumeMounts: []
-
-  # Extra Envs
-  # Uncomment below to use a custom set of extra env variables for the coordinator.
-  #extraEnvs: []
-
-  # Uncomment this value to use a different storage class for the coordinator.
-  #storageClass:
-
-  # Uncomment this value to use a different storage class for the coordinator logs.
-  #logStorageClass:
-
-  # Whether to write coordinator logs to a file on disk. Enabled by default.
-  # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
-  # When disabled, log messages are logged to the console only.
-  #writeLogsToFile: true
-
-  # Automatically upgrade dremio when starting the coordinator. Enabled by default.
   autoUpgrade: true
-
-  # These values, when defined, override the provided shared annotations, labels, node selectors, or tolerations.
-  # Uncomment only if you are trying to override the chart's shared values.
-  #annotations: {}
-  #podAnnotations: {}
-  #labels: {}
-  #podLabels: {}
-  #nodeSelector: {}
-  #tolerations: []
-
-  # Web UI
   web:
     port: 9047
     tls:
-      # To enable TLS for the web UI, set the enabled flag to true and provide
-      # the appropriate Kubernetes TLS secret.
       enabled: false
-
-      # To create a TLS secret, use the following command:
-      # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
-      # Note: the CN in the certificate needs to match the hostname used for authentication
-      # from catalog servers; see catalog.externalAccess.authentication.authServerHostname.
-      # It is recommended to use a CN like
-      # "*.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local"
       secret: dremio-tls-secret-ui
-
-  # ODBC/JDBC Client
   client:
     port: 31010
     tls:
-      # To enable TLS for the client endpoints, set the enabled flag to
-      # true and provide the appropriate Kubernetes TLS secret. Client
-      # endpoint encryption is available only on Dremio Enterprise
-      # Edition and should not be enabled otherwise.
       enabled: false
-
-      # To create a TLS secret, use the following command:
-      # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
       secret: dremio-tls-secret-client
-
-  # Flight Client
   flight:
     port: 32010
     tls:
-      # To enable TLS for the Flight endpoints, set the enabled flag to
-      # true and provide the appropriate Kubernetes TLS secret.
       enabled: false
-
-      # To create a TLS secret, use the following command:
-      # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
       secret: dremio-tls-secret-flight
-
-  # Startup Probe
   startupProbe:
-    # Max timeout for the probe is calculated as failureThreshold * periodSeconds
-    # failureThreshold: Maximum number of allowed failures
     failureThreshold: 300
-    # periodSeconds: Polling frequency expressed in seconds
     periodSeconds: 1
-
-  # Readiness Probe
   readinessProbe:
-    # Max timeout for the probe is calculated as failureThreshold * periodSeconds
-    # failureThreshold: Maximum number of allowed failures
     failureThreshold: 120
-    # periodSeconds: Polling frequency expressed in seconds
     periodSeconds: 1
 
-# Dremio Executor
 executor:
-  # Resources allocated to each executor. Can be overridden on a per-engine basis, see below.
-  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
   resources:
     requests:
       cpu: "16"
       memory: "128Gi"
     limits:
       memory: "128Gi"
-
-  # Engines
-  # Engine names must be 47 characters or less and be lowercase alphanumeric characters or '-'.
-  # Note: The number of executor pods will be the length of the array below * count.
   engines: []
   count: 3
-
-  # Executor volume size.
   volumeSize: 128Gi
-
   serviceAccount: dremio-executor
-
-  # Uncomment the lines below to use a custom set of extra startup parameters for executors.
-  #extraStartParams: >-
-  #  -DsomeKey=someValue
-
-  # Extra Init Containers
-  # Uncomment the below lines to use a custom set of extra init containers for executors.
-  #extraInitContainers: |
-  #  - name: extra-init-container
-  #    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-  #    command: ["echo", "Hello World"]
-
-  # Extra Volumes
-  # Uncomment below to use a custom set of extra volumes for executors.
-  #extraVolumes: []
-
-  # Extra Volume Mounts
-  # Uncomment below to use a custom set of extra volume mounts for executors.
-  #extraVolumeMounts: []
-
-  # Extra Envs
-  # Uncomment below to use a custom set of extra env variables for the executor.
-  #extraEnvs: []
-
-  # Uncomment this value to use a different storage class for executors.
-  #storageClass:
-
-  # Uncomment this value to use a different storage class for the executor logs.
-  #logStorageClass:
-
-  # Whether to write executor logs to a file on disk. Enabled by default.
-  # When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
-  # When disabled, log messages are logged to the console only.
-  #writeLogsToFile: true
-
-  # Dremio C3
-  # Designed for use with NVMe storage devices, performance may be impacted when using
-  # persistent volume storage that resides far from the physical node.
   cloudCache:
     enabled: false
-
-    # Uncomment this value to use a different storage class for C3.
-    #storageClass:
-
-    # Volumes to use for C3, specify multiple volumes if there are more than one local
-    # NVMe disk that you would like to use for C3.
-    #
-    # The below example shows all valid options that can be provided for a volume.
-    # volumes:
-    # - name: "dremio-default-c3"
-    #   size: 100Gi
-    #   storageClass: "local-nvme"
     volumes:
-    - size: 100Gi
-
-  # These values, when defined and not empty, override the provided shared annotations, labels, node selectors, or tolerations.
-  # Uncomment only if you are trying to override the chart's shared values.
-  #annotations: {}
-  #podAnnotations: {}
-  #labels: {}
-  #podLabels: {}
-  #nodeSelector: {}
-  #tolerations: []
-
-  # By default, the number of Engines is static. Enable the Node Lifecycle Service
-  # to enable dynamic scaling.
-  # nodeLifecycleService:
-  #   enabled: true
-  #   scalingMetrics:
-  #     default:
-  #       enabled: true
-  #   scalingBehavior:
-  #     scaleDown:
-  #       defaultPolicy:
-  #         enabled: true
-  #     scaleUp:
-  #       defaultPolicy:
-  #         enabled: true
-
-  # Engine Overrides
-  #
-  # The settings above are overridable on a per-engine basis. These
-  # values here will take precedence and *override* the configured values
-  # on a per-engine basis. Engine overrides are matched with the name in the above
-  # list of engines.
-  #
-  # Special per-engine parameters:
-  # volumeClaimName: For each engine, you can optionally specify a value for the volume claim name,
-  #   this value must be unique to each engine or may cause unintended consequences. This value is
-  #   primarily intended for transitioning an existing single engine to a multi-engine configuration
-  #   where there may already have been existing persistent volumes.
-  #
-  # The below example shows all valid options that can be overridden on a per-engine basis.
-  # engineOverride:
-  #   engineNameHere:
-  #     resources:
-  #       requests:
-  #         cpu: "8"
-  #         memory: "64Gi"
-  #       limits:
-  #         cpu: "16"
-  #         memory: "128Gi"
-  #
-  #     count: 1
-  #
-  #     annotations: {}
-  #     podAnnotations: {}
-  #     labels: {}
-  #     podLabels: {}
-  #     nodeSelector: {}
-  #     tolerations: []
-  #
-  #     nodeLifecycleService:
-  #       enabled: true
-  #       scalingMetrics:
-  #         default:
-  #           enabled: true
-  #       scalingBehavior:
-  #         scaleDown:
-  #           defaultPolicy:
-  #             enabled: true
-  #         scaleUp:
-  #           defaultPolicy:
-  #             enabled: true
-  #
-  #     serviceAccount: ""
-  #
-  #     extraStartParams: >-
-  #       -DsomeCustomKey=someCustomValue
-  #
-  #     extraInitContainers: |
-  #       - name: extra-init-container
-  #         image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-  #         command: ["echo", "Hello World"]
-  #
-  #
-  #     extraVolumes: []
-  #     extraVolumeMounts: []
-  #     extraEnvs: []
-  #
-  #     volumeSize: 50Gi
-  #     storageClass: managed-premium
-  #     logStorageClass: ""
-  #     volumeClaimName: dremio-default-executor-volume
-  #
-  #     cloudCache:
-  #       enabled: true
-  #
-  #       storageClass: ""
-  #
-  #       volumes:
-  #       - name: "default-c3"
-  #         size: 100Gi
-  #         storageClass: ""
+      - size: 100Gi
 
 engine:
   options:
-    #
-    # SIZES
-    # The number of pods to create for each engine replica, and the total memory to allocate to each
-    # executor pod in that replica. Note that the memory  allocated to each executor container, may
-    # be lower depending on the podReservations setting.
     sizes:
       - name: 2XSmall
         cpuScaleFactor: 0.5
@@ -394,10 +121,6 @@ engine:
       - name: 2XLarge
         pods: 32
         memory: 128Gi
-    #
-    # TARGET CPU CAPACITIES
-    # The total number to CPUs to allocate to each executor pod. Note that the number of CPUs
-    # allocated to the executor container may be lower depending on the resourceAllocationOffsets setting.
     targetCpuCapacities:
       capacities:
         - name: 16C
@@ -405,12 +128,6 @@ engine:
         - name: 32C
           cpu: 32
       defaultCapacity: 32C
-    #
-    # RESOURCE ALLOCATION OFFSETS
-    # The amount of CPU/Memory to reserve on each pod for containers other than that of the executor.
-    # Use action "reserve" to reserve pod resources for other containers (substractive), or "over-commit"
-    # to over-commit pod resources to the executor container (additive). Keys are arbitrary, used only to
-    # identify a default offset value.
     resourceAllocationOffsets:
       offsets:
         - name: reserve-0-0
@@ -430,8 +147,6 @@ engine:
           memory: 16Gi
           action: Reserve
       defaultOffset: reserve-2-8
-    #
-    # EXECUTOR POD STORAGE OPTIONS
     storage:
       spillStorageSizes:
         - name: 100GB
@@ -449,9 +164,6 @@ engine:
         - name: 500GB
           storage: 500Gi
       defaultC3StorageSize: 100GB
-    #
-    # IDLE TIMEOUTS
-    # Periods are expressed in the ISO8601 duration format: https://en.wikipedia.org/wiki/ISO_8601#Durations.
     idleTimeouts:
       durations:
         - PT2H
@@ -461,225 +173,48 @@ engine:
         - PT15M
         - PT10M
         - PT5M
-      # This may be omitted if a default behaviour of no auto stop/start is desired.
       defaultDuration: PT2H
-      # User value may not exceed this value.
       maximumDuration: PT12H
-    #
-    # DEFAULT EXECUTOR POD METADATA
-    # The default Kubernetes metadata to apply to executor pods
-    #defaultExecutorPodMetadata:
-    #  labels:
-    #  annotations:
-    #  nodeSelectors:
-    #  tolerations:
-
-  # Specific configuration for the engine operator.
   operator:
     image:
       repository: quay.io/dremio/dremio-engine-operator
       tag: 26.0.0
       pullPolicy: IfNotPresent
-    #cpu: 0.5
-    #memory: 1024
-    #count: 1
-
-    # NOTE: The following options relate to the engine operator pod and not the executors created by the operator.
-
     serviceAccount: dremio-engine-operator
-
-    # Extra Init Containers
-    # Uncomment the below lines to use a custom set of extra init containers for the operator.
-    #extraInitContainers: |
-    #  - name: extra-init-container
-    #    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-    #    command: ["echo", "Hello World"]
-
-    # These values, when defined, override the provided shared annotations, labels, node selectors, or tolerations.
-    # Uncomment only if you are trying to override the chart's shared values.
-    #annotations: {}
-    #podAnnotations: {}
-    #labels: {}
-    #podLabels: {}
-    #nodeSelector: {}
-    #tolerations: []
-
-  # NOTE: The following options relate to the executor StatefulSets created by the operator.
   executor:
     serviceAccount: dremio-engine-executor
-  #  logVolumeSize: 10Gi
 
-# Zookeeper
 zookeeper:
-  # The Zookeeper image used in the cluster.
   image:
     repository: quay.io/dremio/zookeeper
     tag: 3.8.4-jre-17
     pullPolicy: IfNotPresent
-
-  # Resources allocated to each zookeeper pod.
-  # See https://docs.dremio.com/current/get-started/cluster-deployments/deployment-models/standalone/system-requirements/#server-or-instance-hardware
   resources:
     requests:
       cpu: "500m"
       memory: "1Gi"
     limits:
       memory: "1Gi"
-
   count: 3
-
   volumeSize: 10Gi
 
-  # Kubernetes Service Account
-  # Uncomment below to use a custom Kubernetes service account for Zookeeper.
-  #serviceAccount: ""
-
-  # Uncomment this value to use a different storage class for Zookeeper.
-  #storageClass:
-
-  # These values, when defined, override the provided shared annotations, labels, node selectors, or tolerations.
-  # Uncomment only if you are trying to override the chart's shared values.
-  #annotations: {}
-  #podAnnotations: {}
-  #labels: {}
-  #podLabels: {}
-  #nodeSelector: {}
-  #tolerations: []
-
-# Control where uploaded files are stored for Dremio.
-# For more information, see https://docs.dremio.com/deployment/distributed-storage.html
 distStorage:
-  # The supported distributed storage types are: aws, gcp, or azureStorage.
-  #
-  # aws: AWS S3, additional parameters required, see "aws" section.
-  # azureStorage: Azure Storage Gen2, additional parameters required, see "azureStorage" section.
-  # gcp: Google Cloud Storage, additional parameters required, see "gcp" section.
-  #
-  type: "Distributed Storage Type"
-
-  # Google Cloud Storage
-  #
-  # bucketName: The name of the GCS bucket for distributed storage.
-  # path: The path, relative to the bucket, to create Dremio's directories.
-  # authentication: Valid types are: serviceAccountKeys or auto.
-  #   - When using "auto" authentication, Dremio uses Google Application Default Credentials to
-  #     authenticate. This is platform dependent and may not be available in all Kubernetes clusters.
-  #   - Note: When using a GCS bucket on GKE, we recommend enabling Workload Identity and configuring
-  #       a Kubernetes Service Accountfor Dremio with an associated workload identity that
-  #       has access to the GCS bucket.
-  # credentials: If using serviceAccountKeys authentication, uncomment the credentials section below.
+  type: ""
   gcp:
-    bucketName: "GCS Bucket Name"
+    bucketName: ""
     path: "/"
     authentication: "auto"
-
-    # If using serviceAccountKeys, uncomment the section below, referencing the values from
-    # the service account credentials JSON file that you generated:
-    #
-    #credentials:
-    #  projectId: GCP Project ID that the Google Cloud Storage bucket belongs to.
-    #  clientId: Client ID for the service account that has access to Google Cloud Storage bucket.
-    #  clientEmail: Email for the service account that has access to Google Cloud Storage bucket.
-    #  privateKeyId: Private key ID for the service account that has access to Google Cloud Storage bucket.
-    #  privateKey: |-
-    #    -----BEGIN PRIVATE KEY-----\n Replace me with full private key value. \n-----END PRIVATE KEY-----\n
-
-    # Extra Properties
-    # Use the extra properties block to provide additional parameters to configure the distributed
-    # storage in the generated core-site.xml file.
-    #
-    #extraProperties: |
-    #  <property>
-    #    <name></name>
-    #    <value></value>
-    #  </property>
-
-  # AWS S3
-  # For more details of S3 configuration, see https://docs.dremio.com/deployment/dist-store-config.html#amazon-s3
-  #
-  # bucketName: The name of the S3 bucket for distributed storage.
-  # path: The path, relative to the bucket, to create Dremio's directories.
-  # authentication: Valid types are: accessKeySecret, instanceMetadata, or awsProfile.
-  #   - Note: Instance metadata is only supported in AWS EKS and requires that the
-  #       EKS worker node IAM role is configured with sufficient access rights. At this time,
-  #       Dremio does not support using an K8s service account based IAM role.
-  # credentials: If using accessKeySecret authentication, uncomment the credentials section below.
   aws:
-    bucketName: "AWS Bucket Name"
+    bucketName: ""
     path: "/"
     authentication: "metadata"
-    # If using accessKeySecret for authentication against S3, uncomment the lines below and use the values
-    # to configure the appropriate credentials.
-    #
-    #credentials:
-    #  accessKey: "AWS Access Key"
-    #  secret: "AWS Secret"
-    #
-    # If using awsProfile for authentication against S3, uncomment the lines below and use the values
-    # to choose the appropriate profile.
-    #
-    #credentials:
-    #  awsProfileName: "default"
-    #
-    # Extra Properties
-    # Use the extra properties block to provide additional parameters to configure the distributed
-    # storage in the generated core-site.xml file.
-    #
-    #extraProperties: |
-    #  <property>
-    #    <name></name>
-    #    <value></value>
-    #  </property>
 
-  # Azure Storage Gen2
-  # For more details of Azure Storage Gen2 storage configuration, see
-  # https://docs.dremio.com/deployment/dist-store-config.html#azure-storage
-  #
-  # accountName: The name of the storage account.
-  # authentication: Valid types are: accessKey or entraID
-  # filesystem: The name of the blob container to use within the storage account.
-  # path: The path, relative to the filesystem, to create Dremio's directories.
-  # credentials:
   azureStorage:
-    accountName: "Azure Storage Account Name"
+    accountName: ""
     authentication: "accessKey"
-    filesystem: "Azure Storage Account Blob Container"
+    filesystem: ""
     path: "/"
-    credentials:
-      # If using accessKey for authentication against Azure Storage, uncomment the lines below and use the values
-      # to configure the appropriate credentials.
-      #accessKey: "Azure Storage Account Access Key"
 
-      # If using entraID for authentication against Azure Storage, uncomment the lines below and use the values
-      # to configure the appropriate credentials.
-      #clientId: "Azure Application Client ID"
-      #tokenEndpoint: "Azure Entra ID Token Endpoint"
-      #clientSecret: "Azure Application Client Secret"
-
-    # Extra Properties
-    # Use the extra properties block to provide additional parameters to configure the distributed
-    # storage in the generated core-site.xml file.
-    #
-    #extraProperties: |
-    #  <property>
-    #    <name></name>
-    #    <value></value>
-    #  </property>
-
-# Dremio Start Parameters
-# Uncomment the below lines to provide extra start parameters to be passed directly to Dremio
-# applications (coordinator, executor and dremio-admin) during startup.
-#extraStartParams: >-
-#  -DsomeKey=someValue
-
-# Extra Init Containers
-# Uncomment the below lines to provide extra init containers to be run first.
-#extraInitContainers: |
-#  - name: extra-init-container
-#    image: {{ $.Values.image }}:{{ $.Values.imageTag }}
-#    command: ["echo", "Hello World"]
-
-# Resources allocated to init containers for coordinator and executor pods.
 initResources:
   requests:
     cpu: 10m
@@ -687,80 +222,20 @@ initResources:
   limits:
     memory: 512Mi
 
-# Kubernetes Service Account
-# Uncomment the below line to provide a Kubernetes service account that Dremio should run with.
-#serviceAccount: ""
-
-# Extra Volumes
-# Array to add extra volumes to all Dremio resources.
 extraVolumes: []
 
-# Extra Volume Mounts
-# Array to add extra volume mounts to all Dremio resources, normally used in conjunction wtih extraVolumes.
 extraVolumeMounts: []
 
-# Extra env variables to add to all Dremio resources.
 extraEnvs: []
 
-# Whether to write logs to a file on disk for all Dremio resources. Enabled by default.
-# When enabled, log messages are logged to the console and written to a persistent volume mounted at /opt/dremio/log.
-# When disabled, log messages are logged to the console only.
-# writeLogsToFile: true
-
-# Dremio Service
-# The dremio-client service exposes the service for access outside of the Kubernetes cluster.
 service:
   type: LoadBalancer
 
-  # These values, when defined and not empty, override the provided shared annotations and labels.
-  # Uncomment only if you are trying to override the chart's shared values.
-  #annotations: {}
-  #labels: {}
-
-  # If the loadBalancer supports sessionAffinity and you have more than one coordinator,
-  # uncomment the below line to enable session affinity.
-  #sessionAffinity: ClientIP
-
-  # Enable the following flag if you wish to route traffic through a shared VPC
-  # for the LoadBalancer's external IP.
-  # The chart is setup for internal IP support for AKS, EKS, GKE.
-  # For more information, see https://kubernetes.io/docs/concepts/services-networking/service/#internal-load-balancer
-  #internalLoadBalancer: true
-
-  # If you have a static IP allocated for your load balancer, uncomment the following
-  # line and set the IP to provide the static IP used for the load balancer.
-  # Note: The service type must be set to LoadBalancer for this value to be used.
-  #loadBalancerIP: 0.0.0.0
-
-# To use custom storage class, uncomment below.
-# Otherwise the default storage class configured for your K8s cluster is used.
-#storageClass: managed-premium
-
-# ddc is for the integrated Dremio Diagnostic Collection tool that collects logs and other diagnostic information
-# from the Dremio cluster. By default it only will capture logs for the master coordinator. Enable the settings below
-# to capture data from all pods in the Dremio cluster and diagnostic information for the Kubernetes namespace and cluster.
-# See https://github.com/dremio/dremio-diagnostic-collector for more details.
 ddc:
-
-  # allows DDC to run not only on the master coordinator but on all pods in the namespace
-  # this will do the following:
-  # - run ddc local-collect on all executors and coordinators
-  # - retrieve logs from all pods in the namespace (equivalent of the kubectl logs command with and without --previous)
   allowCollectOnAllPods: true
-
-  # Enable the following flag to enable Dremio's Kubernetes namespace diagnostics
-  # this will capture information for the following: persistentvolumeclaims, services, configmaps, limitranges,
-  # endpoints, statefulsets, deployments, daemonsets, replicasets, poddisruptionbudgets, resourcequotas,
-  # events, jobs, cronjobs, horizontalpodautoscalers
   namespaceDiagnostics: true
-
-  # Enable the following flag to enable Dremio's Kubernetes cluster diagnostic feature.
-  # this requires glocal cluster roles and cluster role binding and will allow Dremio to capture
-  # extensive diagnostics information about the Kubernetes cluster. This collects information for the following:
-  # nodes, priorityclasses, storageclasses, persistentvolumes
   k8sClusterDiagnostic: false
 
-# Catalog server configuration
 catalog:
   image:
     repository: quay.io/dremio/dremio-catalog-server
@@ -785,18 +260,10 @@ catalog:
     serviceType: LoadBalancer
     internalLoadBalancer: false
     authentication:
-      # If the coordinator web port is using TLS, the hostname must match its certificate's CN.
-      # Otherwise, you will need to disable hostname verification below.
       authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
-      # Disable hostname verification of the coordinator's TLS certificate. This is useful when the coordinator's
-      # certificate is self-signed or otherwise not trusted by the Catalog server. Use with caution.
       disableHostnameVerification: false
     tls:
-      # To enable TLS for the Catalog server, set the enabled flag to true and provide
-      # the appropriate Kubernetes TLS secret.
       enabled: false
-      # To create a TLS secret, use the following command:
-      # kubectl create secret tls ${TLS_SECRET_NAME} --key ${KEY_FILE} --cert ${CERT_FILE}
       secret: dremio-tls-secret-catalog
   storage:
     location: ~
@@ -818,10 +285,8 @@ catalog:
     gcs:
       serviceAccount: ~
 
-# Catalog Services server configuration
 catalogservices:
   enabled: true
-  #logLevel: INFO
   image:
     repository: quay.io/dremio/dremio-catalog-services-server
     tag: 26.0.0
@@ -835,7 +300,6 @@ catalogservices:
     limits:
       memory: "8Gi"
 
-# MongoDB configuration
 mongodb:
   image:
     repository: quay.io/dremio/percona/percona-server-mongodb
@@ -843,31 +307,14 @@ mongodb:
     pullPolicy: IfNotPresent
   serviceAccount: dremio-mongodb
   replicaCount: 3
-  # Labels to apply to the custom resource and the stateful set.
   labels: {}
-  # Annotations to apply to the custom resource and the stateful set.
   annotations: {}
   nodeSelector: {}
   affinity: {}
-    # antiAffinityTopologyKey: "kubernetes.io/hostname"
-    # advanced: {}
   topologySpreadConstraints: []
-    # - labelSelector:
-    #     matchLabels:
-    #       app.kubernetes.io/name: percona-server-mongodb
-    #   maxSkew: 1
-    #   topologyKey: kubernetes.io/hostname
-    #   whenUnsatisfiable: DoNotSchedule
   tolerations: []
-    # - key: "node.alpha.kubernetes.io/unreachable"
-    #   operator: "Exists"
-    #   effect: "NoExecute"
-    #   tolerationSeconds: 6000
   priorityClassName: ~ # high-priority
   podDisruptionBudget: {}
-    # maxUnavailable: 1
-  # Resources for MongoDB pods.
-  # See https://docs.percona.com/percona-operator-for-mongodb/System-Requirements.html
   resources:
     requests:
       cpu: 2
@@ -891,53 +338,43 @@ mongodb:
     accessModes:
     - ReadWriteOnce
 
-# MongoDB Operator configuration.
 mongodbOperator:
   image:
     repository: quay.io/dremio/dremio-mongodb-operator
     tag: 1.19.1-dremio-20250319164744-5670cbfe
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
-     runAsNonRoot: true
-     runAsUser: 1001
-     runAsGroup: 1001
-     fsGroup: 1001
-     fsGroupChangePolicy: "OnRootMismatch"
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+    fsGroupChangePolicy: "OnRootMismatch"
   securityContext:
-     allowPrivilegeEscalation: false
-     capabilities:
-       drop:
-       - ALL
-     seccompProfile:
-       type: RuntimeDefault
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
   serviceAccount:
     create: false
     annotations: {}
-  # annotations to add to the operator deployment
   annotations: {}
-  # labels to add to the operator deployment
   labels: {}
-  # annotations to add to the operator pod
   podAnnotations: {}
-    # prometheus.io/scrape: "true"
-    # prometheus.io/port: "8080"
-  # labels to add to the operator pod
   podLabels: {}
   resources:
-     limits:
-       cpu: 100m
-       memory: 128Mi
-     requests:
-       cpu: 100m
-       memory: 128Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
   nodeSelector: {}
   tolerations: []
   affinity: {}
 
-# OpenSearch operator that manages OpenSearchCluster CRD.
 opensearchOperator:
-  # Use namespaced roleBindings, this is used in conjunction with
-  # watchNamespace which is set to .Release.Namespace.
   useRoleBindings: true
   manager:
     image:
@@ -951,39 +388,20 @@ opensearchOperator:
       repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
       tag: "v0.15.0"
 
-# Open Search configuration.
 opensearch:
   enabled: true
-
-  # Name of the OpenSearchCluster object.
   clusterName: "opensearch-cluster"
-  # Name of the Kubernetes service. Avoid changing it,
-  # there is Dremio option for it.
   serviceName: "opensearch-cluster"
   serviceAccount: opensearch-cluster
-  # Image with model files built by Dremio.
   image:
     repository: quay.io/dremio/dremio-search-opensearch
-    # must match the OpenSearch version or use the version field below if you want to use a custom fork
     tag: 2.19.1
-    pullPolicy: IfNotPresent
-  # version must be a valid opensearch version as listed here https://opensearch.org/docs/latest/version-history/
   version: "2.19.1"
-  
-  # Operator requires a minimum of 3 replicas.
   replicas: 3
-  # Optional node/pod affinity and anti-affinity as defined by:
-  #    OpenSearchCluster.spec.nodePools.affinity
   affinity: {}
-  # Size of PVC per replica (diskSize parameter).
   volumeSize: "10Gi"
-  # "" is Kubernetes' default storage class, which may or may not
-  # support volume expansion. To enable volume expansion a CSI driver
-  # is required.
   storageClass: ""
-  # Java heap parameters.
   opensearchJavaOpts: "-Xms6144m -Xmx6144m"
-  # Per replica resources.
   resources:
     requests:
       memory: "8Gi"
@@ -992,40 +410,16 @@ opensearch:
       memory: "8Gi"
       cpu: "1500m"
 
-  # TLS parameters.
-  # Secret name where tls.crt, tls.key, ca.crt PEM encoded are expected to be.
-  #   The files are generated unless disableTlsCertGeneration is set to true,
-  #   in which case the secret must be pre-created before Dremio installation.
-  # Admin client certificate is stored in {{ .Values.opensearch.tlsCertsSecretName }}-admin.
-  #   The secret is expected to have tls.crt, tls.key, ca.crt PEM encoded files.
-  # ca.crt is the root certificate.
-  # If providing BYO certificates, make sure CN values are:
-  #   "admin" for admin cert
-  #   "{{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local" for TLS cert
   tlsCertsSecretName: opensearch-tls-certs
-  # Set to true to use customer owned certificates stored in the above secret.
   disableTlsCertGeneration: false
-
-  # After the initial installation, the password can only be changed using "securityadmin.sh"
-  # tool inside one of the opensearch pods, see below docs:
-  #    https://opensearch.org/docs/latest/security/configuration/security-admin/
-  #    https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html
-  # The admin TLS cert is stored in "opensearch-tls-certs-admin" secret. It is
-  # required when using the tool.
   initialAdminPassword: admin
 
-  # Pre-install hook job parameters. The job generates TLS certificates and security config.
   preInstallJob:
     image:
       repository: quay.io/dremio/dremio-search-init
       tag: 26.0.0
       pullPolicy: IfNotPresent
-  # Enables basic auth in security config for accessing OpenSearch via REST.
-  # The operator creates "opensearch-cluster-admin-password" secret, cluster
-  # admins can change the password by updating the secret.
   enableHttpBasicAuth: true
-
-
 
 nats:
   enabled: true
@@ -1042,6 +436,7 @@ nats:
     image:
       repository: quay.io/dremio/nats
       tag: 2.11.0-alpine
+      pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: "500m"
@@ -1052,9 +447,7 @@ nats:
       memory: "1536Mi"
       ephemeral-storage: "2Gi"
 
-# Dremio Telemetry Collection
 telemetry:
-  # When enabled telemetry data is posted to dremio
   enabled: true
   endpoint: observability.dremio.com:443
   metrics:
@@ -1062,30 +455,16 @@ telemetry:
       cluster: 5m
       app: 1m
 
-  # The specific image to be used for telemetry collector
-  # DO NOT change this unless specifically notified by Dremio
   image:
     repository: quay.io/dremio/otel/opentelemetry-collector-contrib
     tag: 0.117.0
     pullPolicy: IfNotPresent
-  # This should 80% of the memory limit
   goMemLimit: "1638MiB"
-  # CPU & Memory
-  # CPU allocated to the telemetry collector pod
   resources:
     requests:
       cpu: "1"
-      # Memory allocated to telemetry collector pod
       memory: "1Gi"
     limits:
       cpu: "2"
       memory: "2Gi"
-
-  # Additional Env provided to the telemetry collector
-  # for proxy traffic HTTP_PROXY, HTTPS_PROXY, NO_PROXY are supported.
-  # https://opentelemetry.io/docs/collector/configuration/#proxy-support
   extraEnvs: []
-  #  - name: HTTP_PROXY
-  #    value: http://proxy.example.com:3128
-  #  - name: HTTPS_PROXY
-  #    value: https://proxy.example.com:443

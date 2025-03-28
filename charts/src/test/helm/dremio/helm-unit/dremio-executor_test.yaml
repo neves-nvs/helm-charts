@@ -7,6 +7,7 @@ templates:
   - dremio-executor.yaml
 set:
   distStorage.type: gcp
+  distStorage.gcp.bucketName: "test"
   executor.engines: ["default"]
 tests:
   - it: default engine should render

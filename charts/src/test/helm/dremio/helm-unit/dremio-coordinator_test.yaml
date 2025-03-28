@@ -7,6 +7,7 @@ templates:
   - dremio-coordinator.yaml
 set:
   distStorage.type: gcp
+  distStorage.gcp.bucketName: "test"
 tests:
   - it: should not include extra environment variables by default
     asserts:

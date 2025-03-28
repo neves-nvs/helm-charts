@@ -14,9 +14,11 @@ devMode: true
 #   - Pull/build desired image, for example:
 #     docker pull us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee:dremio-release-releases-26.0.0-194
 #   Now, the image is available for use in minikube.
-image: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
-imageTag: dremio-release-releases-26.0.0-194
-imagePullPolicy: Never
+dremio:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
+    tag: dremio-release-releases-26.0.0-194
+    pullPolicy: Never
 
 coordinator:
   volumeSize: 2Gi
@@ -40,7 +42,8 @@ executor:
 
 engine:
   operator:
-    image: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
 
 zookeeper:
   resources:

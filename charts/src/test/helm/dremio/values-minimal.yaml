@@ -5,3 +5,5 @@
 executor.engines: ["default"]
 distStorage:
   type: gcp
+  gcp:
+    bucketName: "test"
