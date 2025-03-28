@@ -6,12 +6,18 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 Shared - Image Pull Secrets
 */}}
 {{- define "dremio.imagePullSecrets" -}}
-{{- if $.Values.imagePullSecrets }}
+{{- $trialImagePullCredentials := $.Values.dremio.trialImagePullCredentials | default "" }}
+{{- $imagePullSecrets := (($.Values.imagePullSecrets)) | default (list) }}
+{{- $hasImagePullSecrets := gt (len $imagePullSecrets) 0 }}
+{{- if or (not (empty $trialImagePullCredentials)) $hasImagePullSecrets }}
 imagePullSecrets:
-{{- range $secretName := $.Values.imagePullSecrets }}
-- name: {{ $secretName }}
-{{- end}}
-{{- end -}}
+{{- range $imagePullSecrets }}
+- name: {{ . }}
+{{- end }}
+{{- if $trialImagePullCredentials }}
+- name: dremio-trial-image-pull-credentials
+{{- end }}
+{{- end }}
 {{- end -}}
 
 {{/*
