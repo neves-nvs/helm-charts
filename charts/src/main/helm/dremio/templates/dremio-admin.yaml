@@ -32,6 +32,8 @@ spec:
       mountPath: /opt/dremio/data
     - name: dremio-config
       mountPath: /opt/dremio/conf
+    - name: dremio-license
+      mountPath: /opt/dremio/license
     env:
       - name: DREMIO_HELM_VERSION
         value: "{{ .Chart.Version }}"
@@ -49,4 +51,10 @@ spec:
   - name: dremio-config
     configMap:
       name: dremio-config
+  - name: dremio-license
+    secret:
+      secretName: dremio-license
+      items:
+        - key: license
+          path: key
 {{- end -}}
