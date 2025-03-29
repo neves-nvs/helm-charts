@@ -403,14 +403,14 @@ opensearch:
   affinity: {}
   volumeSize: "10Gi"
   storageClass: ""
-  opensearchJavaOpts: "-Xms6144m -Xmx6144m"
+  opensearchJavaOpts: "-XX:InitialRAMPercentage=70.0 -XX:MaxRAMPercentage=70.0"
   resources:
     requests:
-      memory: "8Gi"
-      cpu: "1500m"
+      memory: "16Gi"
+      cpu: "2"
     limits:
-      memory: "8Gi"
-      cpu: "1500m"
+      memory: "16Gi"
+      cpu: "2"
 
   tlsCertsSecretName: opensearch-tls-certs
   disableTlsCertGeneration: false
