@@ -276,6 +276,10 @@ spec:
     # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
     setVMMaxMapCount: true
     additionalConfig:
+      # Change this manually, to trigger rolling restart on changes.
+      # This value does not exist in the opensearch config.
+      change_timestamp: "2006-01-02T15:04:05Z07:00" 
+
       # Disable running models only on dedicated 'ml' nodes.
       plugins.ml_commons.only_run_on_ml_node: "false"
 

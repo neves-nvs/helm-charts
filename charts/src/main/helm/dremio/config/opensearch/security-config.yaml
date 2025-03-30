@@ -24,28 +24,16 @@ config:
           challenge: true
         authentication_backend:
           type: intern
-      jwt_auth:
-        description: "Authenticate via Json Web Token"
+      openid_auth:
+        description: "Authenticate via Json Web Token using OpenID"
         http_enabled: true
         transport_enabled: false
         order: 0
         http_authenticator:
-          type: jwt
+          type: openid
           challenge: false
           config:
-            # Contents of /etc/kubernetes/pki/sa.pub
-            #   or in "minikube ssh": /var/lib/minikube/certs/sa.pub
-            # The PEM must be in below format (single line end after BEGIN stanza),
-            #   see KeyUtils.java in OpenSearch/security.
-            # The key changes every time minikube/kubernetes is recreated.
-            signing_key: |-
-              -----BEGIN PUBLIC KEY-----
-              <FORMATTED_PEM>
-
-            jwt_header: "Authorization"
-            jwt_clock_skew_tolerance_seconds: 30
-            roles_key: null
-            subject_key: null
+            openid_connect_url: <OPENID_CONFIG_URL>
         authentication_backend:
           type: noop
     authz: {}

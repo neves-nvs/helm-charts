@@ -401,7 +401,7 @@ opensearch:
   version: "2.19.1"
   replicas: 3
   affinity: {}
-  volumeSize: "10Gi"
+  volumeSize: "100Gi"
   storageClass: ""
   opensearchJavaOpts: "-XX:InitialRAMPercentage=70.0 -XX:MaxRAMPercentage=70.0"
   resources:
