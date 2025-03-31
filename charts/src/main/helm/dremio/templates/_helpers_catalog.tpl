@@ -89,11 +89,11 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- end }}
 {{- if .Values.catalog.storage.s3.pathStyleAccess }}
 - name: polaris.storage.aws.path-style-access-enabled
-  value: true
+  value: "true"
 {{- end }}
 {{- if .Values.catalog.storage.s3.skipSts }}
 - name: polaris.storage.aws.skip-sts
-  value: true
+  value: "true"
 {{- end }}
 {{- if .Values.catalog.storage.s3.region }}
 - name: dremio.catalog.storage.s3-region
