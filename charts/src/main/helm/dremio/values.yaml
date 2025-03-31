@@ -18,6 +18,8 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 
+imagePullSecrets: []
+writeLogsToFile: true
 
 dremio:
   trialImagePullCredentials: ""
@@ -26,7 +28,6 @@ dremio:
     repository: quay.io/dremio/dremio-ee
     tag: 26.0.0
     pullPolicy: IfNotPresent
-imagePullSecrets: []
 
 busyBox:
   image:

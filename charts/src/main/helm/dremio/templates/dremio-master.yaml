@@ -351,7 +351,6 @@ spec:
             path: tls.crt
       {{- end }}
       {{- if $.Values.opensearch.enabled }}
-      # TODO: Do these values need to be in values.yaml
       - name: {{ .Values.opensearch.tlsCertsSecretName }}
         secret:
           secretName: {{ .Values.opensearch.tlsCertsSecretName }}
