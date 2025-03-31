@@ -12,6 +12,7 @@ metadata:
     helm.sh/hook: pre-delete
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
     helm.sh/hook-weight: "-10"
+{{- include "dremio.imagePullSecrets" $ }}
 
 ---
 # Role for the pre-delete hook to delete the mongodb cluster.
@@ -70,12 +71,6 @@ spec:
     spec:
       serviceAccountName: {{ .Release.Name }}-mongodb-pre-delete
       restartPolicy: Never
-      {{- if .Values.mongodb.imagePullSecrets }}
-      imagePullSecrets:
-      {{- range .Values.mongodb.imagePullSecrets }}
-        - name: {{ . | quote }}
-      {{- end }}
-      {{- end }}
       securityContext:
         fsGroup: 65534
         seccompProfile:
