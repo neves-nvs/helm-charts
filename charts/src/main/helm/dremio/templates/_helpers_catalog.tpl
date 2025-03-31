@@ -135,8 +135,8 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
     secretKeyRef:
       name: catalog-server-azure-storage-creds
       key: azureClientSecret
- name: AZURE_TENANT_ID
- value: "{{ .Values.catalog.storage.azure.tenantId }}"
+- name: AZURE_TENANT_ID
+  value: "{{ .Values.catalog.storage.azure.tenantId }}"
 {{- end }}
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "GCS" }}
 - name: dremio.catalog.storage.type
