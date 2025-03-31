@@ -251,6 +251,7 @@ catalog:
       cpu: "4"
       memory: "8Gi"
     limits:
+      cpu: "4"
       memory: "8Gi"
   externalAccess:
     enabled: true
@@ -300,6 +301,7 @@ catalogservices:
       cpu: "4"
       memory: "8Gi"
     limits:
+      cpu: "4"
       memory: "8Gi"
 
 mongodb:
