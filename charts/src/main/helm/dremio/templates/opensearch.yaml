@@ -176,8 +176,8 @@ kind: CronJob
 metadata:
   name: opensearch-cert-rotation
 spec:
-  # On the first of every month.
-  schedule: "* * 1 * *"
+  # On the first of every month at midnight UTC.
+  schedule: "0 0 1 * *"
   # Limits on number of finished jobs to keep.
   successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 5
@@ -278,7 +278,7 @@ spec:
     additionalConfig:
       # Change this manually, to trigger rolling restart on changes.
       # This value does not exist in the opensearch config.
-      change_timestamp: "2006-01-02T15:04:05Z07:00" 
+      change_timestamp: "2006-01-02T15:04:05Z07:00"
 
       # Disable running models only on dedicated 'ml' nodes.
       plugins.ml_commons.only_run_on_ml_node: "false"
@@ -373,6 +373,6 @@ spec:
               for OBJECT in $OBJECTS; do
                 kubectl patch opensearchcluster.opensearch.dremio.io $OBJECT -n {{ .Release.Namespace }} --type=json -p='[{"op": "remove", "path": "/metadata/finalizers"}]'
               done
-              echo "delete opensearch cluster completed" 
+              echo "delete opensearch cluster completed"
 # End of opensearch.enabled if.
 {{- end }}
