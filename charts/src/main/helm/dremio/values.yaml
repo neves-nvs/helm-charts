@@ -327,19 +327,13 @@ mongodb:
     limits:
       cpu: 4
       memory: 2Gi
-  # Enables volume expansion. See https://docs.percona.com/percona-operator-for-mongodb/scaling.html
   enableVolumeExpansion: false
-  # Storage settings for MongoDB pod. This section corresponds to the replsets.volumeSpec.persistentVolumeClaim field.
-  # See https://docs.percona.com/percona-operator-for-mongodb/operator.html#replsetsvolumespecpersistentvolumeclaimannotations
   storage:
     annotations: {}
     labels: {}
     resources:
       requests:
         storage: 512Gi
-    # The storage class to use for the MongoDB pod. If left empty, the default storage class is used.
-    # Use a storage class compatible with volume expansion, and with XFS filesystem for optimal performance.
-    # storageClassName: "managed-premium"
     accessModes:
     - ReadWriteOnce
 
