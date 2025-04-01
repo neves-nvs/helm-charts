@@ -17,7 +17,7 @@ type: application
 dependencies:
 
   - name: dremio-mongodb-operator-helm
-    version: 1.19.1+dremio-20250319174037-b8594c2
+    version: 1.19.1-dremio-20250319174037-b8594c2
     repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm
     alias: mongodbOperator
 
