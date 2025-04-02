@@ -219,7 +219,8 @@ processors:
     check_interval: 1s
     limit_percentage: 80
 
-  batch: {}
+  batch:
+    send_batch_max_size: {{ $.Values.telemetry.sendBatchMaxSize }}
 
 exporters:
   otlp:
