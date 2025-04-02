@@ -18,10 +18,10 @@ dremio:
 coordinator:
   resources:
     requests:
-      cpu: "16"
-      memory: "128Gi"
+      cpu: "32"
+      memory: "64Gi"
     limits:
-      memory: "128Gi"
+      memory: "64Gi"
 
 # Control where uploaded files are stored for Dremio.
 # For more information, see https://docs.dremio.com/current/get-started/cluster-deployments/architecture/distributed-storage/

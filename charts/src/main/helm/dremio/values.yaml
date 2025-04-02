@@ -51,10 +51,10 @@ tolerations: []
 coordinator:
   resources:
     requests:
-      cpu: "16"
-      memory: "128Gi"
+      cpu: "32"
+      memory: "64Gi"
     limits:
-      memory: "128Gi"
+      memory: "64Gi"
   count: 0
   volumeSize: 512Gi
   serviceAccount: dremio-coordinator
