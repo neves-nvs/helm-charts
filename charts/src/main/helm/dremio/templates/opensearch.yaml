@@ -238,6 +238,97 @@ data:
     rootLogger.level = info
     rootLogger.appenderRef.console.ref = console
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oidc-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oidc-proxy
+  template:
+    metadata:
+      labels:
+        app: oidc-proxy
+    spec:
+      serviceAccountName: dremio-opensearch-aux
+      containers:
+        - name: oidc-proxy
+          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+          imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+
+              # Read OpenID config and parse jwks_uri from it.
+              TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+              ISSUER_URL=$(echo $TOKEN | cut -d '.' -f 2 | base64 -d | jq -r .iss)
+              echo "ISSUER: $ISSUER_URL"
+              if [[ "$ISSUER_URL" == */ ]]; then
+                  OPENID_CONFIG_URL="${ISSUER_URL}.well-known/openid-configuration"
+              else
+                  OPENID_CONFIG_URL="${ISSUER_URL}/.well-known/openid-configuration"
+              fi
+              USE_TOKEN="true"
+              if [[ "$ISSUER_URL" =~ "googleapis" ]]; then
+                # Google rejects auth header if supplied as bad parameter.
+                echo "Detected GCP from $ISSUER_URL"
+                JWKS_URI="$(curl -sSk "$OPENID_CONFIG_URL" | jq -r .jwks_uri)"
+                USE_TOKEN="false"
+              else
+                JWKS_URI="$(curl -sSk -H "Authorization: Bearer $TOKEN" "$OPENID_CONFIG_URL" | jq -r .jwks_uri)"
+              fi
+
+              if [[ -z "$JWKS_URI" || "$JWKS_URI" == "null" ]]; then
+                  echo "Error: JWKS_URI could not be determined" >&2
+                  exit 1
+              fi
+              echo "JWKS_URI: $JWKS_URI"
+
+              # Start socat to listen on port 8080, fork a new process for each connection.
+              export USE_TOKEN JWKS_URI
+              socat TCP-LISTEN:8080,reuseaddr,fork SYSTEM:"(
+                read METHOD REQUEST_PATH VERSION
+                if [ \"\$METHOD\" = \"GET\" ]; then
+                  echo 'HTTP/1.1 200 OK'
+                  echo 'Content-Type: application/json'
+                  echo
+                  if [ \"\$USE_TOKEN\" = \"false\" ]; then
+                    curl -sSk \"\$JWKS_URI\"
+                  else
+                    TOKEN=\"\$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)\"
+                    curl -sSk -H \"Authorization: Bearer \$TOKEN\" \"\$JWKS_URI\"
+                  fi
+                else
+                  echo 'HTTP/1.1 405 Method not allowed'
+                  echo
+                  echo
+                fi
+              )"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oidc-proxy
+spec:
+  selector:
+    app: oidc-proxy
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+---
 apiVersion: opensearch.dremio.io/v1
 kind: OpenSearchCluster
 metadata:

@@ -12,21 +12,14 @@ NAMESPACE=$4
 COORDINATOR_SERVICE_ACCOUNT=$5
 ROLES_MAPPING_TEMPLATE_PATH=$6
 
-# Parse issuer URL of the JWT for the current service account, it's
-# the same for all service accounts in the cluster.
-SERVICE_ACCOUNT_TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
-PAYLOAD=$(echo "$SERVICE_ACCOUNT_TOKEN" | cut -d '.' -f2 | base64 --decode | tr -d '\n' | tr -d ' ')
-ISSUER=$(echo "$PAYLOAD" | jq -r '.iss')
-if [[ "$ISSUER" == */ ]]; then
-    OPENID_CONFIG_URL="${ISSUER}.well-known/openid-configuration"
-else
-    OPENID_CONFIG_URL="${ISSUER}/.well-known/openid-configuration"
-fi
+# Use proxy to add auth header, the proxy parses issuer from service account
+# token and uses to get public signing keys.
+JWKS_URI="http://oidc-proxy.$NAMESPACE.svc.cluster.local"
 
 # Read config and replace PEM in it.
 CONFIG=$(cat "$CONFIG_TEMPLATE_PATH")
 CONFIG="${CONFIG//<ENABLE_HTTP_BASIC_AUTH>/$ENABLE_HTTP_BASIC_AUTH}"
-CONFIG="${CONFIG//<OPENID_CONFIG_URL>/$OPENID_CONFIG_URL}"
+CONFIG="${CONFIG//<JWKS_URI>/$JWKS_URI}"
 
 echo "CONFIG: $CONFIG"
 

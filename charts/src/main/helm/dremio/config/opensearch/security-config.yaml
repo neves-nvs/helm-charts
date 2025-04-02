@@ -33,7 +33,9 @@ config:
           type: openid
           challenge: false
           config:
-            openid_connect_url: <OPENID_CONFIG_URL>
+            openid_connect_idp:
+              enable_ssl: false
+            jwks_uri: <JWKS_URI>
         authentication_backend:
           type: noop
     authz: {}

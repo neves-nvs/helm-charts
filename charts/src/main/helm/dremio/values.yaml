@@ -415,8 +415,9 @@ opensearch:
 
   preInstallJob:
     image:
-      repository: quay.io/dremio/dremio-search-init
-      tag: 26.0.0
+      # TODO: change to prod image once its copied to quay.io, ensure pull policy is Always if the tag is kept.
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
+      tag: dremio-release-master-12243
       pullPolicy: IfNotPresent
   enableHttpBasicAuth: true
 
