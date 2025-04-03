@@ -5,6 +5,12 @@
 # Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
 devMode: true
 
+busyBox:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio-extra/busybox
+    tag: 1.37.0-glibc
+    pullPolicy: IfNotPresent
+
 # To use in minikube:
 #   - Set up environment for using minikube docker daemon:
 #     eval $(minikube docker-env)
@@ -18,7 +24,7 @@ dremio:
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
     tag: dremio-release-releases-26.0.0-194
-    pullPolicy: Never
+    pullPolicy: IfNotPresent
 
 coordinator:
   volumeSize: 2Gi
@@ -83,11 +89,11 @@ extraEnvs:
   - name: GOOGLE_APPLICATION_CREDENTIALS
     value: /var/secrets/google/key.json
 
-dremio-opensearch-operator-helm:
+opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: "26.0.0"
+      tag: 2.7.0-dremio-20250401092400-0f5e57b
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod
@@ -110,9 +116,13 @@ opensearch:
 
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
-    tag: 2.19.1
+    tag: dremio-release-master-latest
 
-  preInstallJobImage: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init:dremio-release-master-latest
+  preInstallJob:
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
+      tag: dremio-release-master-latest
+
   enableHttpBasicAuth: true
   opensearchJavaOpts: "-Xms2048m -Xmx2048m"
   resources:
