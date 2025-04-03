@@ -31,6 +31,27 @@ MongoDB - User Secret Name
 {{- end -}}
 
 {{/*
+MongoDB - Monitor User key in the Secret
+*/}}
+{{- define "dremio.mongodb.monitorUserKey" -}}
+MONGODB_CLUSTER_MONITOR_USER
+{{- end -}}
+
+{{/*
+MongoDB - Monitor User password key in the Secret
+*/}}
+{{- define "dremio.mongodb.monitorPasswordKey" -}}
+MONGODB_CLUSTER_MONITOR_PASSWORD
+{{- end -}}
+
+{{/*
+MongoDB - Monitor User secret
+*/}}
+{{- define "dremio.mongodb.monitorUserSecret" -}}
+{{ include "dremio.mongodb.cluster" . }}-system-users
+{{- end -}}
+
+{{/*
 MongoDB - Connection String
 */}}
 {{- define "dremio.mongodb.connectionString" -}}
@@ -95,4 +116,11 @@ Note: this template is tailored for Bitnami MongoDB Helm Chart.
   volumeMounts:
     - name: temp-dir
       mountPath: /.mongodb
+{{- end -}}
+
+{{/*
+MongoDB - Metriccs Port - Internal
+*/}}
+{{- define "dremio.mongodb.ports.metrics.internal" -}}
+9216
 {{- end -}}

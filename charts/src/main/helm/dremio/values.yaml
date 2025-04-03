@@ -310,6 +310,11 @@ mongodb:
     repository: quay.io/dremio/percona/percona-server-mongodb
     tag: 8.0.4-1-multi
     pullPolicy: IfNotPresent
+  metrics:
+    image:
+      repository: quay.io/dremio/percona/mongodb_exporter
+      tag: 0.44.0
+      pullPolicy: IfNotPresent
   serviceAccount: dremio-mongodb
   replicaCount: 3
   labels: {}

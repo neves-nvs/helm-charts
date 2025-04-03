@@ -72,8 +72,11 @@ spec:
       labels:
         {{- tpl (toYaml .Values.mongodb.labels) . | nindent 8 }}
       {{- end }}
-      {{- if .Values.mongodb.annotations }}
       annotations:
+        metrics.dremio.com/scrape: "true"
+        metrics.dremio.com/port: {{ include "dremio.mongodb.ports.metrics.internal" . | quote }}
+        metrics.dremio.com/path: "/metrics"
+      {{- if .Values.mongodb.annotations }}
         {{- tpl (toYaml .Values.mongodb.annotations) . | nindent 8 }}
       {{- end }}
       {{- if .Values.mongodb.nodeSelector }}
@@ -121,3 +124,22 @@ spec:
       volumeSpec:
         persistentVolumeClaim:
           {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
+      sidecars:
+      - image: {{ tpl .Values.mongodb.metrics.image.repository . }}:{{ tpl .Values.mongodb.metrics.image.tag . }}
+        name: {{ include "dremio.mongodb.cluster" . }}-metrics-exporter
+        imagePullPolicy: {{ $.Values.mongodb.metrics.image.pullPolicy }}
+        env:
+        - name: MONGODB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "dremio.mongodb.monitorUserSecret" . }}
+              key: {{ include "dremio.mongodb.monitorUserKey" . }}
+        - name: MONGODB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "dremio.mongodb.monitorUserSecret" . }}
+              key: {{ include "dremio.mongodb.monitorPasswordKey" . }}
+        args: ["--discovering-mode", "--collector.collstats-enable-details", "--collect-all", "--mongodb.uri=mongodb://127.0.0.1:27017", "--mongodb.user=$(MONGODB_USERNAME)", "--mongodb.password=$(MONGODB_PASSWORD)"]
+        ports:
+          - containerPort: {{ include "dremio.mongodb.ports.metrics.internal" . }}
+            name: metrics-mgmt
