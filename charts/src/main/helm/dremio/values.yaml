@@ -404,7 +404,6 @@ opensearch:
   replicas: 3
   affinity: {}
   volumeSize: "100Gi"
-  storageClass: ""
   opensearchJavaOpts: "-XX:InitialRAMPercentage=70.0 -XX:MaxRAMPercentage=70.0"
   resources:
     requests:

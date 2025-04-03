@@ -406,7 +406,9 @@ spec:
       roles: [ cluster_manager, data, ml, ingest ]
       persistence:
         pvc:
+          {{- if .Values.opensearch.storageClass }}
           storageClass: {{ .Values.opensearch.storageClass }}
+          {{- end }}
           accessModes:
             - ReadWriteOnce
       {{- if .Values.opensearch.affinity }}
