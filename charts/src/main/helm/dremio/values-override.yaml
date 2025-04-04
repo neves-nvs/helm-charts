@@ -16,6 +16,28 @@ dremio:
 
 # Dremio Coordinator
 coordinator:
+  web:
+    auth:
+      enabled: true
+      type: "internal" # Valid types are: internal, ldap, azuread, oauth, oauth+ldap
+      # if enabled is true and type ldap, azuread, oauth, or oauth+ldap 
+      # then it must be used with --set-file coordinator.web.auth.ssoFile=/path/to/file for the SSO provider configuration file
+      # OR uncomment the entry below and provide the JSON configuration inline
+      # for more information about the file format for your SSO provider
+      # see https://docs.dremio.com/current/get-started/cluster-deployments/customizing-configuration/dremio-conf/sso-config/ 
+      # ssoFile: |
+      # {
+      #   "oAuthConfig": {
+      #     "clientId": "MY_CLIENT_ID",
+      #     "clientSecret": "MY_SECRET",
+      #     "redirectUrl": "https://myhost:9047/sso",
+      #     "authorityUrl": "https://login.microsoftonline.com/MY_TENANT_ID_HERE/v2.0",
+      #     "scope": "openid profile",
+      #     "jwtClaims": {
+      #       "userName": "preferred_username"
+      #     }
+      #   }
+      # }
   resources:
     requests:
       cpu: "32"

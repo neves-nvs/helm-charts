@@ -62,6 +62,9 @@ coordinator:
   kvstore:
     type: "RocksDB"
   web:
+    auth:
+      enabled: true
+      type: "internal"
     port: 9047
     tls:
       enabled: false
