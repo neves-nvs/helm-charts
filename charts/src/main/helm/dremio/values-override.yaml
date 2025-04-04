@@ -5,6 +5,8 @@
 # A Dremio License is required
 dremio:
   license: ""
+  image:
+    repository: quay.io/dremio/dremio-enterprise
 
 # For private and protected docker image repository, you should store
 # the credentials in a kubernetes secret and provide the secret name
