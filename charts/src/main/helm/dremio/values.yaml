@@ -455,6 +455,7 @@ nats:
 telemetry:
   enabled: true
   endpoint: observability.dremio.com:443
+  bodySizeLimit: 10MiB
   sendBatchMaxSize: 8192
   metrics:
     scrapeInterval:
