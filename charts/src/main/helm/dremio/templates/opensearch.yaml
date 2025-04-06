@@ -418,6 +418,10 @@ spec:
         # Disable demo security config.
         - name: DISABLE_INSTALL_DEMO_CONFIG
           value: "true"
+    {{- if .Values.opensearch.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.opensearch.nodeSelector | nindent 8 }}
+    {{- end }}
 ---
 # "helm uninstall" could delete the operator before the custom resources,
 # use pre-delete hook to delete open search cluster.

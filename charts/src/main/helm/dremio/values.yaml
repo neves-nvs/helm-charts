@@ -386,7 +386,7 @@ opensearchOperator:
   manager:
     image:
       repository: quay.io/dremio/dremio-opensearch-operator
-      tag: "26.0.0"
+      tag: "2.7.0-dremio-20250404143134-f33f265"
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
