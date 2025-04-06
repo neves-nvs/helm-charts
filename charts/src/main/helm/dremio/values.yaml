@@ -23,7 +23,7 @@ writeLogsToFile: true
 
 dremio:
   trialImagePullCredentials: ""
-  license: "eyJraWQiOiI0NTZkMjY0YzcyOTlmOTJmNWU1OGNmNGE0Y2YyNzYzZGYwNzg4OTM1MmY3NzQ1NjZjZTI4MGY0ODVlMDNmMWU2IiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJkZGViZDkzYi1kNWVlLTRiZTAtYTQ0Yi02YjA0NzQwZjU2MGEiLCJuYmYiOjE3NDI1MTM5NDEsIm5hbWUiOiJvbmUtdGltZS1ub25wcm9kIiwiaXNzIjoiRHJlbWlvIiwiZXhwIjoxNzQ1MjE3MDk1LCJpYXQiOjE3NDI1MTM5NDEsImNvbS5kcmVtaW8uaW50ZXJuYWwtdXNlIjp0cnVlLCJqdGkiOiIxNzQyNTEzOTQxNDA2eEw2QiJ9.szs4bRb_CtJ7Lk3drokOJtjWdOgCnX-uAYmacKNTY0SYzYRkThkEj1QcjQ63RAgmHApBo44J0Oae9EmdO4h-Mg"
+  license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
     tag: 26.0.0
