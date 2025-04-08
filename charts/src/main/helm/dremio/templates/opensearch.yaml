@@ -441,8 +441,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: delete-opensearchcluster
-          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
-          imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
+          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
           command:
             - "/bin/sh"
             - "-c"
