@@ -35,7 +35,7 @@ spec:
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
-        - name: server
+        - name: {{ include "dremio.catalogservices.app.name" $ }}
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
           imagePullPolicy: {{ $.Values.catalogservices.image.pullPolicy }}
           resources:

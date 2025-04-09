@@ -42,7 +42,7 @@ spec:
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
-        - name: {{ include "dremio.catalog.app.name" $ }}
+        - name: {{ include "dremio.catalog.app.name" $ }}-external
           securityContext:
             runAsUser: 10000
             runAsGroup: 10001
