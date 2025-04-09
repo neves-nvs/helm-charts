@@ -12,12 +12,6 @@ data:
   sso.json: |
     {{- (((($.Values.coordinator).web).auth).ssoFile) | nindent 4 -}}
   {{- end }}
-  {{- if (($.Values.dremio).config) }}
-  {{- range $key, $val := .Values.dremio.config }}
-  {{ $key }}: |
-  {{ $val | nindent 4 }}
-  {{- end }}
-  {{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
