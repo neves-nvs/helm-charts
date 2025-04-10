@@ -1,0 +1,40 @@
+
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Config MapTests
+templates:
+  - dremio-configmap.yaml
+set:
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test
+tests:
+  - it: "trustStore should be disabled by default"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - notMatchRegex:
+          path: data["dremio.conf"]
+          pattern: trustStore*
+  - it: "dremio.conf should be updated when trustStore is enabled"
+    set:
+      dremio:
+        advancedConfig:
+          trustStore:
+            enabled: true
+            password: "test-trust-store-password"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - matchRegex:
+          path: data["dremio.conf"]
+          pattern: trustStore*
+      - matchRegex:
+          path: data["dremio.conf"]
+          pattern: test-trust-store-password*
+
