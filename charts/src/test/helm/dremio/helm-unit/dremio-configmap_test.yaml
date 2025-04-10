@@ -23,7 +23,7 @@ tests:
   - it: "dremio.conf should be updated when trustStore is enabled"
     set:
       dremio:
-        advancedConfig:
+        advancedConfigs:
           trustStore:
             enabled: true
             password: "test-trust-store-password"
