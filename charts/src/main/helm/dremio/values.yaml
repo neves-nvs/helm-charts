@@ -271,6 +271,7 @@ catalog:
     tls:
       enabled: false
       secret: dremio-tls-secret-catalog
+    nodeSelector: {}
   storage:
     location: ~
     type: ~
