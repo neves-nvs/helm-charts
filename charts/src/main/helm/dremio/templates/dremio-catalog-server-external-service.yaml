@@ -14,14 +14,8 @@ metadata:
     app: {{ include "dremio.catalog.app.name" $ }}
     app-group: dremio
     catalog-type: external
-  {{- if .Values.catalog.externalAccess.internalLoadBalancer }}
-  annotations:
-    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
-    networking.gke.io/load-balancer-type: "Internal"
-    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
-  {{- end }}
 spec:
-  type: {{ .Values.catalog.externalAccess.serviceType }}
+  type: ClusterIP
   selector:
     app: {{ include "dremio.catalog.app.name" $ }}
     catalog-type: external

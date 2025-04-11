@@ -265,8 +265,6 @@ catalog:
       tag: 26.0.0
       pullPolicy: IfNotPresent
     replicas: 1
-    serviceType: LoadBalancer
-    internalLoadBalancer: false
     authentication:
       authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
       disableHostnameVerification: false
