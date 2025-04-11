@@ -171,6 +171,10 @@ spec:
             periodSeconds: 5
             failureThreshold: 4
       serviceAccountName: telemetry-collector
+      {{- if .Values.telemetry.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.telemetry.nodeSelector | nindent 8 }}
+      {{- end }}
       volumes:
         - name: config
           configMap:
