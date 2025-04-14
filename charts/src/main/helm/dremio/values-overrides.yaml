@@ -174,3 +174,6 @@ catalog:
 #    azure:
 #      If not set the default name "catalog-server-azure-storage-creds" will be used.
 #      secretName: "Optional name of the secret containing the Azure credentials"
+#    gcs:
+#      If not set the default name "catalog-server-gcs-storage-creds" will be used.
+#      secretName: "Optional name of the secret containing the GCP credentials"

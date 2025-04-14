@@ -95,6 +95,11 @@ spec:
             - name: temp-dir
               mountPath: /tmp
               readOnly: false
+            {{- if .Values.catalog.storage.gcs.useCredentialsFile }}
+            - name: google-cloud-credentials
+              mountPath: /opt/dremio/gcs
+              readOnly: true
+            {{ end }}
           ports:
             - name: catalog-http
               containerPort: {{ include "dremio.catalog.ports.http.internal" $ }}
@@ -131,3 +136,8 @@ spec:
       volumes:
         - name: temp-dir
           emptyDir: {}
+        {{- if .Values.catalog.storage.gcs.useCredentialsFile }}
+        - name: google-cloud-credentials
+          secret:
+            secretName: {{ include "dremio.catalog.storage.gcs.secretName" $ }}
+        {{ end }}

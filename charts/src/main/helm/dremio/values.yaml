@@ -293,6 +293,8 @@ catalog:
       secretName: ~
     gcs:
       serviceAccount: ~
+      useCredentialsFile: false
+      secretName: ~
 
 catalogservices:
   enabled: true

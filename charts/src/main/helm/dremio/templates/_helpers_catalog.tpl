@@ -83,6 +83,17 @@ catalog-server-azure-storage-creds
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - Storage - Secrets - GCP - Secret Name
+*/}}
+{{- define "dremio.catalog.storage.gcs.secretName" -}}
+{{- if $.Values.catalog.storage.gcs.secretName -}}
+{{ $.Values.catalog.storage.gcs.secretName }}
+{{- else -}}
+catalog-server-gcs-storage-creds
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
@@ -165,7 +176,12 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
   value: "GCS"
 - name: dremio.catalog.storage.base-location
   value: "{{ .Values.catalog.storage.location }}"
+{{- if .Values.catalog.storage.gcs.useCredentialsFile }}
+- name: GOOGLE_APPLICATION_CREDENTIALS
+  value: "/opt/dremio/gcs/credentials.json"
+{{- else }}
 - name: dremio.catalog.storage.gcs-service-account
   value: "{{ .Values.catalog.storage.gcs.serviceAccount }}"
+{{- end }}
 {{- end }}
 {{- end -}}
