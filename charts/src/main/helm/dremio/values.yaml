@@ -285,10 +285,12 @@ catalog:
       pathStyleAccess: false
       skipSts: false
       useAccessKeys: false
+      secretName: ~
     azure:
       tenantId: ~
       multiTenantAppName: ~
       useClientSecrets: false
+      secretName: ~
     gcs:
       serviceAccount: ~
 

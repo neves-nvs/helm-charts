@@ -61,6 +61,28 @@ Catalog Server - Dremio Catalog - Server JVM Options
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - Storage - Secrets - S3 - Secret Name
+*/}}
+{{- define "dremio.catalog.storage.s3.secretName" -}}
+{{- if $.Values.catalog.storage.s3.secretName -}}
+{{ $.Values.catalog.storage.s3.secretName }}
+{{- else -}}
+catalog-server-s3-storage-creds
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Storage - Secrets - Azure - Secret Name
+*/}}
+{{- define "dremio.catalog.storage.azure.secretName" -}}
+{{- if $.Values.catalog.storage.azure.secretName -}}
+{{ $.Values.catalog.storage.azure.secretName }}
+{{- else -}}
+catalog-server-azure-storage-creds
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
@@ -105,12 +127,12 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: AWS_ACCESS_KEY_ID
   valueFrom:
     secretKeyRef:
-      name: catalog-server-s3-storage-creds
+      name: {{ include "dremio.catalog.storage.s3.secretName" $ }}
       key: awsAccessKeyId
 - name: AWS_SECRET_ACCESS_KEY
   valueFrom:
     secretKeyRef:
-      name: catalog-server-s3-storage-creds
+      name: {{ include "dremio.catalog.storage.s3.secretName" $ }}
       key: awsSecretAccessKey
 {{- end }}
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "AZURE" }}
@@ -128,12 +150,12 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 - name: AZURE_CLIENT_ID
   valueFrom:
     secretKeyRef:
-      name: catalog-server-azure-storage-creds
+      name: {{ include "dremio.catalog.storage.azure.secretName" $ }}
       key: azureClientId
 - name: AZURE_CLIENT_SECRET
   valueFrom:
     secretKeyRef:
-      name: catalog-server-azure-storage-creds
+      name: {{ include "dremio.catalog.storage.azure.secretName" $ }}
       key: azureClientSecret
 - name: AZURE_TENANT_ID
   value: "{{ .Values.catalog.storage.azure.tenantId }}"

@@ -164,3 +164,13 @@ distStorage:
     #    <name></name>
     #    <value></value>
     #  </property>
+
+# Dremio Catalog
+catalog:
+  storage:
+#    s3:
+#      If not set the default name "catalog-server-s3-storage-creds" will be used.
+#      secretName: "Optional name of the secret containing the AWS credentials"
+#    azure:
+#      If not set the default name "catalog-server-azure-storage-creds" will be used.
+#      secretName: "Optional name of the secret containing the Azure credentials"
