@@ -124,11 +124,17 @@ engine:
       - name: Medium
         pods: 4
         memory: 128Gi
-      - name: Large
+      - name: XMedium
         pods: 8
         memory: 128Gi
-      - name: XLarge
+      - name: 2XMedium
+        pods: 12
+        memory: 128Gi
+      - name: Large
         pods: 16
+        memory: 128Gi
+      - name: XLarge
+        pods: 24
         memory: 128Gi
       - name: 2XLarge
         pods: 32
@@ -185,7 +191,7 @@ engine:
         - PT15M
         - PT10M
         - PT5M
-      defaultDuration: PT2H
+      defaultDuration: PT15M
       maximumDuration: PT12H
   operator:
     image:
