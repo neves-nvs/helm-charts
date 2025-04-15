@@ -424,10 +424,21 @@ opensearch:
   disableTlsCertGeneration: false
   initialAdminPassword: admin
 
+  oidcProxy:
+    nodeSelector: {}
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "500m"
+        memory: "256Mi"
+
   preInstallJob:
     image:
       repository: quay.io/dremio/dremio-search-init
       tag: 26.0.0-040125
+    nodeSelector: {}
   enableHttpBasicAuth: true
 
 nats:

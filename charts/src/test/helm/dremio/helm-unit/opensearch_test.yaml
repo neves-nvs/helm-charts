@@ -21,3 +21,53 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].image
           value: custom-image:custom-tag
+  - it: should set nodeSelector on oidcProxy
+    set:
+      opensearch.oidcProxy.nodeSelector: { node: "big" }
+    documentSelector:
+      path: spec.template.spec.containers[0].name
+      value: oidc-proxy
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: { node: "big" }
+  - it: should set nodeSelector on delete-opensearch-cluster hook
+    set:
+      opensearch.preInstallJob.nodeSelector: { node: "big" }
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: { node: "big" }
+  - it: should set nodeSelector on cert-rotation
+    set:
+      opensearch.preInstallJob.nodeSelector: { node: "big" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cert-rotation
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector
+          value: { node: "big" }
+  - it: should set nodeSelector on opensearch pre install job
+    set:
+      opensearch.preInstallJob.nodeSelector: { node: "big" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: { node: "big" }
+  - it: should set custom resources on oidc-proxy
+    set:
+      opensearch.oidcProxy.resources: { requests: { cpu: "1000m", memory: "1024Mi"}, limits: { cpu: "2000m", memory: "2048Mi" }}
+    documentSelector:
+      path: spec.template.spec.containers[0].name
+      value: oidc-proxy
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value: { requests: { cpu: "1000m", memory: "1024Mi"}, limits: { cpu: "2000m", memory: "2048Mi" }}

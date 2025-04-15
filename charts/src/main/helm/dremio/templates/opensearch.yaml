@@ -106,6 +106,10 @@ spec:
   template:
     spec:
       serviceAccountName: dremio-opensearch-aux
+      {{- if .Values.opensearch.preInstallJob.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 8 }}
+      {{- end }} 
       volumes:
         - name: opensearch-config-scripts
           configMap:
@@ -188,6 +192,10 @@ spec:
       template:
         spec:
           serviceAccountName: dremio-opensearch-aux
+          {{- if .Values.opensearch.preInstallJob.nodeSelector }}
+          nodeSelector:
+            {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 12 }}
+          {{- end }} 
           volumes:
             - name: opensearch-config-scripts
               configMap:
@@ -253,6 +261,10 @@ spec:
         app: oidc-proxy
     spec:
       serviceAccountName: dremio-opensearch-aux
+      {{- if .Values.opensearch.oidcProxy.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.opensearch.oidcProxy.nodeSelector | nindent 8 }}
+      {{- end }} 
       containers:
         - name: oidc-proxy
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -309,13 +321,10 @@ spec:
               )"
           ports:
             - containerPort: 8080
+          {{- if ((($.Values.opensearch).oidcProxy).resources) }}
           resources:
-            requests:
-              cpu: "100m"
-              memory: "128Mi"
-            limits:
-              cpu: "500m"
-              memory: "256Mi"
+            {{- $.Values.opensearch.oidcProxy.resources | toYaml | nindent 12 }}
+          {{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -439,6 +448,10 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       restartPolicy: Never
+      {{- if .Values.opensearch.preInstallJob.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 8 }}
+      {{- end }}
       containers:
         - name: delete-opensearchcluster
           image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
