@@ -28,7 +28,10 @@ dremio:
     repository: quay.io/dremio/dremio-enterprise
     tag: 26.0.0
     pullPolicy: IfNotPresent
+  dremioConfExtraOptions: {}
   advancedConfigs: {}
+  configFiles: {}
+  configBinaries: {}
 
 busyBox:
   image:

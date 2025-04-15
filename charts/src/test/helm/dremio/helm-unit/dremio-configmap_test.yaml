@@ -1,4 +1,3 @@
-
 #
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
@@ -37,4 +36,95 @@ tests:
       - matchRegex:
           path: data["dremio.conf"]
           pattern: test-trust-store-password*
+  - it: "should include custom config file from dremio.configFiles"
+    set:
+      dremio:
+        configFiles:
+          custom-config.conf: |
+            custom.property1=value1
+            custom.property2=value2
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - isNotEmpty:
+          path: data["custom-config.conf"]
+      - matchRegex:
+          path: data["custom-config.conf"]
+          pattern: custom\.property1=value1
+      - matchRegex:
+          path: data["custom-config.conf"]
+          pattern: custom\.property2=value2
+  - it: "should override default config files with dremio.configFiles"
+    set:
+      dremio:
+        configFiles:
+          logback.xml: |
+            <?xml version="1.0" encoding="UTF-8" ?>
+            <configuration>
+              <appender name="custom" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>/opt/dremio/data/logs/custom.log</file>
+              </appender>
+              <root level="INFO">
+                <appender-ref ref="custom" />
+              </root>
+            </configuration>
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - isNotEmpty:
+          path: data["logback.xml"]
+      - matchRegex:
+          path: data["logback.xml"]
+          pattern: appender name="custom"
+      - matchRegex:
+          path: data["logback.xml"]
+          pattern: custom\.log
+  - it: "should handle binary configs in dremio.configBinaries with b64enc applied"
+    set:
+      dremio:
+        configBinaries:
+          # Plain text value that will be base64 encoded by the template
+          keystore.jks: "binary-content"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - equal:
+          path: data["keystore.jks"]
+          # "binary-content" after b64enc becomes "YmluYXJ5LWNvbnRlbnQ="
+          value: "YmluYXJ5LWNvbnRlbnQ="
+  - it: "should handle both configFiles and configBinaries without conflicts"
+    set:
+      dremio:
+        configFiles:
+          text-config.properties: |
+            property1=value1
+            property2=value2
+        configBinaries:
+          # Plain text that will be base64 encoded by the template
+          binary-file.jks: "binary data here"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - isNotEmpty:
+          path: data["text-config.properties"]
+      - equal:
+          path: data["binary-file.jks"]
+          # "binary data here" after b64enc becomes "YmluYXJ5IGRhdGEgaGVyZQ=="
+          value: "YmluYXJ5IGRhdGEgaGVyZQ=="
+  - it: "prevent conflicting files being added to config map"
+    set:
+      dremio:
+        configFiles:
+          conflicting-file.conf: |
+            foo=true
+        configBinaries:
+          conflicting-file.conf: |
+            bar=true
+    asserts:
+      - failedTemplate:
+          errorMessage: "Conflict detected for key conflicting-file.conf between config files and dremio.configBinaries, you can have only one"
 

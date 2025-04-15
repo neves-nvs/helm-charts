@@ -7,16 +7,45 @@ kind: ConfigMap
 metadata:
   name: dremio-config
 data:
-  {{- tpl ($.Files.Glob "config/*").AsConfig . | nindent 2 }}
+  {{- /* Get config files as dict */ -}}
+  {{- $temp := dict -}}
+  {{- range $key, $val := (.Files.Glob "config/*").AsConfig | fromYaml }}
+    {{- /* trap the return value https://helm.sh/docs/chart_template_guide/function_list/#set */ -}}
+    {{- $_ := set $temp $key (tpl $val $) }}
+  {{- end }}
+  {{- $configFiles := $temp }}
+  {{- range $key, $val := .Values.dremio.configFiles }}
+    {{- if eq $key "dremio.conf" }}
+      {{- fail "dremio.conf is not overridable, use dremio.dremioConfExtraOptions to add new options" }}
+    {{- end }}
+  {{- end }}
+  {{- /* Merge dremio.configFiles values, which override the files from "config/*" */ -}}
+  {{- $mergedConfig := mergeOverwrite $configFiles $.Values.dremio.configFiles }}
+
+  {{- /* Add sso.json if coordinator.web.auth.ssoFile is defined */ -}}
   {{- if (((($.Values.coordinator).web).auth).ssoFile) }}
-  sso.json: |
-    {{- (((($.Values.coordinator).web).auth).ssoFile) | nindent 4 -}}
+    {{- /* trap the return value https://helm.sh/docs/chart_template_guide/function_list/#set */ -}}
+    {{- $_ := set $mergedConfig "sso.json" (((($.Values.coordinator).web).auth).ssoFile) }}
   {{- end }}
-  {{- if (($.Values.dremio).configBinaries) }}
-  {{- range $key, $val := .Values.dremio.configBinaries }}
+  
+  {{- /* Output merged config, checking for conflicts with configBinaries */ -}}
+  {{- range $key, $val := $mergedConfig }}
+    {{- if hasKey $.Values.dremio.configBinaries $key }}
+      {{- fail (printf "Conflict detected for key %s between config files and dremio.configBinaries, you can have only one" $key) }}
+    {{- else }}
   {{ $key }}: |
-  {{ b64enc $val | nindent 4 }}
+{{ $val | indent 4 }}
+    {{- end }}
   {{- end }}
+  
+  {{- /* Add binary config files with base64 encoding */ -}}
+  {{- if (($.Values.dremio).configBinaries) }}
+    {{- range $key, $val := .Values.dremio.configBinaries }}
+      {{- if eq $key "sso.json" }}
+        {{- fail "sso.json found in dremio.configBinaries. This will conflict with coordinator.web.auth.ssoFile setting." }}
+      {{- end }}
+  {{ $key }}: {{ $val | b64enc }}
+    {{- end }}
   {{- end }}
 ---
 apiVersion: v1

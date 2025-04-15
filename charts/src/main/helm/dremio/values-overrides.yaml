@@ -7,6 +7,40 @@ dremio:
   license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
+    
+  # Configuration file customization
+  # The configFiles and configBinaries options provide the ability to override or add configuration files
+  # included in the Dremio ConfigMap. Both use a map where keys correspond to the filenames 
+  # and values are the file contents.
+  
+  # configFiles: Use this to provide text-based configuration files that will be mounted in /opt/dremio/conf/
+  # Note: The dremio.conf and core-site.xml files are controlled by multiple settings in this values file and
+  # should not be directly overridden here. Use other settings in this file instead for configuring options
+  # that would normally go in dremio.conf.
+  # Example:
+  #configFiles:
+  #  logback.xml: |
+  #    <?xml version="1.0" encoding="UTF-8" ?>
+  #    <configuration>
+  #      <!-- custom logback.xml content -->
+  #    </configuration>
+  #  
+  #  dremio-env: |
+  #    # Custom environment settings
+  #    export DREMIO_MAX_MEMORY_SIZE_MB=81920
+  
+  # configBinaries: Use this to provide binary configuration files (encoded as base64)
+  # These files will also be mounted in /opt/dremio/conf/
+  # Example:
+  #configBinaries:
+  #  custom-truststore.jks: "base64EncodedBinaryContent"
+
+  # dremioConfExtraOptions: Use this to add settings in dremio.conf
+  # Example:
+  #dremioConfExtraOptions:
+  #  # Enable SSL for fabric services
+  #  "services.fabric.ssl.enabled": true
+  #  "services.fabric.ssl.auto-certificate.enabled": false
 
 # For private and protected docker image repository, you should store
 # the credentials in a kubernetes secret and provide the secret name
