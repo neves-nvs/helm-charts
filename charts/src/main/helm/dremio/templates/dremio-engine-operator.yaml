@@ -317,6 +317,7 @@ data:
                   value: "/opt/dremio/data/log"
                 - name: DREMIO_HELM_VERSION
                   value: "{{ .Chart.Version }}"
+                {{- include "dremio.executor.extraEnvs" (list $ "") | nindent 16 }}
               command: [ "/opt/dremio/bin/dremio" ]
               args: [ "start-fg" ]
               ports:
