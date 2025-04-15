@@ -53,14 +53,24 @@ kind: ConfigMap
 metadata:
   name: dremio-hive2-config
 data:
-  {{- tpl ($.Files.Glob "config/hive2/*").AsConfig . | nindent 2 }}
+  {{- /* Get hive2 config files and merge with hive2ConfigFiles values */ -}}
+  {{- $mergedConfig := mergeOverwrite ((.Files.Glob "config/hive2/*").AsConfig | fromYaml) $.Values.dremio.hive2ConfigFiles }}
+  {{- range $key, $val := $mergedConfig }}
+  {{ $key }}: |
+{{ $val | indent 4 }}
+  {{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: dremio-hive3-config
 data:
-  {{- tpl ($.Files.Glob "config/hive3/*").AsConfig . | nindent 2 }}
+  {{- /* Get hive3 config files and merge with hive3ConfigFiles values */ -}}
+  {{- $mergedConfig := mergeOverwrite ((.Files.Glob "config/hive3/*").AsConfig | fromYaml) $.Values.dremio.hive3ConfigFiles }}
+  {{- range $key, $val := $mergedConfig }}
+  {{ $key }}: |
+{{ $val | indent 4 }}
+  {{- end }}
 ---
 {{- $originalValues := mustDeepCopy $.Values -}}
 {{- range $engine := keys (default (dict) $.Values.executor.engineOverride) -}}

@@ -14,9 +14,8 @@ dremio:
   # and values are the file contents.
   
   # configFiles: Use this to provide text-based configuration files that will be mounted in /opt/dremio/conf/
-  # Note: The dremio.conf and core-site.xml files are controlled by multiple settings in this values file and
-  # should not be directly overridden here. Use other settings in this file instead for configuring options
-  # that would normally go in dremio.conf.
+  # Note: The dremio.conf file is controlled by multiple settings in this values file and
+  # should not be directly overridden here.
   # Example:
   #configFiles:
   #  logback.xml: |
@@ -24,11 +23,7 @@ dremio:
   #    <configuration>
   #      <!-- custom logback.xml content -->
   #    </configuration>
-  #  
-  #  dremio-env: |
-  #    # Custom environment settings
-  #    export DREMIO_MAX_MEMORY_SIZE_MB=81920
-  
+
   # configBinaries: Use this to provide binary configuration files (encoded as base64)
   # These files will also be mounted in /opt/dremio/conf/
   # Example:
@@ -41,6 +36,32 @@ dremio:
   #  # Enable SSL for fabric services
   #  "services.fabric.ssl.enabled": true
   #  "services.fabric.ssl.auto-certificate.enabled": false
+
+  # Hive 2 configuration files - override or add configuration files for Hive 2
+  #hive2ConfigFiles:
+  #  hive-site.xml: |
+  #    <?xml version="1.0" encoding="UTF-8"?>
+  #    <?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+  #    <configuration>
+  #      <property>
+  #        <n>hive.metastore.uris</n>
+  #        <value>thrift://hive-metastore:9083</value>
+  #      </property>
+  #    </configuration>
+  
+  # Hive 3 configuration files - override or add configuration files for Hive 3
+  #
+  #hive3ConfigFiles:
+  #  hive-site.xml: |
+  #    <?xml version="1.0" encoding="UTF-8"?>
+  #    <?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+  #    <configuration>
+  #      <property>
+  #        <n>hive.metastore.uris</n>
+  #        <value>thrift://hive3-metastore:9083</value>
+  #      </property>
+  #    </configuration>
+
 
 # For private and protected docker image repository, you should store
 # the credentials in a kubernetes secret and provide the secret name

@@ -30,6 +30,8 @@ dremio:
     pullPolicy: IfNotPresent
   dremioConfExtraOptions: {}
   advancedConfigs: {}
+  hive2ConfigFiles: {}
+  hive3ConfigFiles: {}
   configFiles: {}
   configBinaries: {}
 

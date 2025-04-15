@@ -127,4 +127,151 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "Conflict detected for key conflicting-file.conf between config files and dremio.configBinaries, you can have only one"
+  # Hive2 ConfigMap Tests
+  - it: "should create a Hive2 config map by default"
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive2-config
+    asserts:
+      - exists:
+          path: metadata
+      - equal:
+          path: kind
+          value: ConfigMap
+      - exists:
+          path: data
 
+  - it: "should include custom Hive2 config files from dremio.hive2ConfigFiles"
+    set:
+      dremio:
+        hive2ConfigFiles:
+          hive-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>hive.metastore.uris</name>
+                <value>thrift://custom-hive2-metastore:9083</value>
+              </property>
+              <property>
+                <name>custom.property</name>
+                <value>custom-value</value>
+              </property>
+            </configuration>
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive2-config
+    asserts:
+      - isNotEmpty:
+          path: data["hive-site.xml"]
+      - matchRegex:
+          path: data["hive-site.xml"]
+          pattern: custom-hive2-metastore
+      - matchRegex:
+          path: data["hive-site.xml"]
+          pattern: custom.property
+
+  # Hive3 ConfigMap Tests
+  - it: "should create a Hive3 config map by default"
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive3-config
+    asserts:
+      - exists:
+          path: metadata
+      - equal:
+          path: kind
+          value: ConfigMap
+      - exists:
+          path: data
+
+  - it: "should include custom Hive3 config files from dremio.hive3ConfigFiles"
+    set:
+      dremio:
+        hive3ConfigFiles:
+          hive-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>hive.metastore.uris</name>
+                <value>thrift://custom-hive3-metastore:9083</value>
+              </property>
+              <property>
+                <name>custom.property</name>
+                <value>custom-value</value>
+              </property>
+            </configuration>
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive3-config
+    asserts:
+      - isNotEmpty:
+          path: data["hive-site.xml"]
+      - matchRegex:
+          path: data["hive-site.xml"]
+          pattern: custom-hive3-metastore
+      - matchRegex:
+          path: data["hive-site.xml"]
+          pattern: custom.property
+  - it: "should allow for multiple files in Hive2 config"
+    set:
+      dremio:
+        hive2ConfigFiles:
+          hive-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>hive.metastore.uris</name>
+                <value>thrift://custom-hive2-metastore:9083</value>
+              </property>
+            </configuration>
+          core-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>fs.defaultFS</name>
+                <value>hdfs://custom-namenode:8020</value>
+              </property>
+            </configuration>
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive2-config
+    asserts:
+      - isNotEmpty:
+          path: data["hive-site.xml"]
+      - isNotEmpty:
+          path: data["core-site.xml"]
+      - matchRegex:
+          path: data["core-site.xml"]
+          pattern: fs\.defaultFS
+
+  - it: "should allow for multiple files in Hive3 config"
+    set:
+      dremio:
+        hive3ConfigFiles:
+          hive-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>hive.metastore.uris</name>
+                <value>thrift://custom-hive3-metastore:9083</value>
+              </property>
+            </configuration>
+          core-site.xml: |
+            <?xml version="1.0" encoding="UTF-8"?>
+            <configuration>
+              <property>
+                <name>fs.defaultFS</name>
+                <value>hdfs://custom-namenode:8020</value>
+              </property>
+            </configuration>
+    documentSelector:
+      path: metadata.name
+      value: dremio-hive3-config
+    asserts:
+      - isNotEmpty:
+          path: data["hive-site.xml"]
+      - isNotEmpty:
+          path: data["core-site.xml"]
+      - matchRegex:
+          path: data["core-site.xml"]
+          pattern: fs\.defaultFS
