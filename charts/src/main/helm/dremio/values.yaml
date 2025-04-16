@@ -477,6 +477,17 @@ nats:
       cpu: "750m"
       memory: "1536Mi"
       ephemeral-storage: "2Gi"
+  reloader:
+    enabled: true
+    image:
+      repository: quay.io/dremio/natsio/nats-server-config-reloader
+      tag: 0.17.1
+  natsBox:
+    enabled: true
+    container:
+      image:
+        repository: quay.io/dremio/natsio/nats-box
+        tag: 0.17.0
 
 telemetry:
   enabled: true
