@@ -61,6 +61,15 @@ Catalog Server - Dremio Catalog - Server JVM Options
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - Storage - Location Validation
+*/}}
+{{- define "dremio.catalog.storage.location.validate" -}}
+{{- if and .Values.catalog.storage.location (hasSuffix "/" .Values.catalog.storage.location) }}
+{{- fail "Invalid value for catalog.storage.location: must not end with a slash (/)" -}}
+{{- end }}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Storage - Secrets - S3 - Secret Name
 */}}
 {{- define "dremio.catalog.storage.s3.secretName" -}}
@@ -97,11 +106,12 @@ catalog-server-gcs-storage-creds
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
+{{- include "dremio.catalog.storage.location.validate" $ }}
+- name: dremio.catalog.storage.base-location
+  value: "{{ .Values.catalog.storage.location }}"
 {{- if eq (upper (.Values.catalog.storage.type | default "" )) "S3" }}
 - name: dremio.catalog.storage.type
   value: "S3"
-- name: dremio.catalog.storage.base-location
-  value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.s3-role-arn
   value: "{{ .Values.catalog.storage.s3.roleArn }}"
 {{- if .Values.catalog.storage.s3.userArn }}
@@ -149,8 +159,6 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "AZURE" }}
 - name: dremio.catalog.storage.type
   value: "AZURE"
-- name: dremio.catalog.storage.base-location
-  value: "{{ .Values.catalog.storage.location }}"
 - name: dremio.catalog.storage.azure-tenant-id
   value: "{{ .Values.catalog.storage.azure.tenantId }}"
 {{- if .Values.catalog.storage.azure.multiTenantAppName }}
@@ -174,8 +182,6 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- else if eq (upper (.Values.catalog.storage.type | default "" )) "GCS" }}
 - name: dremio.catalog.storage.type
   value: "GCS"
-- name: dremio.catalog.storage.base-location
-  value: "{{ .Values.catalog.storage.location }}"
 {{- if .Values.catalog.storage.gcs.useCredentialsFile }}
 - name: GOOGLE_APPLICATION_CREDENTIALS
   value: "/opt/dremio/gcs/credentials.json"
