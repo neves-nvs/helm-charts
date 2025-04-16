@@ -33,12 +33,11 @@ spec:
         metrics.dremio.com/port: "9010"
         metrics.dremio.com/path: "/metrics"
         {{- include "dremio.executor.podAnnotations" (list $ $engineName) | nindent 8}}
-        {{- include "dremio.executor.prometheusAnnotations" (list $ $engineName) | nindent 8}}
     spec:
-      {{- include "dremio.executor.kubernetes.terminationGracePeriodSeconds" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.nodeSelector" (list $ $engineName) | nindent 6}}
       {{- include "dremio.executor.tolerations" (list $ $engineName) | nindent 6}}
       {{- include "dremio.podSecurityContext" $ | nindent 6 }}
+      terminationGracePeriodSeconds: 120
       serviceAccountName: {{ include "dremio.executor.serviceAccount" (list $ $engineName) }}
       containers:
       - name: dremio-executor
@@ -73,7 +72,6 @@ spec:
         - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
           value: >-
             {{- include "dremio.executor.extraStartParams" (list $ $engineName) | nindent 12 -}}
-            {{- include "dremio.executor.gracefulShutdownParams" (list $ $engineName) | nindent 12 }}
             {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
             {{- include "dremio.catalog.java.options" $ | nindent 12 }}
             -Dzookeeper=zk-hs:2181
@@ -101,7 +99,6 @@ spec:
           name: server-conduit
         - containerPort: 9010
           name: metrics
-        {{- include "dremio.executor.metricsPort" (list $ $engineName) | nindent 8 }}
       initContainers:
       {{- include "dremio.executor.extraInitContainers" (list $ $engineName) | nindent 6 }}
       - name: wait-for-zookeeper
