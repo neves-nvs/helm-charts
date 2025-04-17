@@ -55,11 +55,13 @@ tests:
             name: NO_PROXY
             value: localhost
   - it: should not include nodeSelectors by default
+    template: dremio-telemetry.yaml
     documentIndex: 3
     asserts:
       - notExists:
           path: spec.template.spec.nodeSelector
   - it: telemetry.nodeSelector should take priority over nodeSelector
+    template: dremio-telemetry.yaml
     documentIndex: 3
     set:
       telemetry:
@@ -73,6 +75,7 @@ tests:
           value:
             telemetrySelector: telemetrySelector
   - it: nodeSelector should apply when set at root level
+    template: dremio-telemetry.yaml
     documentIndex: 3
     set:
       nodeSelector:
