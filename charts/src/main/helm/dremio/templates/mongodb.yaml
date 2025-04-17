@@ -79,10 +79,7 @@ spec:
       {{- if .Values.mongodb.annotations }}
         {{- tpl (toYaml .Values.mongodb.annotations) . | nindent 8 }}
       {{- end }}
-      {{- if .Values.mongodb.nodeSelector }}
-      nodeSelector:
-        {{- tpl (toYaml .Values.mongodb.nodeSelector) . | nindent 8 }}
-      {{- end }}
+      {{- include "dremio.mongodb.nodeSelector" $ | nindent 6 }}
       {{- if .Values.mongodb.affinity }}
       affinity:
         {{- tpl (toYaml .Values.mongodb.affinity) . | nindent 8 }}

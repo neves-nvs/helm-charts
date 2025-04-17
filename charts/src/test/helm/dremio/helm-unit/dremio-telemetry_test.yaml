@@ -54,3 +54,31 @@ tests:
           content:
             name: NO_PROXY
             value: localhost
+  - it: should not include nodeSelectors by default
+    documentIndex: 3
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+  - it: telemetry.nodeSelector should take priority over nodeSelector
+    documentIndex: 3
+    set:
+      telemetry:
+        nodeSelector:
+          telemetrySelector: telemetrySelector
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            telemetrySelector: telemetrySelector
+  - it: nodeSelector should apply when set at root level
+    documentIndex: 3
+    set:
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            testSelector: testSelector

@@ -171,10 +171,7 @@ spec:
             periodSeconds: 5
             failureThreshold: 4
       serviceAccountName: telemetry-collector
-      {{- if .Values.telemetry.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.telemetry.nodeSelector | nindent 8 }}
-      {{- end }}
+      {{- include "dremio.telemetry.nodeSelector" $ | nindent 6 }}
       volumes:
         - name: config
           configMap:

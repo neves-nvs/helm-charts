@@ -106,10 +106,7 @@ spec:
   template:
     spec:
       serviceAccountName: dremio-opensearch-aux
-      {{- if .Values.opensearch.preInstallJob.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 8 }}
-      {{- end }} 
+      {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       volumes:
         - name: opensearch-config-scripts
           configMap:
@@ -192,10 +189,7 @@ spec:
       template:
         spec:
           serviceAccountName: dremio-opensearch-aux
-          {{- if .Values.opensearch.preInstallJob.nodeSelector }}
-          nodeSelector:
-            {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 12 }}
-          {{- end }} 
+          {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 10 }}
           volumes:
             - name: opensearch-config-scripts
               configMap:
@@ -261,10 +255,7 @@ spec:
         app: oidc-proxy
     spec:
       serviceAccountName: dremio-opensearch-aux
-      {{- if .Values.opensearch.oidcProxy.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.opensearch.oidcProxy.nodeSelector | nindent 8 }}
-      {{- end }} 
+      {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
       containers:
         - name: oidc-proxy
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -427,10 +418,7 @@ spec:
         # Disable demo security config.
         - name: DISABLE_INSTALL_DEMO_CONFIG
           value: "true"
-    {{- if .Values.opensearch.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.opensearch.nodeSelector | nindent 8 }}
-    {{- end }}
+    {{- include "dremio.opensearch.nodeSelector" $ | nindent 6 }}
 ---
 # "helm uninstall" could delete the operator before the custom resources,
 # use pre-delete hook to delete open search cluster.
@@ -448,10 +436,7 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       restartPolicy: Never
-      {{- if .Values.opensearch.preInstallJob.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.opensearch.preInstallJob.nodeSelector | nindent 8 }}
-      {{- end }}
+      {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       containers:
         - name: delete-opensearchcluster
           image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}

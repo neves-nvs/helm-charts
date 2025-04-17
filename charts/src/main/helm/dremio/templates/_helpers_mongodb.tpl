@@ -131,3 +131,14 @@ MongoDB - Metriccs Port - Internal
 {{- define "dremio.mongodb.ports.metrics.internal" -}}
 9216
 {{- end -}}
+
+{{/*
+MongoDB - Pod Node Selectors
+*/}}
+{{- define "dremio.mongodb.nodeSelector" -}}
+{{- $mongoNodeSelector := coalesce $.Values.mongodb.nodeSelector $.Values.nodeSelector -}}
+{{- if $mongoNodeSelector -}}
+nodeSelector:
+  {{- toYaml $mongoNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}

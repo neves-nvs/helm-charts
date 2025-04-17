@@ -28,10 +28,7 @@ spec:
         metrics.dremio.com/path: "/q/metrics"
     spec:
       serviceAccountName: {{ .Values.catalogservices.serviceAccount }}
-      {{- if .Values.catalogservices.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.catalogservices.nodeSelector | nindent 8 }}
-      {{- end }}
+      {{- include "dremio.catalogservices.nodeSelector" $ | nindent 6 }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:

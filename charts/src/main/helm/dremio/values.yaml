@@ -261,6 +261,7 @@ catalog:
     pullPolicy: IfNotPresent
   replicas: 1
   serviceAccount: dremio-catalog-server
+  nodeSelector: {}
   extraEnv: []
   resources:
     requests:
@@ -309,6 +310,7 @@ catalog:
 
 catalogservices:
   enabled: true
+  nodeSelector: {}
   image:
     repository: quay.io/dremio/dremio-catalog-services-server
     tag: 26.0.0
@@ -415,6 +417,7 @@ opensearch:
   clusterName: "opensearch-cluster"
   serviceName: "opensearch-cluster"
   serviceAccount: opensearch-cluster
+  nodeSelector: {}
   image:
     repository: quay.io/dremio/dremio-search-opensearch
     tag: 26.0.0

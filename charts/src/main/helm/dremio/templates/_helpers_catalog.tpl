@@ -191,3 +191,25 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Pod Node Selectors
+*/}}
+{{- define "dremio.catalog.nodeSelector" -}}
+{{- $catalogNodeSelector := coalesce $.Values.catalog.nodeSelector $.Values.nodeSelector -}}
+{{- if $catalogNodeSelector -}}
+nodeSelector:
+  {{- toYaml $catalogNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - External Access Pod Node Selectors
+*/}}
+{{- define "dremio.catalog.externalAccess.nodeSelector" -}}
+{{- $catalogExternalAccessNodeSelector := coalesce $.Values.catalog.externalAccess.nodeSelector $.Values.catalog.nodeSelector $.Values.nodeSelector -}}
+{{- if $catalogExternalAccessNodeSelector -}}
+nodeSelector:
+  {{- toYaml $catalogExternalAccessNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}

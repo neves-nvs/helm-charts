@@ -33,3 +33,14 @@ Catalog Services - Dremio Catalog Services - JVM Options
 -Dservices.dremiocatalog.services-port={{ include "dremio.catalogservices.ports.grpc" $ }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog Servives - Dremio Catalog Sevices - Pod Node Selectors
+*/}}
+{{- define "dremio.catalogservices.nodeSelector" -}}
+{{- $catalogServiesNodeSelector := coalesce $.Values.catalogservices.nodeSelector $.Values.nodeSelector -}}
+{{- if $catalogServiesNodeSelector -}}
+nodeSelector:
+  {{- toYaml $catalogServiesNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}

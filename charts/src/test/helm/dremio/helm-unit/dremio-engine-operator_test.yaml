@@ -1,0 +1,39 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Engine Operator Tests
+templates:
+  - dremio-engine-operator.yaml
+set:
+  distStorage.type: gcp
+tests:
+  - it: should not include nodeSelectors by default
+    documentIndex: 1
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+  - it: engine.operator.nodeSelector should take priority over nodeSelector
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          nodeSelector:
+            engineOperatorSelector: engineOperatorSelector
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            engineOperatorSelector: engineOperatorSelector
+  - it: nodeSelector should apply when set at root level
+    documentIndex: 1
+    set:
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            testSelector: testSelector

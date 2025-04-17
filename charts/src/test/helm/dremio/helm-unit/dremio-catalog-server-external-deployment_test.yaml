@@ -1,0 +1,49 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Catalog Server External Tests
+templates:
+  - dremio-catalog-server-external-deployment.yaml
+set:
+  distStorage.type: gcp
+tests:
+  - it: should not include nodeSelectors by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+  - it: catalog.externalAccess should take priority
+    set:
+      catalog:
+        externalAccess:
+          externalAccessSelector: externalAccessSelector
+        nodeSelector:
+          catalogSelector: catalogSelector
+      nodeSelector:
+        nodeSelector: nodeSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            catalogSelector: catalogSelector
+  - it: catalog.nodeSelector should take priority over nodeSelector
+    set:
+      catalog:
+        nodeSelector:
+          catalogSelector: catalogSelector
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            catalogSelector: catalogSelector
+  - it: nodeSelector should apply when set at root level
+    set:
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            testSelector: testSelector

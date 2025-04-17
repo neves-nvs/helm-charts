@@ -33,10 +33,7 @@ spec:
         metrics.dremio.com/path: "/metrics"
     spec:
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
-      {{- if .Values.catalog.nodeSelector }}
-      nodeSelector:
-        {{- toYaml .Values.catalog.nodeSelector | nindent 8 }}
-      {{- end }}
+      {{- include "dremio.catalog.nodeSelector" $ | nindent 6 }}
       securityContext:
         fsGroup: 10001
         seccompProfile:

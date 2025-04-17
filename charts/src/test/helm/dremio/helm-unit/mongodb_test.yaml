@@ -206,3 +206,31 @@ tests:
             resources: { requests: { storage: 1Ti } }
             storageClassName: "premium"
             accessModes: [ ReadWriteMany ]
+  - it: should not include nodeSelectors by default
+    documentIndex: 2
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+  - it: mongodb.nodeSelector should take priority over nodeSelector
+    documentIndex: 2
+    set:
+      mongodb:
+        nodeSelector:
+          mongodbSelector: mongodbSelector
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: "spec.replsets[0].nodeSelector"
+          value:
+            mongodbSelector: mongodbSelector
+  - it: nodeSelector should apply when set at root level
+    documentIndex: 2
+    set:
+      nodeSelector:
+        testSelector: testSelector
+    asserts:
+      - equal:
+          path: "spec.replsets[0].nodeSelector"
+          value:
+            testSelector: testSelector
