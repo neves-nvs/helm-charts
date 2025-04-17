@@ -80,23 +80,27 @@ data:
 {{- $_ := set $engineAwareConfig "currentEngine" $engine }}
 {{- $_ := mustMergeOverwrite $engineAwareConfig.executor (get $.Values.executor.engineOverride $engine) -}}
 {{- $_ := mustMergeOverwrite $.Values $engineAwareConfig -}}
+{{- $temp := dict -}}
+{{- range $key, $val := ($.Files.Glob "config/*").AsConfig | fromYaml }}
+{{- $_ := set $temp $key (tpl $val $) }}
+{{- end }}
+{{- $mergedConfig := $temp }}
+{{- $_ := mergeOverwrite $mergedConfig (($.Values.dremio).configFiles) }}
+{{- range $key, $val := (($.Values.dremio).configBinaries) }}
+{{- $_ := set $mergedConfig $key (b64enc $val $) }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: dremio-config-{{ $engine }}
 data:
-  {{- tpl ($.Files.Glob "config/*").AsConfig $ | nindent 2 }}
+  {{- range $key, $val := $mergedConfig }}
+  {{ $key }}: |
+{{ $val | indent 4 }}
+  {{- end }}
 ---
+{{- $_ := mustMergeOverwrite $.Values $originalValues -}}
 {{- end -}}
 {{- end -}}
 
-{{- if $.Values.telemetry.enabled }}
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: dremio-telemetry-config
-data:
-  config.yaml: |
-    {{ tpl ($.Files.Get "config/telemetry/config.yaml") . | nindent 4 }}
----
-{{- end }}
+

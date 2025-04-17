@@ -109,7 +109,7 @@ spec:
       labels:
         app: telemetry-collector
       annotations:
-        dremio-configmap/checksum: {{ (tpl ($.Files.Glob "config/telemetry/*").AsConfig $) | sha256sum }}
+        dremio-configmap/checksum: {{ include (print $.Template.BasePath "/dremio-telemetry-configmap.yaml") . | sha256sum }}
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: "8888"
         metrics.dremio.com/path: "/metrics"

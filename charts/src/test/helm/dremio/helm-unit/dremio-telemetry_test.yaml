@@ -4,11 +4,13 @@
 
 suite: Dremio EE Helm Chart.Telemetry Tests
 templates:
+  - dremio-telemetry-configmap.yaml
   - dremio-telemetry.yaml
 set:
   telemetry.enabled: true
 tests:
   - it: should have the correct image name
+    template: dremio-telemetry.yaml
     documentIndex: 3
     set:
       telemetry:
@@ -25,6 +27,7 @@ tests:
           value: "quay.io/dremio/otel/opentelemetry-collector-contrib:0.117.0"
 
   - it: should set the environment variables correctly if supplied via values
+    template: dremio-telemetry.yaml
     documentIndex: 3
     set:
       telemetry:

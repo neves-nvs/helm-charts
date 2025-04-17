@@ -4,12 +4,14 @@
 
 suite: Dremio EE Helm Chart.Master Tests
 templates:
+  - dremio-configmap.yaml
   - dremio-master.yaml
 set:
   distStorage.type: gcp
   distStorage.gcp.bucketName: "test"
 tests:
   - it: should use default init container image
+    template: dremio-master.yaml
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
@@ -24,6 +26,7 @@ tests:
           path: spec.template.spec.initContainers[1].imagePullPolicy
           value: IfNotPresent
   - it: should use custom init container image
+    template: dremio-master.yaml
     set:
       busyBox:
         image:
@@ -44,6 +47,7 @@ tests:
           path: spec.template.spec.initContainers[1].imagePullPolicy
           value: Always
   - it: catalogservices should be excluded when feature is disabled (JVM options excluded)
+    template: dremio-master.yaml
     set:
       catalogservices:
         enabled: false
@@ -52,6 +56,7 @@ tests:
           path: spec.template.spec.containers[0].env[2].value
           pattern: dremiocatalog*
   - it: JVM options for catalogservices should be included by default
+    template: dremio-master.yaml
     asserts:
       - matchRegex:
           path: spec.template.spec.containers[0].env[2].value
