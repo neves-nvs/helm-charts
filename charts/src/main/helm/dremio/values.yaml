@@ -469,7 +469,7 @@ nats:
   container:
     image:
       repository: quay.io/dremio/nats
-      tag: 2.11.0-alpine
+      tag: 2.11.1-alpine
       pullPolicy: IfNotPresent
   resources:
     requests:
