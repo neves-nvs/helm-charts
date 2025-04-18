@@ -111,6 +111,16 @@ opensearchOperator:
 #     plugins/opensearch-security/tools/securityadmin.sh -cd config/opensearch-security/ -icl -nhnv -arc -cert tls.crt -key tls.key -cacert ./config/tls-http/ca.crt
 # More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
 #       and: https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html
+#
+# To use custom TLS certs.
+#  1. Define env vars.
+#     DOMAIN_NAMES=opensearch-cluster.default.svc.cluster.local
+#     TLS_CERTS_SECRET_NAME=opensearch-tls-certs
+#  2. Generate certs and store them in the secrets.
+#     charts/src/main/helm/dremio/scripts/opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
+#  3. Disable automatic generation of certs.
+#     opensearch.disableTlsCertGeneration: true
+#  4. Helm install dremio.
 opensearch:
   enabled: true
 
