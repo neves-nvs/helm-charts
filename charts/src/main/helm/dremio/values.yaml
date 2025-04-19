@@ -86,11 +86,14 @@ coordinator:
       enabled: false
       secret: dremio-tls-secret-flight
   startupProbe:
-    failureThreshold: 300
-    periodSeconds: 1
+    failureThreshold: 30
+    periodSeconds: 10
+  livenessProbe:
+    failureThreshold: 30
+    periodSeconds: 10
   readinessProbe:
-    failureThreshold: 120
-    periodSeconds: 1
+    failureThreshold: 12
+    periodSeconds: 10
 
 executor:
   resources:

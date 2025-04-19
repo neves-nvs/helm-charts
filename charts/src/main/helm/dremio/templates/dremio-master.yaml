@@ -152,12 +152,12 @@ spec:
         - containerPort: 9010
           name: metrics
         startupProbe:
-          httpGet:
-            path: /
-            {{- if $.Values.coordinator.web.tls.enabled }}
-            scheme: HTTPS
-            {{- end }}
-            port: web
+          exec:
+            command:
+              - sh
+              - -c
+              - |
+                [ -f "/opt/dremio/data/db/.upgrading" ] || curl -k {{ $.Values.coordinator.web.tls.enabled | ternary "https" "http" }}://localhost:9047
           failureThreshold: {{ $.Values.coordinator.startupProbe.failureThreshold }}
           periodSeconds: {{ $.Values.coordinator.startupProbe.periodSeconds }}
         readinessProbe:
@@ -169,6 +169,15 @@ spec:
             port: web
           failureThreshold: {{ $.Values.coordinator.readinessProbe.failureThreshold }}
           periodSeconds: {{ $.Values.coordinator.readinessProbe.periodSeconds }}
+        livenessProbe:
+          exec:
+            command:
+              - sh
+              - -c
+              - |
+                [ -f "/opt/dremio/data/db/.upgrading" ] || curl -k {{ $.Values.coordinator.web.tls.enabled | ternary "https" "http" }}://localhost:9047
+          failureThreshold: {{ $.Values.coordinator.livenessProbe.failureThreshold }}
+          periodSeconds: {{ $.Values.coordinator.livenessProbe.periodSeconds }}
       initContainers:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
       - name: start-only-one-dremio-master
