@@ -95,6 +95,7 @@ metadata:
   name: telemetry-collector
   labels:
     app: telemetry-collector
+  {{- include "dremio.telemetry.annotations" $ | nindent 2 }}
 spec:
   selector:
     matchLabels:

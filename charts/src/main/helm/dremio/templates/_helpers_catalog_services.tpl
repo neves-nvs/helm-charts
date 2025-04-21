@@ -44,3 +44,14 @@ nodeSelector:
   {{- toYaml $catalogServiesNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog Services - Dremio Catalog Services - Annotations
+*/}}
+{{- define "dremio.catalogservices.annotations" -}}
+{{- $annotations := coalesce $.Values.catalogservices.annotations $.Values.annotations -}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

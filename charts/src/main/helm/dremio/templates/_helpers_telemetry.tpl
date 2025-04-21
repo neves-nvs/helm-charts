@@ -12,3 +12,14 @@ nodeSelector:
   {{- toYaml $telemetryNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Telemetry - Annotations
+*/}}
+{{- define "dremio.telemetry.annotations" -}}
+{{- $annotations := coalesce $.Values.telemetry.annotations $.Values.annotations -}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

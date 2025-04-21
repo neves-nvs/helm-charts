@@ -37,3 +37,32 @@ tests:
           path: spec.template.spec.nodeSelector
           value:
             testSelector: testSelector
+  - it: metadata.annotations should be empty by default
+    documentIndex: 1
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: engine.operator.annotations should set metadata.annotations
+    documentIndex: 1
+    set:
+      annotations:
+        rootAnnotation: test
+      engine:
+        operator:
+          annotations:
+            engineOperator: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            engineOperator: test
+  - it: metadata.annotations should be apply when set at root level
+    documentIndex: 1
+    set:
+      annotations:
+        rootAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            rootAnnotation: test

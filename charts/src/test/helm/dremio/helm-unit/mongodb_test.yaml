@@ -234,3 +234,31 @@ tests:
           path: "spec.replsets[0].nodeSelector"
           value:
             testSelector: testSelector
+  - it: metadata.annotations should be empty by default
+    documentIndex: 2
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: mongodb.annotations should set metadata.annotations
+    documentIndex: 2
+    set:
+      annotations:
+        rootAnnotation: test
+      mongodb:
+        annotations:
+          mongodbAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            mongodbAnnotation: test
+  - it: metadata.annotations should be apply when set at root level
+    documentIndex: 2
+    set:
+      annotations:
+        rootAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            rootAnnotation: test

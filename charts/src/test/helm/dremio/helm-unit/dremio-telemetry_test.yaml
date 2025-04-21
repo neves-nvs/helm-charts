@@ -85,3 +85,34 @@ tests:
           path: spec.template.spec.nodeSelector
           value:
             testSelector: testSelector
+  - it: metadata.annotations should be empty by default
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: telemetry.annotations should set metadata.annotations
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      annotations:
+        rootAnnotation: test
+      telemetry:
+        annotations:
+          telemetryAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            telemetryAnnotation: test
+  - it: metadata.annotations should be apply when set at root level
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      annotations:
+        rootAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            rootAnnotation: test

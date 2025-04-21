@@ -47,3 +47,28 @@ tests:
           path: spec.template.spec.nodeSelector
           value:
             testSelector: testSelector
+  - it: metadata.annotations should be empty by default
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: catalog.annotations should set metadata.annotations
+    set:
+      annotations:
+        rootAnnotation: test
+      catalog:
+        annotations:
+          catalogAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            catalogAnnotation: test
+  - it: metadata.annotations should be apply when set at root level
+    set:
+      annotations:
+        rootAnnotation: test
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            rootAnnotation: test

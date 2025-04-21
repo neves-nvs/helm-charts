@@ -13,6 +13,7 @@ metadata:
     app: {{ include "dremio.catalog.app.name" $ }}
     app-group: dremio
     catalog-type: internal
+  {{- include "dremio.catalog.annotations" $ | nindent 2 }}
 spec:
   replicas: {{ .Values.catalog.replicas }}
   selector:

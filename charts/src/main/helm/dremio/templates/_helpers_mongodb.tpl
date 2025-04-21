@@ -142,3 +142,14 @@ nodeSelector:
   {{- toYaml $mongoNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+MongoDB - Annotations
+*/}}
+{{- define "dremio.mongodb.annotations" -}}
+{{- $annotations := coalesce $.Values.mongodb.annotations $.Values.annotations -}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

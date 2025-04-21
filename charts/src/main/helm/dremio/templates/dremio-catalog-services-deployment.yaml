@@ -7,7 +7,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "dremio.catalogservices.app.name" $ }}
-
+  {{- include "dremio.catalogservices.annotations" $ | nindent 2 }}
 spec:
   replicas: {{ .Values.catalogservices.replicas }}
   selector:

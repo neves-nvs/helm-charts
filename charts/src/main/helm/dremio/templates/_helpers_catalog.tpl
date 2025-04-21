@@ -213,3 +213,14 @@ nodeSelector:
   {{- toYaml $catalogExternalAccessNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Annotations
+*/}}
+{{- define "dremio.catalog.annotations" -}}
+{{- $annotations := coalesce $.Values.catalog.annotations $.Values.annotations -}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

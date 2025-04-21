@@ -34,10 +34,7 @@ metadata:
     {{- if .Values.mongodb.labels }}
     {{- tpl (toYaml .Values.mongodb.labels) . | nindent 4 }}
     {{- end }}
-  {{- if .Values.mongodb.annotations }}
-  annotations:
-    {{- tpl (toYaml .Values.mongodb.annotations) . | nindent 4 }}
-  {{- end }}
+  {{- include "dremio.mongodb.annotations" $ | nindent 2 }}
 spec:
   crVersion: 1.19.1
   image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
