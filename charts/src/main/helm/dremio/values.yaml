@@ -127,19 +127,19 @@ engine:
       - name: Medium
         pods: 4
         memory: 128Gi
-      - name: XMedium
+      - name: Large
         pods: 8
         memory: 128Gi
-      - name: 2XMedium
+      - name: XLarge
         pods: 12
         memory: 128Gi
-      - name: Large
+      - name: 2XLarge
         pods: 16
         memory: 128Gi
-      - name: XLarge
+      - name: 3XLarge
         pods: 24
         memory: 128Gi
-      - name: 2XLarge
+      - name: 4XLarge
         pods: 32
         memory: 128Gi
     targetCpuCapacities:
