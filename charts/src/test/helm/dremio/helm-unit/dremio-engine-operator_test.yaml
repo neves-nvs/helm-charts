@@ -8,6 +8,28 @@ templates:
 set:
   distStorage.type: gcp
 tests:
+  - it: engine.operator.podAnnotations should append pod annotations
+    documentIndex: 1
+    set:
+      podAnnotations:
+        root: test
+      engine:
+        operator:
+          podAnnotations:
+            engine: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.engine
+          value: test
+  - it: pod annotations should apply when set at root level
+    documentIndex: 1
+    set:
+      podAnnotations:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.root
+          value: test
   - it: should not include nodeSelectors by default
     documentIndex: 1
     asserts:

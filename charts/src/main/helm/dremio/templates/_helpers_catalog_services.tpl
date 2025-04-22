@@ -46,7 +46,17 @@ tolerations:
 {{- end -}}
 
 {{/*
-Catalog Servives - Dremio Catalog Sevices - Pod Node Selectors
+Catalog Services - Dremio Catalog Services - Pod Annotations
+*/}}
+{{- define "dremio.catalogservices.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.catalogservices.podAnnotations $.Values.podAnnotations -}}
+{{- if $podAnnotations -}}
+{{ toYaml $podAnnotations }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Services - Dremio Catalog Sevices - Pod Node Selectors
 */}}
 {{- define "dremio.catalogservices.nodeSelector" -}}
 {{- $catalogServiesNodeSelector := coalesce $.Values.catalogservices.nodeSelector $.Values.nodeSelector -}}

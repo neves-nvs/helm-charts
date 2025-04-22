@@ -115,6 +115,7 @@ spec:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: "8888"
         metrics.dremio.com/path: "/metrics"
+        {{- include "dremio.telemetry.podAnnotations" $ | nindent 8 }}
     spec:
       containers:
         - name: otelcollector

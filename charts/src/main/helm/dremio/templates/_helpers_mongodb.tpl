@@ -144,6 +144,16 @@ tolerations:
 {{- end -}}
 
 {{/*
+MongoDB - Pod Annotations
+*/}}
+{{- define "dremio.mongodb.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.mongodb.annotations $.Values.podAnnotations -}}
+{{- if $podAnnotations -}}
+{{ toYaml $podAnnotations }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 MongoDB - Pod Node Selectors
 */}}
 {{- define "dremio.mongodb.nodeSelector" -}}

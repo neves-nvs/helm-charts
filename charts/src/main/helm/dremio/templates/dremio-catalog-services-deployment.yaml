@@ -24,6 +24,7 @@ spec:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: {{ include "dremio.catalogservices.ports.mgmt" $ | quote }}
         metrics.dremio.com/path: "/q/metrics"
+        {{- include "dremio.catalogservices.podAnnotations" $ | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.catalogservices.serviceAccount }}
       {{- include "dremio.catalogservices.nodeSelector" $ | nindent 6 }}

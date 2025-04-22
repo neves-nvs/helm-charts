@@ -212,6 +212,27 @@ tests:
             resources: { requests: { storage: 1Ti } }
             storageClassName: "premium"
             accessModes: [ ReadWriteMany ]
+  - it: mongodb.podAnnotations should append pod annotations
+    documentIndex: 2
+    set:
+      podAnnotations:
+        root: test
+      mongodb:
+        annotations:
+          mongodb: test
+    asserts:
+      - equal:
+          path: "spec.replsets[0].annotations.mongodb"
+          value: test
+  - it: pod annotations should apply when set at root level
+    documentIndex: 2
+    set:
+      podAnnotations:
+        root: test
+    asserts:
+      - equal:
+          path: "spec.replsets[0].annotations.root"
+          value: test
   - it: should not include nodeSelectors by default
     documentIndex: 2
     asserts:

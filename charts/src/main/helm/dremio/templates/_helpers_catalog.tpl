@@ -193,6 +193,16 @@ Catalog Server - Dremio Catalog - Storage - Environment variables
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - Pod Annotations
+*/}}
+{{- define "dremio.catalog.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.catalog.podAnnotations $.Values.podAnnotations -}}
+{{- if $podAnnotations -}}
+{{ toYaml $podAnnotations }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Pod Node Selectors
 */}}
 {{- define "dremio.catalog.nodeSelector" -}}

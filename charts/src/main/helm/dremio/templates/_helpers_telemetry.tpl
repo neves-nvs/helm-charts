@@ -3,6 +3,16 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
+Telemetry - Pod Annotations
+*/}}
+{{- define "dremio.telemetry.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.telemetry.podAnnotations $.Values.podAnnotations -}}
+{{- if $podAnnotations -}}
+{{ toYaml $podAnnotations }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Telemetry - Pod Node Selectors
 */}}
 {{- define "dremio.telemetry.nodeSelector" -}}

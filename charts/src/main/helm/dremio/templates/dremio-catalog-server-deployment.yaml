@@ -33,6 +33,7 @@ spec:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: {{ include "dremio.catalog.ports.mgmt.internal" $ | quote }}
         metrics.dremio.com/path: "/metrics"
+        {{- include "dremio.catalog.podAnnotations" $ | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
       {{- include "dremio.catalog.nodeSelector" $ | nindent 6 }}

@@ -8,6 +8,25 @@ templates:
 set:
   distStorage.type: gcp
 tests:
+  - it: catalog.podAnnotations should append pod annotations
+    set:
+      podAnnotations:
+        root: test
+      catalog:
+        podAnnotations:
+          catalog: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.catalog
+          value: test
+  - it: pod annotations should apply when set at root level
+    set:
+      podAnnotations:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.root
+          value: test
   - it: should not include nodeSelectors by default
     asserts:
       - notExists:

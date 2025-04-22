@@ -54,6 +54,29 @@ tests:
           content:
             name: NO_PROXY
             value: localhost
+  - it: telemetry.podAnnotations should append pod annotations
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      podAnnotations:
+        root: test
+      telemetry:
+        podAnnotations:
+          telemetry: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.telemetry
+          value: test
+  - it: pod annotations should apply when set at root level
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      podAnnotations:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.root
+          value: test
   - it: should not include nodeSelectors by default
     template: dremio-telemetry.yaml
     documentIndex: 3
