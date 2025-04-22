@@ -174,6 +174,12 @@ tests:
     asserts:
       - contains: { path: "spec.replsets[0].tolerations", content: { key: key1, operator: Equal, value: value1, effect: NoSchedule } }
 
+  - it: should set replicaset tolerations when set at root
+    set:
+      tolerations: [ { key: "key1", operator: "Equal", value: "value1", effect: "NoSchedule" } ]
+    documentIndex: 2
+    asserts:
+      - contains: { path: "spec.replsets[0].tolerations", content: { key: key1, operator: Equal, value: value1, effect: NoSchedule } }
   - it: should set replicaset priority class name
     set:
       mongodb.priorityClassName: "high-priority"

@@ -35,6 +35,7 @@ spec:
     spec:
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
       {{- include "dremio.catalog.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.catalog.tolerations" $ | nindent 6 }}
       securityContext:
         fsGroup: 10001
         seccompProfile:

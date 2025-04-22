@@ -31,6 +31,16 @@ tests:
       - equal:
           path: spec.template.spec.nodeSelector
           value: { node: "big" }
+  - it: should set tolerations on oidcProxy
+    set:
+      opensearch.oidcProxy.tolerations: [{key: "oidcProxy", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    documentSelector:
+      path: spec.template.spec.containers[0].name
+      value: oidc-proxy
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "oidcProxy", operator: "Equal", value: "value1", effect: "NoSchedule" }]
   - it: should set nodeSelector on delete-opensearch-cluster hook
     set:
       opensearch.preInstallJob.nodeSelector: { node: "big" }
@@ -61,6 +71,16 @@ tests:
       - equal:
           path: spec.template.spec.nodeSelector
           value: { node: "big" }
+  - it: should set tolerations on opensearch pre install job
+    set:
+      opensearch.preInstallJob.tolerations: [{key: "preInstall", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "preInstall", operator: "Equal", value: "value1", effect: "NoSchedule" }]
   - it: should set custom resources on oidc-proxy
     set:
       opensearch.oidcProxy.resources: { requests: { cpu: "1000m", memory: "1024Mi"}, limits: { cpu: "2000m", memory: "2048Mi" }}

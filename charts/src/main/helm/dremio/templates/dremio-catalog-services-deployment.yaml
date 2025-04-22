@@ -29,6 +29,7 @@ spec:
     spec:
       serviceAccountName: {{ .Values.catalogservices.serviceAccount }}
       {{- include "dremio.catalogservices.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.catalogservices.tolerations" $ | nindent 6 }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:

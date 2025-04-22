@@ -35,6 +35,17 @@ Catalog Services - Dremio Catalog Services - JVM Options
 {{- end -}}
 
 {{/*
+Catalog Services - Dremio Catalog Servies - Tolerations
+*/}}
+{{- define "dremio.catalogservices.tolerations" -}}
+{{- $tolerations := coalesce $.Values.catalogservices.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Servives - Dremio Catalog Sevices - Pod Node Selectors
 */}}
 {{- define "dremio.catalogservices.nodeSelector" -}}

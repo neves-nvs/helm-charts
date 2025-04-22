@@ -31,6 +31,22 @@ tests:
           path: spec.template.spec.nodeSelector
           value:
             testSelector: testSelector
+  - it: catalog.tolerations should apply tolerations
+    set:
+      tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+      catalog:
+        tolerations: [{key: "catalog", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "catalog", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+  - it: tolerations should be applied when set at root level
+    set:
+      tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
   - it: metadata.annotations should be empty by default
     asserts:
       - notExists:

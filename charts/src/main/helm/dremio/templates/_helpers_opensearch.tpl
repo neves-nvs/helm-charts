@@ -14,6 +14,17 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Opensearch - PreInstall Job Pod Tolerations
+*/}}
+{{- define "dremio.opensearch.preInstallJob.tolerations" -}}
+{{- $tolerations := coalesce $.Values.opensearch.preInstallJob.tolerations $.Values.opensearch.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Opensearch -  OIDC Pod Node Selectors
 */}}
 {{- define "dremio.opensearch.oidcProxy.nodeSelector" -}}
@@ -21,6 +32,28 @@ Opensearch -  OIDC Pod Node Selectors
 {{- if $opensearchNodeSelector -}}
 nodeSelector:
   {{- toYaml $opensearchNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - OIDC Pod Tolerations
+*/}}
+{{- define "dremio.opensearch.oidcProxy.tolerations" -}}
+{{- $tolerations := coalesce $.Values.opensearch.oidcProxy.tolerations $.Values.opensearch.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Tolerations
+*/}}
+{{- define "dremio.opensearch.tolerations" -}}
+{{- $tolerations := coalesce $.Values.opensearch.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
 {{- end -}}
 {{- end -}}
 

@@ -105,6 +105,26 @@ tests:
           path: metadata.annotations
           value:
             telemetryAnnotation: test
+  - it: telemetry.tolerations should apply tolerations
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+      telemetry:
+        tolerations: [{key: "telemetry", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "telemetry", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+  - it: tolerations should be applied when set at root level
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
   - it: metadata.annotations should be apply when set at root level
     template: dremio-telemetry.yaml
     documentIndex: 3

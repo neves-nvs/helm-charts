@@ -107,6 +107,7 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       volumes:
         - name: opensearch-config-scripts
           configMap:
@@ -256,6 +257,7 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.opensearch.oidcProxy.tolerations" $ | nindent 6 }}
       containers:
         - name: oidc-proxy
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -419,6 +421,7 @@ spec:
         - name: DISABLE_INSTALL_DEMO_CONFIG
           value: "true"
     {{- include "dremio.opensearch.nodeSelector" $ | nindent 6 }}
+    {{- include "dremio.opensearch.tolerations" $ | nindent 6 }}
 ---
 # "helm uninstall" could delete the operator before the custom resources,
 # use pre-delete hook to delete open search cluster.

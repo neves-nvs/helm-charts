@@ -14,6 +14,17 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Telemetry - Tolerations
+*/}}
+{{- define "dremio.telemetry.tolerations" -}}
+{{- $tolerations := coalesce $.Values.telemetry.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Telemetry - Annotations
 */}}
 {{- define "dremio.telemetry.annotations" -}}

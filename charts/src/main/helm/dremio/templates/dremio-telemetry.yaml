@@ -173,6 +173,7 @@ spec:
             failureThreshold: 4
       serviceAccountName: telemetry-collector
       {{- include "dremio.telemetry.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.telemetry.tolerations" $ | nindent 6 }}
       volumes:
         - name: config
           configMap:

@@ -126,10 +126,21 @@ Note: this template is tailored for Bitnami MongoDB Helm Chart.
 {{- end -}}
 
 {{/*
-MongoDB - Metriccs Port - Internal
+MongoDB - Metrics Port - Internal
 */}}
 {{- define "dremio.mongodb.ports.metrics.internal" -}}
 9216
+{{- end -}}
+
+{{/*
+MongoDB - Tolerations
+*/}}
+{{- define "dremio.mongodb.tolerations" -}}
+{{- $tolerations := coalesce $.Values.mongodb.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
 {{- end -}}
 
 {{/*

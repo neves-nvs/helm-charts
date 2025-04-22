@@ -215,6 +215,28 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - External Access Tolerations
+*/}}
+{{- define "dremio.catalog.externalAccess.tolerations" -}}
+{{- $tolerations := coalesce $.Values.catalog.externalAccess.tolerations $.Values.catalog.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Tolerations
+*/}}
+{{- define "dremio.catalog.tolerations" -}}
+{{- $tolerations := coalesce $.Values.catalog.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Annotations
 */}}
 {{- define "dremio.catalog.annotations" -}}
