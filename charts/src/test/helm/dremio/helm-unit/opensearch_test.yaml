@@ -91,3 +91,13 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].resources
           value: { requests: { cpu: "1000m", memory: "1024Mi"}, limits: { cpu: "2000m", memory: "2048Mi" }}
+  - it: should set  pod labels oidc-proxy
+    documentSelector:
+      path: spec.template.spec.containers[0].name
+      value: oidc-proxy
+    set:
+      opensearch.oidcProxy.podLabels: {"test": test}
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.test
+          value: test

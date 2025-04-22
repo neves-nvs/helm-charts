@@ -28,6 +28,7 @@ spec:
         app: {{ include "dremio.catalog.app.name" $ }}
         app-group: dremio
         catalog-type: internal
+      {{- include "dremio.catalog.podLabels" $ | nindent 8 }}
       annotations:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: {{ include "dremio.catalog.ports.mgmt.internal" $ | quote }}

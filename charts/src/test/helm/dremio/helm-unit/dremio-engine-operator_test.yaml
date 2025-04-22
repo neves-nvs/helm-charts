@@ -85,3 +85,25 @@ tests:
           path: metadata.annotations
           value:
             rootAnnotation: test
+  - it: engine.operator.podLabels should apply podLabels
+    documentIndex: 1
+    set:
+      podLabels:
+        root: test
+      engine:
+        operator:
+          podLabels:
+            engine: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.engine
+          value: test
+  - it: podLabels should be applied when set at root level
+    documentIndex: 1
+    set:
+      podLabels:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.root
+          value: test

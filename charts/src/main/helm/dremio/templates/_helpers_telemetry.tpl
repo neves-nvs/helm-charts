@@ -34,3 +34,13 @@ annotations:
   {{- toYaml $annotations | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Telemetry - Pod Labels
+*/}}
+{{- define "dremio.telemetry.podLabels" -}}
+{{- $podLabels := coalesce $.Values.telemetry.podLabels $.Values.podLabels -}}
+{{- if $podLabels -}}
+{{ toYaml $podLabels }}
+{{- end -}}
+{{- end -}}

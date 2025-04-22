@@ -109,6 +109,7 @@ spec:
     metadata:
       labels:
         app: telemetry-collector
+        {{- include "dremio.telemetry.podLabels" $ | nindent 8 }}
       annotations:
         dremio-configmap/checksum: {{ include (print $.Template.BasePath "/dremio-telemetry-configmap.yaml") . | sha256sum }}
         metrics.dremio.com/scrape: "true"

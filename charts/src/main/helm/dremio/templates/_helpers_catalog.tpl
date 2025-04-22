@@ -246,3 +246,13 @@ annotations:
   {{- toYaml $annotations | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog - Pod Labels
+*/}}
+{{- define "dremio.catalog.podLabels" -}}
+{{- $podLabels := coalesce $.Values.catalog.podLabels $.Values.podLabels -}}
+{{- if $podLabels -}}
+{{ toYaml $podLabels }}
+{{- end -}}
+{{- end -}}

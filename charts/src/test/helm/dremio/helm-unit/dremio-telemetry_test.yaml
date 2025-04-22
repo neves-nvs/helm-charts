@@ -136,3 +136,27 @@ tests:
           path: metadata.annotations
           value:
             rootAnnotation: test
+
+  - it: telemetry.podLabels should apply podLabels
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      podLabels:
+        root: test
+      telemetry:
+        podLabels:
+          telemetry: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.telemetry
+          value: test
+  - it: podLabels should be applied when set at root level
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      podLabels:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.root
+          value: test

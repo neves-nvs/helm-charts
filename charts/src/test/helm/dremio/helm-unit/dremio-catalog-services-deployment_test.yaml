@@ -74,3 +74,22 @@ tests:
           path: metadata.annotations
           value:
             rootAnnotation: test
+  - it: catalogservices.podLabels should apply podLabels
+    set:
+      podLabels:
+        root: test
+      catalogservices:
+        podLabels:
+          catalogservices: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.catalogservices
+          value: test
+  - it: podLabels should be applied when set at root level
+    set:
+      podLabels:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.root
+          value: test

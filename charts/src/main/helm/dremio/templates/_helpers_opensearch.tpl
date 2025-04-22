@@ -47,6 +47,16 @@ tolerations:
 {{- end -}}
 
 {{/*
+Opensearch - OIDC Pod Labels
+*/}}
+{{- define "dremio.opensearch.oidcProxy.podLabels" -}}
+{{- $podLabels := coalesce $.Values.opensearch.oidcProxy.podLabels $.Values.podLabels -}}
+{{- if $podLabels -}}
+{{ toYaml $podLabels }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Opensearch - Tolerations
 */}}
 {{- define "dremio.opensearch.tolerations" -}}
@@ -65,5 +75,16 @@ Opensearch - Pod Node Selectors
 {{- if $opensearchNodeSelector -}}
 nodeSelector:
   {{- toYaml $opensearchNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Labels
+*/}}
+{{- define "dremio.opensearch.podLabels" -}}
+{{- $labels := coalesce $.Values.opensearch.podLabels $.Values.tolerations -}}
+{{- if $labels -}}
+labels:
+  {{- toYaml $labels | nindent 2 }}
 {{- end -}}
 {{- end -}}

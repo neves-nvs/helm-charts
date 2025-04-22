@@ -164,3 +164,16 @@ annotations:
   {{- toYaml $annotations | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+
+{{/*
+MongoDB - Pod Labels
+*/}}
+{{- define "dremio.mongodb.podLabels" -}}
+{{- $podLabels := coalesce $.Values.mongodb.labels $.Values.podLabels -}}
+{{- if $podLabels -}}
+labels:
+  {{- toYaml $podLabels | nindent 2 }}
+{{- end -}}
+{{- end -}}
+

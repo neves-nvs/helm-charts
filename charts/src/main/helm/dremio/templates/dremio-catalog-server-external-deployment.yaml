@@ -30,6 +30,7 @@ spec:
         app-group: dremio
         catalog-type: external
         external-client-access: "true"
+        {{- include "dremio.catalog.podLabels" $ | nindent 8 }}
       annotations:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: {{ include "dremio.catalog.ports.mgmt.external" $ | quote }}

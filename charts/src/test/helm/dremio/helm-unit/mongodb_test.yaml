@@ -268,3 +268,22 @@ tests:
           path: metadata.annotations
           value:
             rootAnnotation: test
+  - it: mongodb.labels should set labels
+    documentIndex: 2
+    set:
+      mongodb:
+        labels:
+          mongodb: test
+    asserts:
+      - equal:
+          path: "spec.replsets[0].labels.mongodb"
+          value: test
+  - it: labels should be applied when set at root
+    documentIndex: 2
+    set:
+      podLabels:
+        root: test
+    asserts:
+      - equal:
+          path: "spec.replsets[0].labels.root"
+          value: test

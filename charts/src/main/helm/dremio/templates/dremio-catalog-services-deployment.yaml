@@ -19,9 +19,7 @@ spec:
         app: {{ include "dremio.catalogservices.app.name" $ }}
         app-group: dremio
         diagnostics-collector-role: {{ include "dremio.catalogservices.app.name" $ }}
-        {{- if .Values.podLabels }}
-        {{- tpl (toYaml .Values.podLabels) . | nindent 8 }}
-        {{- end }}
+        {{- include "dremio.catalogservices.podLabels" $ | nindent 8 }}
       annotations:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: {{ include "dremio.catalogservices.ports.mgmt" $ | quote }}

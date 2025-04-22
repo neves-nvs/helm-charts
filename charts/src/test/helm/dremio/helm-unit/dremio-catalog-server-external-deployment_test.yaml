@@ -99,3 +99,22 @@ tests:
           path: metadata.annotations
           value:
             rootAnnotation: test
+  - it: catalog.podLabels should apply podLabels
+    set:
+      podLabels:
+        root: test
+      catalog:
+        podLabels:
+          catalog: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.catalog
+          value: test
+  - it: podLabels should be applied when set at root level
+    set:
+      podLabels:
+        root: test
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.root
+          value: test
