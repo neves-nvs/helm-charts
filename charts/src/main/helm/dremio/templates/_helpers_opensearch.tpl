@@ -82,7 +82,7 @@ nodeSelector:
 Opensearch - Labels
 */}}
 {{- define "dremio.opensearch.podLabels" -}}
-{{- $labels := coalesce $.Values.opensearch.podLabels $.Values.tolerations -}}
+{{- $labels := coalesce $.Values.opensearch.podLabels $.Values.podLabels -}}
 {{- if $labels -}}
 labels:
   {{- toYaml $labels | nindent 2 }}
