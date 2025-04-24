@@ -8,12 +8,9 @@ metadata:
   name: dremio-cluster-id
 # data is intentionally omitted
 # The cluster_id is populated after the coordinator starts by the Job below
-# Upgrades won't wipe out the contents
+# Upgrades won't wipe out the contents unless --force is used. However, the job below will heal it
 # The resource will be deleted on uninstall
-{{- if not ((lookup "v1" "ConfigMap" .Release.Namespace "dremio-cluster-id").data).cluster_id }}
 # These resources add the cluster_id to the ConfigMap above
-# They will only be created on install
-# They will be removed on subsequent upgrades
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -72,7 +69,9 @@ spec:
               cluster_id=$(time curl -k \
                 --retry-connrefused --retry 90 --retry-delay 10 --retry-max-time 900 \
                 {{ $url }} | jq -r .id)
-              echo "cluster_id=${cluster_id}"
-              kubectl patch configmap dremio-cluster-id \
-                --patch "{\"data\":{\"cluster_id\":\"${cluster_id}\"}}"
-{{- end }}
+              existing_cluster_id=$(kubectl get configmap dremio-cluster-id \
+                -o 'jsonpath={.data.cluster_id}')
+              if [ "$existing_cluster_id" != "${cluster_id}" ]; then
+                kubectl patch configmap dremio-cluster-id \
+                  --patch "{\"data\":{\"cluster_id\":\"${cluster_id}\"}}"
+              fi
