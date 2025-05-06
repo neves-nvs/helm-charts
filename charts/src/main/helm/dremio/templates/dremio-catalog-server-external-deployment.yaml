@@ -140,6 +140,11 @@ spec:
             - name: coordinator-web-tls
               mountPath: /certs/coordinator-web/truststore
             {{- end }}
+            {{- if .Values.catalog.storage.gcs.useCredentialsFile }}
+            - name: google-cloud-credentials
+              mountPath: /opt/dremio/gcs
+              readOnly: true
+            {{ end }}
           ports:
             - name: cat-http-ext
               containerPort: {{ include "dremio.catalog.ports.http.external" $ }}
@@ -191,4 +196,9 @@ spec:
               - key: tls.crt
                 path: tls.crt
         {{- end }}
+        {{- if .Values.catalog.storage.gcs.useCredentialsFile }}
+        - name: google-cloud-credentials
+          secret:
+            secretName: {{ include "dremio.catalog.storage.gcs.secretName" $ }}
+        {{ end }}
 {{- end }}
