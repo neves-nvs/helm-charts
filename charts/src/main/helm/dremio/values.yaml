@@ -422,9 +422,9 @@ opensearch:
   serviceAccount: opensearch-cluster
   nodeSelector: {}
   image:
-    repository: quay.io/dremio/dremio-search-opensearch
-    tag: 26.0.0
-  version: "2.19.1"
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
+    tag: dremio-release-master-latest
+  version: "2.19.2"
   replicas: 3
   affinity: {}
   volumeSize: "100Gi"
