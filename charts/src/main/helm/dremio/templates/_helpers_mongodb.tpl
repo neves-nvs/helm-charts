@@ -187,3 +187,13 @@ labels:
 {{- end -}}
 {{- end -}}
 
+{{/*
+MongoDB - Storage Class
+*/}}
+{{- define "dremio.mongodb.storageClass" -}}
+{{- $mongodbStorageClass := coalesce $.Values.mongodb.storageClass $.Values.storageClass -}}
+{{- if $mongodbStorageClass -}}
+storageClassName: {{ $mongodbStorageClass }}
+{{- end -}}
+{{- end -}}
+

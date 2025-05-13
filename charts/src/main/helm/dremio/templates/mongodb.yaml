@@ -108,6 +108,7 @@ spec:
       volumeSpec:
         persistentVolumeClaim:
           {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
+          {{- include "dremio.mongodb.storageClass" $ | nindent 10 }}
       sidecars:
       - image: {{ tpl .Values.mongodb.metrics.image.repository . }}:{{ tpl .Values.mongodb.metrics.image.tag . }}
         name: {{ include "dremio.mongodb.cluster" . }}-metrics-exporter

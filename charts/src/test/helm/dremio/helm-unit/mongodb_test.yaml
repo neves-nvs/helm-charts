@@ -308,3 +308,52 @@ tests:
       - equal:
           path: "spec.replsets[0].labels.root"
           value: test
+
+  - it: should use mongodb.storageClass when specified
+    documentIndex: 2
+    set:
+      mongodb:
+        storageClass: mongodb-storage-class
+    asserts:
+      - equal:
+          path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.storageClassName"
+          value: mongodb-storage-class
+
+  - it: should use global storageClass when mongodb.storageClass is not specified
+    documentIndex: 2
+    set:
+      storageClass: global-storage-class
+    asserts:
+      - equal:
+          path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.storageClassName"
+          value: global-storage-class
+
+  - it: mongodb.storageClass should take precedence over global storageClass
+    documentIndex: 2
+    set:
+      storageClass: global-storage-class
+      mongodb:
+        storageClass: mongodb-storage-class
+    asserts:
+      - equal:
+          path: "spec.replsets[0].volumeSpec.persistentVolumeClaim.storageClassName"
+          value: mongodb-storage-class
+
+  - it: should set replicaset storage still when storageclass is specified
+    set:
+      mongodb.storageClass: mongodb-storage-class
+      mongodb.storage:
+        annotations: { "annotation1": "value1", "annotation2": "value2" }
+        labels: { "label1": "value1", "label2": "value2" }
+        resources: { requests: { storage: 1Ti } }
+        accessModes: [ ReadWriteMany ]
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: "spec.replsets[0].volumeSpec.persistentVolumeClaim"
+          content:
+            annotations: { "annotation1": "value1", "annotation2": "value2" }
+            labels: { "label1": "value1", "label2": "value2" }
+            resources: { requests: { storage: 1Ti } }
+            accessModes: [ ReadWriteMany ]
+            storageClassName: mongodb-storage-class
