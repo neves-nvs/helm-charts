@@ -3,6 +3,16 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
+Opensearch - Storage Class
+*/}}
+{{- define "dremio.opensearch.storageClass" -}}
+{{- $opensearchStorageClass := coalesce $.Values.opensearch.storageClass $.Values.storageClass -}}
+{{- if $opensearchStorageClass -}}
+storageClassName: {{ $opensearchStorageClass }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Opensearch - PreInstall Job Pod Node Selectors
 */}}
 {{- define "dremio.opensearch.preInstallJob.nodeSelector" -}}

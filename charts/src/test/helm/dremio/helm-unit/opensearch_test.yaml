@@ -101,3 +101,34 @@ tests:
       - equal:
           path: spec.template.metadata.labels.test
           value: test
+  - it: should set opensearch storage class when specified
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      opensearch.storageClass: opensearch-storage-class
+    asserts:
+      - equal:
+          path: spec.nodePools[0].persistence.pvc.storageClassName
+          value: opensearch-storage-class
+  - it: should use global storage class when opensearch storage class is not specified
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      storageClass: global-storage-class
+    asserts:
+      - equal:
+          path: spec.nodePools[0].persistence.pvc.storageClassName
+          value: global-storage-class
+  - it: should prioritize opensearch storage class over global storage class
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      storageClass: global-storage-class
+      opensearch.storageClass: opensearch-storage-class
+    asserts:
+      - equal:
+          path: spec.nodePools[0].persistence.pvc.storageClassName
+          value: opensearch-storage-class
