@@ -111,7 +111,6 @@ Coordinator - Log Volume Mount
 Coordinator - Logs Volume Claim Template
 */}}
 {{- define "dremio.coordinator.log.volumeClaimTemplate" -}}
-{{- $coordinatorLogStorageClass := coalesce $.Values.coordinator.logStorageClass $.Values.logStorageClass -}}
 {{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $.Values.coordinator.writeLogsToFile $.Values.writeLogsToFile 1) -}}
 {{- if $writeLogsToFile -}}
 - metadata:
@@ -174,7 +173,7 @@ storageClassName: {{ $coordinatorStorageClass }}
 Coordinator - Logs Storage Class
 */}}
 {{- define "dremio.coordinator.log.storageClass" -}}
-{{- $coordinatorLogStorageClass := $.Values.coordinator.logStorageClass -}}
+{{- $coordinatorLogStorageClass := coalesce $.Values.coordinator.logStorageClass $.Values.logStorageClass $.Values.storageClass -}}
 {{- if $coordinatorLogStorageClass -}}
 storageClassName: {{ $coordinatorLogStorageClass }}
 {{- end -}}
