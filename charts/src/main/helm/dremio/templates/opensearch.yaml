@@ -92,6 +92,53 @@ data:
   generate_tls_cert.sh: |-
     {{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | nindent 4 }}
 ---
+{{- if .Values.openshift.enabled }}
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: dremio-scc-opensearch-pre-install
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-1"
+allowPrivilegedContainer: true
+allowHostDirVolumePlugin: true
+allowHostIPC: false
+allowHostNetwork: false
+allowHostPID: false
+allowHostPorts: false
+allowPrivilegeEscalation: true
+allowedCapabilities:
+  - SYS_ADMIN
+  - CHOWN
+  - DAC_OVERRIDE
+  - ALL
+defaultAddCapabilities: []
+# Switch to RunAsAny for fsGroup to avoid issues
+fsGroup:
+  type: RunAsAny
+readOnlyRootFilesystem: false
+requiredDropCapabilities: []
+# Switch to RunAsAny to avoid the MustRunAs UID requirement
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: MustRunAs
+supplementalGroups:
+  type: RunAsAny
+users:
+- system:serviceaccount:{{ .Release.Namespace }}:dremio-opensearch-aux
+groups: []
+volumes:
+  - configMap
+  - downwardAPI
+  - emptyDir
+  - persistentVolumeClaim
+  - projected
+  - secret
+  - hostPath
+{{- end }}
+---
 # OpenSearch security config generator job.
 apiVersion: batch/v1
 kind: Job
@@ -121,6 +168,8 @@ spec:
                 path: generate_security_config.sh
               - key: generate_tls_cert.sh
                 path: generate_tls_cert.sh
+        - name: workdir
+          emptyDir: {}
       containers:
         - name: config-generator
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -128,16 +177,17 @@ spec:
           volumeMounts:
             - name: opensearch-config-scripts
               mountPath: /opensearch-config-scripts
-
+            - name: workdir
+              mountPath: /opensearch
           command: ["/bin/bash", "-c"]
           args:
             - |
               set -e
 
               # Copy scripts from read-only volume and make them executable.
-              mkdir /opensearch
               cp /opensearch-config-scripts/* /opensearch
               chmod +x /opensearch/*.sh
+              cd /opensearch
 
               {{- if not $.Values.opensearch.disableTlsCertGeneration }}
               # Generate TLS certificate.
@@ -198,6 +248,8 @@ spec:
                 items:
                   - key: generate_tls_cert.sh
                     path: generate_tls_cert.sh
+            - name: workdir
+              emptyDir: {}
           containers:
             - name: config-generator
               image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -205,16 +257,17 @@ spec:
               volumeMounts:
                 - name: opensearch-config-scripts
                   mountPath: /opensearch-config-scripts
-
+                - name: workdir
+                  mountPath: /opensearch
               command: ["/bin/bash", "-c"]
               args:
                 - |
                   set -e
 
                   # Copy scripts from read-only volume and make them executable.
-                  mkdir /opensearch
                   cp /opensearch-config-scripts/* /opensearch
                   chmod +x /opensearch/*.sh
+                  cd /opensearch
 
                   # Generate TLS certificate.
                   TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}

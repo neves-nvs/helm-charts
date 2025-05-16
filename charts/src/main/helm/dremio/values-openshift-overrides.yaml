@@ -1,0 +1,22 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+# This file contains overrides for OpenShift-specific configuration and should be combined 
+# with other overrides using `helm install -f values-overrides.yaml -f values-openshift-overrides.yaml`
+openshift:
+  enabled: true
+
+# Natsbox doesn't work well without a lot of customization on openshift.
+# Rather than complicate the deployment we can remove this optional pod
+nats:
+  natsBox:
+    enabled: false
+
+mongodbOperator:
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: null
+    runAsGroup: null
+    fsGroup: null
+    fsGroupChangePolicy: "OnRootMismatch"

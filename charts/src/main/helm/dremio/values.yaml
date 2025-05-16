@@ -21,6 +21,9 @@
 imagePullSecrets: []
 writeLogsToFile: true
 
+openshift: 
+  enabled: false
+
 dremio:
   trialImagePullCredentials: ""
   license: ""

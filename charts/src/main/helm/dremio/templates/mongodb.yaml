@@ -92,9 +92,11 @@ spec:
       {{- end }}
       podSecurityContext:
         runAsNonRoot: true
+        {{ if not .Values.openshift.enabled -}}
         runAsUser: 1001
         runAsGroup: 1001
         fsGroup: 0
+        {{ end -}}
         seccompProfile:
           type: RuntimeDefault
       containerSecurityContext:

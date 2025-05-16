@@ -357,3 +357,43 @@ tests:
             resources: { requests: { storage: 1Ti } }
             accessModes: [ ReadWriteMany ]
             storageClassName: mongodb-storage-class
+
+  # OpenShift-specific tests
+  - it: should include specific security context settings when OpenShift is not enabled
+    documentIndex: 2
+    set:
+      openshift.enabled: false
+    asserts:
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.runAsNonRoot"
+          value: true
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.runAsUser"
+          value: 1001
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.runAsGroup"
+          value: 1001
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.fsGroup"
+          value: 0
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.seccompProfile.type"
+          value: RuntimeDefault
+
+  - it: should omit specific security context settings when OpenShift is enabled
+    documentIndex: 2
+    set:
+      openshift.enabled: true
+    asserts:
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.runAsNonRoot"
+          value: true
+      - equal:
+          path: "spec.replsets[0].podSecurityContext.seccompProfile.type"
+          value: RuntimeDefault
+      - notExists:
+          path: "spec.replsets[0].podSecurityContext.runAsUser"
+      - notExists:
+          path: "spec.replsets[0].podSecurityContext.runAsGroup"
+      - notExists:
+          path: "spec.replsets[0].podSecurityContext.fsGroup"

@@ -1,0 +1,132 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+
+{{- if .Values.openshift.enabled }}
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: dremio-scc-opensearch-pre-install
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-1"
+allowPrivilegedContainer: true
+allowHostDirVolumePlugin: true
+allowHostIPC: false
+allowHostNetwork: false
+allowHostPID: false
+allowHostPorts: false
+allowPrivilegeEscalation: true
+allowedCapabilities:
+  - SYS_ADMIN
+  - CHOWN
+  - DAC_OVERRIDE
+  - ALL
+defaultAddCapabilities: []
+# Switch to RunAsAny for fsGroup to avoid issues
+fsGroup:
+  type: RunAsAny
+readOnlyRootFilesystem: false
+requiredDropCapabilities: []
+# Switch to RunAsAny to avoid the MustRunAs UID requirement
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: MustRunAs
+supplementalGroups:
+  type: RunAsAny
+users:
+- system:serviceaccount:dremio:dremio-sa
+- system:serviceaccount:dremio:dremio-catalog-server 
+- system:serviceaccount:dremio:dremio-catalog-services 
+- system:serviceaccount:dremio:dremio-cluster-id 
+- system:serviceaccount:dremio:dremio-coordinator  
+- system:serviceaccount:dremio:dremio-engine-executor  
+- system:serviceaccount:dremio:dremio-engine-operator 
+- system:serviceaccount:dremio:dremio-mongodb 
+- system:serviceaccount:dremio:dremio-mongodb-operator 
+- system:serviceaccount:dremio:dremio-opensearch-aux 
+- system:serviceaccount:dremio:dremio-opensearch-operator
+- system:serviceaccount:dremio:opensearch-cluster 
+- system:serviceaccount:dremio:telemetry-collector
+groups: []
+volumes:
+  - configMap
+  - downwardAPI
+  - emptyDir
+  - persistentVolumeClaim
+  - projected
+  - secret
+  - hostPath
+
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dremio-scc-rolebinding
+  namespace: dremio
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dremio-scc-role
+subjects:
+- kind: ServiceAccount
+  name: dremio-sa
+  namespace: dremio
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-catalog-server 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-catalog-services 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-cluster-id 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-coordinator  
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-engine-executor  
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-engine-operator 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-mongodb 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-mongodb-operator 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-opensearch-aux 
+- kind: ServiceAccount
+  namespace: dremio
+  name: dremio-opensearch-operator
+- kind: ServiceAccount
+  namespace: dremio
+  name: opensearch-cluster 
+- kind: ServiceAccount
+  namespace: dremio
+  name: telemetry-collector
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dremio-scc-role
+rules:
+- apiGroups:
+  - security.openshift.io
+  resources:
+  - securitycontextconstraints
+  resourceNames:
+  - dremio-scc
+  verbs:
+  - use
+
+{{- end -}}
