@@ -271,6 +271,9 @@ data:
                   cpu: 0
                   memory: "0Gi"
               volumeMounts:
+                {{- if $.Values.engine.extraVolumeMounts }}
+                {{- $.Values.engine.extraVolumeMounts | toYaml | nindent 16 }}
+                {{- end }}
                 - name: dremio-log-volume
                   mountPath: /opt/dremio/data/log
                 - name: dremio-config
@@ -347,6 +350,9 @@ data:
             resources:
               {{- $.Values.initResources | toYaml | nindent 14 }}
           volumes:
+            {{- if $.Values.engine.extraVolumes }}
+            {{- $.Values.engine.extraVolumes | toYaml | nindent 12 }}
+            {{- end }}
             - name: dremio-config
               configMap:
                 name: dremio-config

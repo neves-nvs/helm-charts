@@ -50,6 +50,22 @@ engine:
   operator:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
+      tag: dremio-release-master-12590
+  options:
+    sizes:
+      - name: 2XSmall
+        cpuScaleFactor: 0.1
+        pods: 1
+        memory: 4Gi
+  extraVolumes:
+    - name: google-cloud-credentials
+      secret:
+        secretName: google-cloud-credentials
+  extraVolumeMounts:
+    - name: google-cloud-credentials
+      mountPath: /var/secrets/google
+      readOnly: true
+
 
 zookeeper:
   resources:
