@@ -269,6 +269,8 @@ catalog:
   serviceAccount: dremio-catalog-server
   nodeSelector: {}
   extraEnv: []
+  extraVolumeMounts: []
+  extraVolumes: []
   resources:
     requests:
       cpu: "4"

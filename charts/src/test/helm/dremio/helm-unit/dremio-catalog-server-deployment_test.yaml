@@ -110,3 +110,37 @@ tests:
       - equal:
           path: spec.template.metadata.labels.root
           value: test
+  - it: should include extra volumes and volume mounts
+    set:
+      catalog:
+        extraVolumes:
+          - name: extra-volume
+            emptyDir: {}
+        extraVolumeMounts:
+          - name: extra-volume
+            mountPath: /extra
+            readOnly: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: extra-volume
+            mountPath: /extra
+            readOnly: false
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: extra-volume
+            emptyDir: {}
+  - it: should include extra env vars
+    set:
+      catalog:
+        extraEnv:
+          - name: foo
+            value: bar
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: foo
+            value: bar

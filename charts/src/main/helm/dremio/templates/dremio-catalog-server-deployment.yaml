@@ -101,6 +101,9 @@ spec:
               mountPath: /opt/dremio/gcs
               readOnly: true
             {{ end }}
+            {{- if .Values.catalog.extraVolumeMounts }}
+            {{ tpl (toYaml .Values.catalog.extraVolumeMounts) . | nindent 12 }}
+            {{- end }}
           ports:
             - name: catalog-http
               containerPort: {{ include "dremio.catalog.ports.http.internal" $ }}
@@ -142,3 +145,6 @@ spec:
           secret:
             secretName: {{ include "dremio.catalog.storage.gcs.secretName" $ }}
         {{ end }}
+        {{- if .Values.catalog.extraVolumes }}
+        {{ tpl (toYaml .Values.catalog.extraVolumes) . | nindent 8 }}
+        {{- end }}
