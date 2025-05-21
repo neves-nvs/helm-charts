@@ -42,7 +42,10 @@ rules:
   verbs: ["get", "delete", "list", "watch", "patch"]
 - apiGroups: [""]
   resources: ["configmaps"]
-  verbs: ["get"]
+  verbs: ["get", "create", "update", "delete"]
+- apiGroups: [""]
+  resources: ["persistentvolumeclaims"]
+  verbs: ["get", "create", "delete", "list", "watch"]
 ---
 # Service account to run the pre-install hook with.
 apiVersion: v1
@@ -91,53 +94,6 @@ data:
     {{ .Files.Get "scripts/opensearch/generate_security_config.sh" | nindent 4 }}
   generate_tls_cert.sh: |-
     {{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | nindent 4 }}
----
-{{- if .Values.openshift.enabled }}
-apiVersion: security.openshift.io/v1
-kind: SecurityContextConstraints
-metadata:
-  name: dremio-scc-opensearch-pre-install
-  annotations:
-    "helm.sh/hook": pre-install,pre-upgrade
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
-    "helm.sh/hook-weight": "-1"
-allowPrivilegedContainer: true
-allowHostDirVolumePlugin: true
-allowHostIPC: false
-allowHostNetwork: false
-allowHostPID: false
-allowHostPorts: false
-allowPrivilegeEscalation: true
-allowedCapabilities:
-  - SYS_ADMIN
-  - CHOWN
-  - DAC_OVERRIDE
-  - ALL
-defaultAddCapabilities: []
-# Switch to RunAsAny for fsGroup to avoid issues
-fsGroup:
-  type: RunAsAny
-readOnlyRootFilesystem: false
-requiredDropCapabilities: []
-# Switch to RunAsAny to avoid the MustRunAs UID requirement
-runAsUser:
-  type: RunAsAny
-seLinuxContext:
-  type: MustRunAs
-supplementalGroups:
-  type: RunAsAny
-users:
-- system:serviceaccount:{{ .Release.Namespace }}:dremio-opensearch-aux
-groups: []
-volumes:
-  - configMap
-  - downwardAPI
-  - emptyDir
-  - persistentVolumeClaim
-  - projected
-  - secret
-  - hostPath
-{{- end }}
 ---
 # OpenSearch security config generator job.
 apiVersion: batch/v1
@@ -220,6 +176,80 @@ spec:
                 "$COORDINATOR_SERVICE_ACCOUNT" \
                 "$ROLES_MAPPING_TEMPLATE_PATH"
       restartPolicy: OnFailure
+---
+{{- $keystoreSecret  := lookup "v1" "Secret" .Release.Namespace "opensearch-keystore-secret" }}
+{{- if not $keystoreSecret }}
+---
+# Job 1: Create keystore and populate it
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opensearch-keystore-creator
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+    "helm.sh/hook-weight": "-4"
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      serviceAccountName: dremio-opensearch-aux
+      {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
+      volumes:
+        - name: keystore-volume
+          emptyDir: {}
+        - name: config-volume
+          emptyDir: {}
+      initContainers:
+        - name: keystore-creator
+          image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
+          volumeMounts:
+            - name: keystore-volume
+              mountPath: /tmp/keystore
+            - name: config-volume
+              mountPath: /usr/share/opensearch/config
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              #!/usr/bin/env bash
+              set -euo pipefail
+
+              echo "Creating keystore..."
+              if [ ! -f /usr/share/opensearch/config/opensearch.keystore ]; then
+                /usr/share/opensearch/bin/opensearch-keystore create
+              fi
+              for i in /tmp/keystoreSecrets/*/*; do
+                if [ -e "$i" ]; then
+                  key=$(basename $i)
+                  echo "Adding file $i to keystore key $key"
+                  /usr/share/opensearch/bin/opensearch-keystore add-file "$key" "$i" --force
+                fi
+              done
+              cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
+      containers:
+        - name: keystore-to-configmap
+          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
+          volumeMounts:
+            - name: keystore-volume
+              mountPath: /tmp/keystore
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+
+              # Check if keystore file exists
+              if [ ! -f /tmp/keystore/opensearch.keystore ]; then
+                echo "Error: Keystore file not found"
+                exit 1
+              fi
+
+              # Create Secret
+              echo "Creating Secret"
+              kubectl create secret generic opensearch-keystore-secret -n {{ .Release.Namespace }} --from-file=/tmp/keystore/opensearch.keystore
+              echo "Secret created successfully"
+      restartPolicy: OnFailure
+{{- end }}
 ---
 {{- if not $.Values.opensearch.disableTlsCertGeneration }}
 # OpenSearch TLS certificate rotation.
@@ -419,9 +449,20 @@ spec:
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}
     serviceName: {{ .Values.opensearch.serviceName }}
     serviceAccount: {{ .Values.opensearch.serviceAccount }}
-    # This can be disabled to prevent privileged container, in that
-    # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
-    setVMMaxMapCount: true
+    setVMMaxMapCount: {{ .Values.opensearch.setVMMaxMapCount }}
+    {{- include "dremio.opensearch.securityContext" $ | nindent 4 }}
+    additionalVolumes:
+    - name: temp
+      path: /tmp
+      emptyDir: {}
+    - name: logsdir
+      path: /usr/share/opensearch/logs
+      emptyDir: {}
+    - name: keystore-volume
+      path: /usr/share/opensearch/config/opensearch.keystore
+      subPath: opensearch.keystore
+      secret:
+        secretName: opensearch-keystore-secret
     additionalConfig:
       # Change this manually, to trigger rolling restart on changes.
       # This value does not exist in the opensearch config.

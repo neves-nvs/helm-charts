@@ -98,3 +98,15 @@ labels:
   {{- toYaml $labels | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+
+{{/*
+Opensearch - SecurityContexts for opensearch pods.
+*/}}
+{{- define "dremio.opensearch.securityContext" -}}
+{{- $opensearchSecurityContext := $.Values.opensearch.securityContext -}}
+{{- if $opensearchSecurityContext -}}
+securityContext:
+  {{- toYaml $opensearchSecurityContext | nindent 2 }}
+{{- end -}}
+{{- end -}}

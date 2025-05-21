@@ -21,9 +21,6 @@
 imagePullSecrets: []
 writeLogsToFile: true
 
-openshift: 
-  enabled: false
-
 dremio:
   trialImagePullCredentials: ""
   license: ""
@@ -353,6 +350,21 @@ mongodb:
   tolerations: []
   priorityClassName: ~ # high-priority
   podDisruptionBudget: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 0
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    capabilities:
+      drop:
+        - ALL
   resources:
     requests:
       cpu: 2
@@ -426,6 +438,14 @@ opensearch:
   serviceName: "opensearch-cluster"
   serviceAccount: opensearch-cluster
   nodeSelector: {}
+  podSecurityContext: {}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
     tag: dremio-release-master-latest
@@ -434,6 +454,9 @@ opensearch:
   affinity: {}
   volumeSize: "100Gi"
   opensearchJavaOpts: "-XX:InitialRAMPercentage=70.0 -XX:MaxRAMPercentage=70.0"
+  # This can be disabled to prevent privileged container, in that
+  # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
+  setVMMaxMapCount: true
   resources:
     requests:
       memory: "16Gi"
@@ -524,3 +547,19 @@ telemetry:
       memory: "2Gi"
   extraEnvs: []
   nodeSelector: {}
+
+mongodbHooks:
+  podSecurityContext:
+    fsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    privileged: false
+    runAsGroup: 65534
+    runAsUser: 65534

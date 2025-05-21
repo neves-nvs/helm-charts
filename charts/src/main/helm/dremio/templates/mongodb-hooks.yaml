@@ -72,11 +72,7 @@ spec:
       serviceAccountName: {{ .Release.Name }}-mongodb-pre-delete
       restartPolicy: Never
       securityContext:
-        {{- if not .Values.openshift.enabled }}
-        fsGroup: 65534
-        {{- end }}
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml .Values.mongodbHooks.podSecurityContext | nindent 8 }}
       containers:
         - name: delete-mongodbcluster
           image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
@@ -102,17 +98,7 @@ spec:
               delete_and_wait perconaservermongodbbackups.psmdb.dremio.com && \
               delete_and_wait perconaservermongodbs.psmdb.dremio.com
           securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            {{- if not .Values.openshift.enabled }}
-            privileged: false
-            runAsGroup: 65534
-            runAsUser: 65534
-            {{- end }}
+            {{- toYaml .Values.mongodbHooks.containerSecurityContext | nindent 12 }}
           resources:
             limits:
               cpu: 100m

@@ -91,22 +91,9 @@ spec:
         {{- tpl (toYaml .Values.mongodb.podDisruptionBudget) . | nindent 8 }}
       {{- end }}
       podSecurityContext:
-        runAsNonRoot: true
-        {{ if not .Values.openshift.enabled -}}
-        runAsUser: 1001
-        runAsGroup: 1001
-        fsGroup: 0
-        {{ end -}}
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml .Values.mongodb.podSecurityContext | nindent 8 }}
       containerSecurityContext:
-        allowPrivilegeEscalation: false
-        privileged: false
-        readOnlyRootFilesystem: false
-        runAsNonRoot: true
-        capabilities:
-          drop:
-            - ALL
+        {{- toYaml .Values.mongodb.containerSecurityContext | nindent 8 }}
       volumeSpec:
         persistentVolumeClaim:
           {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
