@@ -69,6 +69,22 @@ opensearchOperator:
       - name: SKIP_INIT_CONTAINER
         value: "true"
 
+zookeeper:
+  podSecurityContext:
+    runAsUser: null
+    fsGroup: null
+    runAsNonRoot: true
+  containerSecurityContext:
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: null
+    runAsGroup: null
+    capabilities:
+      drop:
+        - ALL
+
 # OpenShift-specific additional YAML resources
 additionalYaml:
   - apiVersion: security.openshift.io/v1

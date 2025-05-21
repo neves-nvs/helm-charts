@@ -142,19 +142,23 @@ spec:
         volumeMounts:
         - name: datadir
           mountPath: /data
+        - name: confdir
+          mountPath: /conf
+        - name: logdir
+          mountPath: /logs
+        - name: datalogdir
+          mountPath: /datalog
         securityContext:
-          privileged: false
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: false
-          runAsNonRoot: true
-          runAsUser: 1000
-          runAsGroup: 1000
-          capabilities:
-            drop:
-              - ALL
+          {{- toYaml .Values.zookeeper.containerSecurityContext | nindent 10 }}
       securityContext:
-        runAsUser: 1000
-        fsGroup: 1000
+        {{- toYaml .Values.zookeeper.podSecurityContext | nindent 8 }}
+      volumes:
+      - name: confdir
+        emptyDir: {}
+      - name: logdir
+        emptyDir: {}
+      - name: datalogdir
+        emptyDir: {}
   volumeClaimTemplates:
   - metadata:
       name: datadir
