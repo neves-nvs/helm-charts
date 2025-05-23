@@ -38,24 +38,12 @@ spec:
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
       {{- include "dremio.catalog.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.catalog.tolerations" $ | nindent 6 }}
-      securityContext:
-        fsGroup: 10001
-        seccompProfile:
-          type: RuntimeDefault
+      {{- include "dremio.catalog.podSecurityContext" $ | nindent 6 }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalog.app.name" $ }}
-          securityContext:
-            runAsUser: 10000
-            runAsGroup: 10001
-            runAsNonRoot: true
-            privileged: false
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - ALL
+          {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           image: {{ $.Values.catalog.image.repository }}:{{ $.Values.catalog.image.tag }}
           imagePullPolicy: {{ $.Values.catalog.image.pullPolicy }}
           env:

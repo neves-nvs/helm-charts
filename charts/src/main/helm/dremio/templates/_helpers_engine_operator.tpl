@@ -126,15 +126,24 @@ tolerations:
 Engine Operator - Pod Security Context
 */}}
 {{- define "dremio.engine.operator.podSecurityContext" -}}
+{{- if $.Values.engine.operator.podSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.engine.operator.podSecurityContext | nindent 2 }}
+{{- else }}
 securityContext:
   fsGroup: 999
   fsGroupChangePolicy: OnRootMismatch
+{{- end }}
 {{- end -}}
 
 {{/*
 Engine Operator - Container Security Context
 */}}
 {{- define "dremio.engine.operator.containerSecurityContext" -}}
+{{- if $.Values.engine.operator.containerSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.engine.operator.containerSecurityContext | nindent 2 }}
+{{- else }}
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
@@ -147,4 +156,5 @@ securityContext:
   runAsUser: 999
   seccompProfile:
     type: RuntimeDefault
+{{- end }}
 {{- end -}}

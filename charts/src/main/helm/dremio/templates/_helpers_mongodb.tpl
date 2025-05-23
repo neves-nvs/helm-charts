@@ -103,16 +103,7 @@ Note: this template is tailored for Bitnami MongoDB Helm Chart.
         fi
         sleep 5
       done
-  securityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-      - ALL
-    privileged: false
-    readOnlyRootFilesystem: true
-    runAsNonRoot: true
-    runAsGroup: 65534
-    runAsUser: 65534
+  {{- include "dremio.mongodb.waitContainerSecurityContext" $ | nindent 2 }}
   resources:
     limits:
       cpu: 100m
@@ -195,5 +186,37 @@ MongoDB - Storage Class
 {{- if $mongodbStorageClass -}}
 storageClassName: {{ $mongodbStorageClass }}
 {{- end -}}
+{{- end -}}
+
+{{/*
+MongoDB - Wait Container Security Context
+*/}}
+{{- define "dremio.mongodb.waitContainerSecurityContext" -}}
+securityContext:
+  {{- if hasKey $.Values.mongodb "waitContainer" }}
+    {{- if $.Values.mongodb.waitContainer.securityContext }}
+  {{- toYaml $.Values.mongodb.waitContainer.securityContext | nindent 2 }}
+    {{- else }}
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  privileged: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsGroup: 65534
+  runAsUser: 65534
+    {{- end }}
+  {{- else }}
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  privileged: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsGroup: 65534
+  runAsUser: 65534
+  {{- end }}
 {{- end -}}
 

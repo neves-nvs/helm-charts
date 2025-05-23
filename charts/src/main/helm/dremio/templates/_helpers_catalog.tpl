@@ -266,3 +266,39 @@ Catalog - Pod Labels
 {{ toYaml $podLabels }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog - Pod Security Context
+*/}}
+{{- define "dremio.catalog.podSecurityContext" -}}
+{{- if $.Values.catalog.podSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.catalog.podSecurityContext | nindent 2 }}
+{{- else }}
+securityContext:
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog - Container Security Context
+*/}}
+{{- define "dremio.catalog.containerSecurityContext" -}}
+{{- if $.Values.catalog.containerSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.catalog.containerSecurityContext | nindent 2 }}
+{{- else }}
+securityContext:
+  runAsUser: 10000
+  runAsGroup: 10001
+  runAsNonRoot: true
+  privileged: false
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+{{- end -}}
+{{- end -}}

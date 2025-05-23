@@ -11,7 +11,55 @@ nats:
   natsBox:
     enabled: false
 
+podSecurityContext:
+  fsGroupChangePolicy: Always
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  privileged: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+dremio:
+  engine:
+    operator:
+      containerSecurityContext:
+        runAsUser: null
+        runAsGroup: null
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+
+catalog:
+  containerSecurityContext:
+    runAsUser: 10000
+    runAsGroup: 10001
+    runAsNonRoot: true
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  podSecurityContext:
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+
 mongodb:
+  waitContainer:
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
   podSecurityContext:
     runAsUser: null
     runAsGroup: null
@@ -49,7 +97,6 @@ mongodbOperator:
     runAsUser: null
     runAsGroup: null
     fsGroup: null
-    fsGroupChangePolicy: "OnRootMismatch"
 
 opensearch:
   setVMMaxMapCount: false

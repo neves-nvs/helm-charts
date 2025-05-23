@@ -29,12 +29,14 @@ spec:
       serviceAccountName: {{ .Values.catalogservices.serviceAccount }}
       {{- include "dremio.catalogservices.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.catalogservices.tolerations" $ | nindent 6 }}
+      {{- include "dremio.catalog.podSecurityContext" $ | nindent 6 }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalogservices.app.name" $ }}
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
           imagePullPolicy: {{ $.Values.catalogservices.image.pullPolicy }}
+          {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           resources:
             {{- .Values.catalogservices.resources | toYaml | nindent 12 }}
           ports:

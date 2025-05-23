@@ -247,23 +247,10 @@ data:
         spec:
           terminationGracePeriodSeconds: 10
           serviceAccountName: {{ .Values.engine.executor.serviceAccount }}
-          securityContext:
-            fsGroup: 999
-            fsGroupChangePolicy: OnRootMismatch
+          {{- include "dremio.podSecurityContext" $ | nindent 10 }}
           containers:
             - name: dremio-executor
-              securityContext:
-                allowPrivilegeEscalation: false
-                capabilities:
-                  drop:
-                    - ALL
-                privileged: false
-                readOnlyRootFilesystem: false
-                runAsGroup: 999
-                runAsNonRoot: true
-                runAsUser: 999
-                seccompProfile:
-                  type: RuntimeDefault
+              {{- include "dremio.containerSecurityContext" $ | nindent 14 }}
               image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
               imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
               resources:
@@ -332,18 +319,7 @@ data:
                   name: metrics
           initContainers:
           - name: wait-for-zookeeper
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop:
-                  - ALL
-              privileged: false
-              readOnlyRootFilesystem: false
-              runAsGroup: 999
-              runAsNonRoot: true
-              runAsUser: 999
-              seccompProfile:
-                type: RuntimeDefault
+            {{- include "dremio.containerSecurityContext" $ | nindent 14 }}
             image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
             imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
             command: [ "sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;" ]

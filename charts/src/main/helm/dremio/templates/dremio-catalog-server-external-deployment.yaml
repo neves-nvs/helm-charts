@@ -40,26 +40,14 @@ spec:
       serviceAccountName: {{ .Values.catalog.serviceAccount }}
       {{- include "dremio.catalog.externalAccess.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.catalog.externalAccess.tolerations" $ | nindent 6 }}
-      securityContext:
-        fsGroup: 10001
-        seccompProfile:
-          type: RuntimeDefault
+      {{- include "dremio.catalog.podSecurityContext" $ | nindent 6 }}
       initContainers:
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalog.app.name" $ }}-external
-          securityContext:
-            runAsUser: 10000
-            runAsGroup: 10001
-            runAsNonRoot: true
-            privileged: false
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - ALL
           image: {{ $.Values.catalog.externalAccess.image.repository }}:{{ $.Values.catalog.externalAccess.image.tag }}
           imagePullPolicy: {{ $.Values.catalog.externalAccess.image.pullPolicy }}
+          {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           env:
             - name: polaris.backend.name
               value: "MongoDb"

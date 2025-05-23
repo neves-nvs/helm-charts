@@ -24,15 +24,24 @@ imagePullSecrets:
 Shared - Pod Security Context
 */}}
 {{- define "dremio.podSecurityContext" -}}
+{{- if $.Values.podSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.podSecurityContext | nindent 2 }}
+{{- else }}
 securityContext:
   fsGroup: 999
   fsGroupChangePolicy: OnRootMismatch
+{{- end }}
 {{- end -}}
 
 {{/*
 Shared - Container Security Context
 */}}
 {{- define "dremio.containerSecurityContext" -}}
+{{- if $.Values.containerSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
+{{- else }}
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
@@ -45,6 +54,7 @@ securityContext:
   runAsUser: 999
   seccompProfile:
     type: RuntimeDefault
+{{- end -}}
 {{- end -}}
 
 {{/*
