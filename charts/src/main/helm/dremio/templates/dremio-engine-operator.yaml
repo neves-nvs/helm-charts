@@ -319,7 +319,7 @@ data:
                   name: metrics
           initContainers:
           - name: wait-for-zookeeper
-            {{- include "dremio.containerSecurityContext" $ | nindent 14 }}
+            {{- include "dremio.containerSecurityContext" $ | nindent 12 }}
             image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
             imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
             command: [ "sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;" ]

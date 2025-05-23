@@ -68,7 +68,6 @@ mongodb+srv://{{ include "dremio.mongodb.cluster" . }}-rs0.{{ .Release.Namespace
 {{/*
 MongoDB - Wait for MongoDB Init Container
 Note: a Volume named "temp-dir" must be declared in the parent Pod template.
-Note: this template is tailored for Bitnami MongoDB Helm Chart.
 */}}
 {{- define "dremio.mongodb.waitForMongoInitContainer" -}}
 - name: wait-for-mongo
