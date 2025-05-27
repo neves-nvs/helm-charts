@@ -8,7 +8,7 @@ Opensearch - Storage Class
 {{- define "dremio.opensearch.storageClass" -}}
 {{- $opensearchStorageClass := coalesce $.Values.opensearch.storageClass $.Values.storageClass -}}
 {{- if $opensearchStorageClass -}}
-storageClassName: {{ $opensearchStorageClass }}
+storageClass: {{ $opensearchStorageClass }}
 {{- end -}}
 {{- end -}}
 
