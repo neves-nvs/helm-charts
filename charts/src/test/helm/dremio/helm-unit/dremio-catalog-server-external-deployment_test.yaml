@@ -171,3 +171,75 @@ tests:
           content:
             name: foo
             value: bar
+  # Tests for copy run scripts init container helper
+  - it: should include copy run scripts init container with default values
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: copy-run-scripts
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: quay.io/dremio/dremio-catalog-server:26.0.0
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+      - equal:
+          path: spec.template.spec.initContainers[0].command
+          value: ["sh", "-c", "cp /opt/jboss/container/java/run/* /mnt/rundir"]
+      - equal:
+          path: spec.template.spec.initContainers[0].resources.limits.cpu
+          value: 100m
+      - equal:
+          path: spec.template.spec.initContainers[0].resources.limits.memory
+          value: 200Mi
+      - equal:
+          path: spec.template.spec.initContainers[0].resources.requests.cpu
+          value: 100m
+      - equal:
+          path: spec.template.spec.initContainers[0].resources.requests.memory
+          value: 200Mi
+      - contains:
+          path: spec.template.spec.initContainers[0].volumeMounts
+          content:
+            name: run-scripts
+            mountPath: /mnt/rundir
+  - it: should use custom catalog image configuration for copy run scripts init container
+    set:
+      catalog:
+        image:
+          repository: custom-catalog-repo
+          tag: custom-tag
+          pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: copy-run-scripts
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-catalog-repo:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+  - it: should include default security context for copy run scripts init container
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 10000
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsGroup
+          value: 10001
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.privileged
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.capabilities.drop[0]
+          value: ALL

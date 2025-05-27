@@ -27,16 +27,24 @@ containerSecurityContext:
 
 engine:
   operator:
-    podSecurityContext: {}
+    podSecurityContext:
+      fsGroupChangePolicy: Always
     containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      privileged: false
+      readOnlyRootFilesystem: false
       runAsNonRoot: true
       seccompProfile:
         type: RuntimeDefault
 
+
 catalog:
   containerSecurityContext:
-    runAsUser: 10000
-    runAsGroup: 10001
+    runAsUser: null
+    runAsGroup: null
     runAsNonRoot: true
     privileged: false
     allowPrivilegeEscalation: false
@@ -45,7 +53,7 @@ catalog:
       drop:
         - ALL
   podSecurityContext:
-    fsGroup: 10001
+    fsGroup: null
     seccompProfile:
       type: RuntimeDefault
 
@@ -130,171 +138,3 @@ zookeeper:
     capabilities:
       drop:
         - ALL
-
-# OpenShift-specific additional YAML resources
-additionalYaml:
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-anyuid
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:anyuid
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-hostaccess
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:hostaccess
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-hostmount-anyuid
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:hostmount-anyuid
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-hostnetwork
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:hostnetwork
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-hostnetwork-v2
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:hostnetwork-v2
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-machine-api-termination-handler
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:machine-api-termination-handler
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-node-exporter
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:node-exporter
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-nonroot
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:nonroot
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-nonroot-v2
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:nonroot-v2
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-pcap-dedicated-admins
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:pcap-dedicated-admins
-- apiVersion: rbac.authorization.k8s.io/v1
-  kind: RoleBinding
-  metadata:
-    name: allow-dremio-catalog-accounts-to-use-privileged
-  subjects:
-    - kind: ServiceAccount
-      name: dremio-catalog-server
-      namespace: dremio
-    - kind: ServiceAccount
-      name: dremio-catalog-services
-      namespace: dremio
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:openshift:scc:privileged
