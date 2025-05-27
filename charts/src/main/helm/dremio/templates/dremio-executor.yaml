@@ -76,10 +76,10 @@ spec:
             {{- include "dremio.catalog.java.options" $ | nindent 12 }}
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=false
-            -Dservices.coordinator.master.enabled=false
+            {{- include "dremio.masterless.javaOptions" $ | nindent 12 }}
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=true
-            -Dservices.conduit.port=45679
+            -Dservices.conduit.port={{ include "dremio.conduit.port" $ }}
             -Dservices.node-tag={{ $engineName }}
             -XX:ActiveProcessorCount={{ include "dremio.executor.activeProcessorCount" (list $ $engineName) }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
@@ -95,7 +95,7 @@ spec:
         ports:
         - containerPort: 45678
           name: server-fabric
-        - containerPort: 45679
+        - containerPort: {{ include "dremio.conduit.port" $ }}
           name: server-conduit
         - containerPort: 9010
           name: metrics
