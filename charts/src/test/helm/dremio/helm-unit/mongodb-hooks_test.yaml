@@ -39,6 +39,70 @@ tests:
           value: "-10"
         documentIndex: 0
 
+  - it: should include custom serviceAccountAnnotations when configured
+    set:
+      mongodbHooks:
+        serviceAccountAnnotations:
+          eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/my-role"
+          example.com/custom-annotation: "custom-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-10"
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["eks.amazonaws.com/role-arn"]
+          value: "arn:aws:iam::123456789012:role/my-role"
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["example.com/custom-annotation"]
+          value: "custom-value"
+        documentIndex: 0
+
+  - it: should include single custom serviceAccountAnnotation when configured
+    set:
+      mongodbHooks:
+        serviceAccountAnnotations:
+          eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/my-role"
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["eks.amazonaws.com/role-arn"]
+          value: "arn:aws:iam::123456789012:role/my-role"
+        documentIndex: 0
+
+  - it: should only have helm hook annotations when serviceAccountAnnotations is empty
+    set:
+      mongodbHooks:
+        serviceAccountAnnotations: {}
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-10"
+        documentIndex: 0
+      - notExists:
+          path: metadata.annotations["eks.amazonaws.com/role-arn"]
+        documentIndex: 0
+
   - it: should create role for pre-delete hook
     asserts:
       - isKind:

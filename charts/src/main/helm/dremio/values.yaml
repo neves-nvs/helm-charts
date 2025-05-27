@@ -64,6 +64,7 @@ coordinator:
   count: 0
   volumeSize: 512Gi
   serviceAccount: dremio-coordinator
+  serviceAccountAnnotations: {}
   autoUpgrade: true
   kvstore:
     type: "RocksDB"
@@ -209,8 +210,10 @@ engine:
       tag: 26.0.0
       pullPolicy: IfNotPresent
     serviceAccount: dremio-engine-operator
+    serviceAccountAnnotations: {}
   executor:
     serviceAccount: dremio-engine-executor
+    serviceAccountAnnotations: {}
 
 zookeeper:
   image:
@@ -284,6 +287,7 @@ catalog:
     pullPolicy: IfNotPresent
   replicas: 1
   serviceAccount: dremio-catalog-server
+  serviceAccountAnnotations: {}
   nodeSelector: {}
   extraEnv: []
   extraVolumeMounts: []
@@ -341,6 +345,7 @@ catalogservices:
     tag: 26.0.0
     pullPolicy: IfNotPresent
   serviceAccount: dremio-catalog-services
+  serviceAccountAnnotations: {}
   replicas: 1
   resources:
     requests:
@@ -361,6 +366,7 @@ mongodb:
       tag: 0.44.0
       pullPolicy: IfNotPresent
   serviceAccount: dremio-mongodb
+  serviceAccountAnnotations: {}
   replicaCount: 3
   labels: {}
   annotations: {}
@@ -447,6 +453,7 @@ opensearchOperator:
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
+    annotations: {}
   kubeRbacProxy:
     image:
       repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
@@ -457,6 +464,7 @@ opensearch:
   clusterName: "opensearch-cluster"
   serviceName: "opensearch-cluster"
   serviceAccount: opensearch-cluster
+  serviceAccountAnnotations: {}
   nodeSelector: {}
   podSecurityContext: {}
   securityContext:
@@ -504,6 +512,7 @@ opensearch:
       repository: quay.io/dremio/dremio-search-init
       tag: 26.0.0-040125
     nodeSelector: {}
+    serviceAccountAnnotations: {}
   enableHttpBasicAuth: true
 
 nats:
@@ -567,8 +576,11 @@ telemetry:
       memory: "2Gi"
   extraEnvs: []
   nodeSelector: {}
+  clusterId:
+    serviceAccountAnnotations: {}
 
 mongodbHooks:
+  serviceAccountAnnotations: {}
   podSecurityContext:
     fsGroup: 65534
     seccompProfile:

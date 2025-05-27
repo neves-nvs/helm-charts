@@ -7,6 +7,10 @@ kind: ServiceAccount
 metadata:
   name: {{ .Values.mongodb.serviceAccount }}
   namespace: {{ .Release.Namespace }}
+  {{- with .Values.mongodb.serviceAccountAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 {{- include "dremio.imagePullSecrets" $ }}
 ---
 {{- if not ( lookup "v1" "Secret" .Release.Namespace ( include "dremio.mongodb.userSecret" . ) ) }}

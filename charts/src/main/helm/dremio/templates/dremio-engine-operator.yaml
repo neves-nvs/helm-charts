@@ -9,6 +9,10 @@ metadata:
   labels:
     app: engine-operator
   name: {{ .Values.engine.operator.serviceAccount }}
+  {{- with .Values.engine.operator.serviceAccountAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 {{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: "apps/v1"
@@ -215,7 +219,11 @@ metadata:
   labels:
     app: engine-executor
   name: {{ .Values.engine.executor.serviceAccount }}
-  {{- include "dremio.imagePullSecrets" $ }}
+  {{- with .Values.engine.executor.serviceAccountAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- include "dremio.imagePullSecrets" $ }}
 ---
 apiVersion: v1
 kind: ConfigMap
