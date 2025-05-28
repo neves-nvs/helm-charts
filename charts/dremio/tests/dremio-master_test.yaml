@@ -1,0 +1,116 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Master Tests
+templates:
+  - dremio-configmap.yaml
+  - dremio-master.yaml
+set:
+  distStorage.type: gcp
+  distStorage.gcp.bucketName: "test"
+tests:
+  - it: should use default init container image
+    template: dremio-master.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: quay.io/dremio/busybox:1.37.0-glibc
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+      - equal:
+          path: spec.template.spec.initContainers[1].image
+          value: quay.io/dremio/busybox:1.37.0-glibc
+      - equal:
+          path: spec.template.spec.initContainers[1].imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom init container image
+    template: dremio-master.yaml
+    set:
+      busyBox:
+        image:
+          repository: custom-image
+          tag: custom-tag
+          pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+      - equal:
+          path: spec.template.spec.initContainers[1].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[1].imagePullPolicy
+          value: Always
+  - it: catalogservices should be excluded when feature is disabled (JVM options excluded)
+    template: dremio-master.yaml
+    set:
+      catalogservices:
+        enabled: false
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
+  - it: JVM options for catalogservices should be included by default
+    template: dremio-master.yaml
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
+  - it: should not set storageClassName for logs when no storageClass is defined
+    template: dremio-master.yaml
+    asserts:
+      - isNull:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+
+  - it: should use coordinator.logStorageClass when defined
+    template: dremio-master.yaml
+    set:
+      coordinator.logStorageClass: coordinator-log-storage-class
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: coordinator-log-storage-class
+
+  - it: should use logStorageClass when coordinator.logStorageClass is not defined
+    template: dremio-master.yaml
+    set:
+      logStorageClass: global-log-storage-class
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: global-log-storage-class
+
+  - it: should use storageClass when coordinator.logStorageClass and logStorageClass are not defined
+    template: dremio-master.yaml
+    set:
+      storageClass: global-storage-class
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: global-storage-class
+
+  - it: should prioritize coordinator.logStorageClass over logStorageClass and storageClass
+    template: dremio-master.yaml
+    set:
+      coordinator.logStorageClass: coordinator-log-storage-class
+      logStorageClass: global-log-storage-class
+      storageClass: global-storage-class
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: coordinator-log-storage-class
+
+  - it: should prioritize logStorageClass over storageClass
+    template: dremio-master.yaml
+    set:
+      logStorageClass: global-log-storage-class
+      storageClass: global-storage-class
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: global-log-storage-class

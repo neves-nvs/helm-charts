@@ -1,0 +1,272 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Executor Tests
+templates:
+  - dremio-executor.yaml
+  - dremio-configmap.yaml
+set:
+  distStorage.type: gcp
+  distStorage.gcp.bucketName: "test"
+  executor.engines: ["default"]
+tests:
+  - it: default engine should render
+    template: dremio-executor.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: dremio-executor
+      - isKind:
+          of: StatefulSet
+  - it: should include extra environment variables set at the root level in values.yaml
+    template: dremio-executor.yaml
+    set:
+      extraEnvs:
+        - name: TEST_VARIABLE_1
+          value: test_value
+        - name: TEST_VARIABLE_2
+          value: test_value
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TEST_VARIABLE_1
+            value: test_value
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TEST_VARIABLE_2
+            value: test_value
+  - it: environment variables set at executor.extraEnvs should take
+      precedence over environment variables set at root level
+    template: dremio-executor.yaml
+    set:
+      extraEnvs:
+        - name: TEST_ROOT_VARIABLE_1
+          value: test_value
+        - name: TEST_ROOT_VARIABLE_2
+          value: test_value
+      executor:
+        extraEnvs:
+          - name: TEST_EXECUTOR_VARIABLE_1
+            value: test_value
+          - name: TEST_EXECUTOR_VARIABLE_2
+            value: test_value
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            - name: TEST_ROOT_VARIABLE_1
+              value: test_value
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            - name: TEST_ROOT_VARIABLE_2
+              value: test_value
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TEST_EXECUTOR_VARIABLE_1
+            value: test_value
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TEST_EXECUTOR_VARIABLE_2
+            value: test_value
+  - it: environment variable names cannot begin with 'DREMIO_'
+    template: dremio-executor.yaml
+    set:
+      executor:
+        extraEnvs:
+          - name: DREMIO_TEST
+            value: test_value
+    asserts:
+      - failedTemplate:
+          errorMessage: "Environment variables cannot begin with DREMIO"
+  - it: environment variable names can contain 'DREMIO'
+    template: dremio-executor.yaml
+    set:
+      executor:
+        extraEnvs:
+          - name: TEST_DREMIO
+            value: test_value
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TEST_DREMIO
+            value: test_value
+  - it: should write logs to file by default
+    template: dremio-executor.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_TO_CONSOLE
+              value: "0"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+            value: /opt/dremio/log
+  - it: should write logs to file when global writeLogsToFile is true
+    template: dremio-executor.yaml
+    set:
+      writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_TO_CONSOLE
+              value: "0"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+            value: /opt/dremio/log
+  - it: should not write logs to file when global writeLogsToFile is false
+    template: dremio-executor.yaml
+    set:
+      writeLogsToFile: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_TO_CONSOLE
+              value: "1"
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+  - it: should not write logs to file when executor writeLogsToFile is false
+    template: dremio-executor.yaml
+    set:
+      writeLogsToFile: true
+      executor:
+        writeLogsToFile: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_TO_CONSOLE
+              value: "1"
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+  - it: should write logs to file when executor writeLogsToFile is true
+    template: dremio-executor.yaml
+    set:
+      writeLogsToFile: false
+      executor:
+        writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_DIR
+              value: /opt/dremio/log
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+              name: DREMIO_LOG_TO_CONSOLE
+              value: "0"
+  - it: should use default init container image
+    template: dremio-executor.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: quay.io/dremio/busybox:1.37.0-glibc
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom init container image
+    template: dremio-executor.yaml
+    set:
+      busyBox:
+        image:
+          repository: custom-image
+          tag: custom-tag
+          pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-image:custom-tag
+      - equal:
+          path: spec.template.spec.initContainers[0].imagePullPolicy
+          value: Always
+  - it: catalogservices should be excluded when feature is disabled (JVM options excluded)
+    template: dremio-executor.yaml
+    set:
+      catalogservices:
+        enabled: false
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
+  - it: JVM options for catalogservices should be included by default
+    template: dremio-executor.yaml
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: dremiocatalog*
+  - it: "should create multiple engines with different resource configurations"
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["default", "high-capacity"]
+        engineOverride:
+          high-capacity:
+            resources:
+              requests:
+                cpu: 32
+                memory: 128Gi
+              limits:
+                cpu: 32
+                memory: 128Gi
+        resources:
+          requests:
+            cpu: 16
+            memory: 64Gi
+          limits:
+            memory: 64Gi
+    asserts:
+      # Check that we have two executor StatefulSet documents
+      - hasDocuments:
+          count: 2
+          selector:
+            kind: StatefulSet
+      # Verify default engine gets default resources
+      - documentIndex: 0
+        equal:
+          path: metadata.name
+          value: dremio-executor
+      - documentIndex: 0
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 16
+      - documentIndex: 0
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.memory
+          value: 64Gi
+      
+      # Verify high-capacity engine gets overridden resources
+      - documentIndex: 1
+        equal:
+          path: metadata.name
+          value: dremio-executor-high-capacity
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 32
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.memory
+          value: 128Gi
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: 32
