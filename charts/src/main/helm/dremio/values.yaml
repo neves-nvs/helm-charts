@@ -520,6 +520,14 @@ opensearch:
 
 nats:
   enabled: true
+  # The topologySpreadConstraints ensures NATS pods are distributed evenly across nodes
+  # maxSkew: 1 means the difference between nodes with most and least pods can't exceed 1
+  # whenUnsatisfiable: DoNotSchedule prevents pod scheduling if constraint can't be met
+  podTemplate:
+    topologySpreadConstraints:
+      kubernetes.io/hostname:
+        maxSkew: 1
+        whenUnsatisfiable: DoNotSchedule
   config:
     jetstream:
       enabled: true
