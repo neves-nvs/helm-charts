@@ -1,0 +1,226 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+# Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
+devMode: true
+
+busyBox:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio-extra/busybox
+    tag: 1.37.0-glibc
+    pullPolicy: IfNotPresent
+
+# To use in minikube:
+#   - Set up environment for using minikube docker daemon:
+#     eval $(minikube docker-env)
+#   - Configure docker credentials helper:
+#     gcloud auth login
+#     gcloud auth configure-docker
+#   - Pull/build desired image, for example:
+#     docker pull us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee:dremio-release-releases-26.0.0-194
+#   Now, the image is available for use in minikube.
+dremio:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
+    tag: dremio-release-releases-26.0.0-194
+    pullPolicy: IfNotPresent
+
+coordinator:
+  volumeSize: 2Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: "4100Mi"
+    limits:
+      memory: "4100Mi"
+
+executor:
+  engines: ["default"]
+  volumeSize: 500Mi
+  resources:
+    requests:
+      cpu: 200m
+      memory: "4100Mi"
+    limits:
+      memory: "4100Mi"
+  count: 1
+
+engine:
+  operator:
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
+      tag: dremio-release-master-12590
+  options:
+    sizes:
+      - name: 2XSmall
+        cpuScaleFactor: 0.1
+        pods: 1
+        memory: 4Gi
+  extraVolumes:
+    - name: google-cloud-credentials
+      secret:
+        secretName: google-cloud-credentials
+  extraVolumeMounts:
+    - name: google-cloud-credentials
+      mountPath: /var/secrets/google
+      readOnly: true
+
+
+zookeeper:
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "500Mi"
+    limits:
+      memory: "500Mi"
+  count: 1
+
+distStorage:
+  type: "gcp"
+  # Run with this command:
+  #   helm install dremio \
+  #     -n dremio \
+  #     -f values.yaml \
+  #     -f ../../../test/helm/dremio/values-minikube.yaml \
+  #     --set distStorage.gcp.bucketName=<bucket-name> .
+  gcp:
+    bucketName: "<your-bucket-name>"
+
+extraVolumes:
+  - name: google-cloud-credentials
+    secret:
+      # Pre-requisite: secret in the release namespace.
+      #   kubectl create secret generic google-cloud-credentials \
+      #   -n dremio \
+      #   --from-file=key.json=$HOME/.config/gcloud/application_default_credentials.json
+      secretName: google-cloud-credentials
+
+extraVolumeMounts:
+  - name: google-cloud-credentials
+    mountPath: /var/secrets/google
+    readOnly: true
+
+extraEnvs:
+  - name: GOOGLE_APPLICATION_CREDENTIALS
+    value: /var/secrets/google/key.json
+
+opensearchOperator:
+  manager:
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
+      tag: 2.7.0-dremio-20250401092400-0f5e57b
+
+# To update security configuration after the cluster is started, follow below steps. This example is for admin password.
+#  1. Reinstall helm chart ot make new security config available in opensearch pod
+#  2. Get admin cert: kubectl get secret opensearch-tls-certs-admin -oyaml
+#  3. Decode cert and key: echo "<CONTENTS of tls.crt>" | base64 -d
+#  4. Login to pod: kubectl exec -it pod/opensearch-cluster-nodes-0 -- /bin/bash
+#  5. Store decoded crt and key files:
+#      cat > tls.crt <<EOL
+#      <DECODED tls.crt>
+#      EOL
+#     Repeat for tls.key
+#  6. Generate hash of a new admin password: ./plugins/opensearch-security/tools/hash.sh
+#  7. Update config/opensearch-security/internal_users.yml to use new hash for admin. Hint: sed is useful.
+#  8. Run below to update the password:
+#     plugins/opensearch-security/tools/securityadmin.sh -cd config/opensearch-security/ -icl -nhnv -arc -cert tls.crt -key tls.key -cacert ./config/tls-http/ca.crt
+# More info: https://opensearch.org/docs/latest/security/configuration/security-admin/
+#       and: https://code.dblock.org/2023/08/08/changing-the-default-admin-password-in-opensearch.html
+#
+# To use custom TLS certs.
+#  1. Define env vars.
+#     DOMAIN_NAMES=opensearch-cluster.default.svc.cluster.local
+#     TLS_CERTS_SECRET_NAME=opensearch-tls-certs
+#  2. Generate certs and store them in the secrets.
+#     charts/src/main/helm/dremio/scripts/opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
+#  3. Disable automatic generation of certs.
+#     opensearch.disableTlsCertGeneration: true
+#  4. Helm install dremio.
+opensearch:
+  enabled: true
+
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
+    tag: dremio-release-master-latest
+
+  preInstallJob:
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
+      tag: dremio-release-master-latest
+
+  enableHttpBasicAuth: true
+  opensearchJavaOpts: "-Xms2048m -Xmx2048m"
+  resources:
+    requests:
+      memory: "3Gi"
+      cpu: "500m"
+    limits:
+      memory: "3Gi"
+      cpu: "500m"
+
+catalog:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server
+    tag: latest
+  resources:
+    requests:
+      cpu: "0.5"
+      memory: "400Mi"
+    limits:
+      cpu: "0.5"
+      memory: "400Mi"
+  externalAccess:
+    enabled: true
+    image:
+      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server-external
+      tag: latest
+    replicas: 1
+    serviceType: ClusterIP
+
+catalogservices:
+  enabled: true
+  #logLevel: INFO
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-services-server
+    tag: latest
+  resources:
+    requests:
+      cpu: "0.5"
+      memory: "400Mi"
+      ephemeral-storage: "50Mi"
+    limits:
+      cpu: "0.5"
+      memory: "400Mi"
+      ephemeral-storage: "50Mi"
+
+mongodb:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: "0.5"
+      memory: "400Mi"
+      ephemeral-storage: "50Mi"
+    limits:
+      cpu: "0.5"
+      memory: "400Mi"
+      ephemeral-storage: "50Mi"
+  persistence:
+    size: 500Mi
+
+mongodbOperator:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator
+
+nats:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "400Mi"
+      ephemeral-storage: "50Mi"
+    limits:
+      cpu: "750m"
+      memory: "400Mi"
+      ephemeral-storage: "2Gi"

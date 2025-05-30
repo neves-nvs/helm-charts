@@ -1,0 +1,147 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Dremio Admin Tests
+templates:
+  - dremio-admin.yaml
+set:
+  distStorage.type: gcp
+tests:
+  - it: should not include extra volumes and volume mounts by default
+    set:
+      DremioAdmin: true
+    asserts:
+      - notContains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: extra-volume
+      - notContains:
+          path: spec.volumes
+          content:
+            name: extra-volume
+
+  - it: should include extra volumes and volume mounts when configured
+    set:
+      DremioAdmin: true
+      coordinator:
+        extraVolumes:
+          - name: extra-volume
+            emptyDir: {}
+        extraVolumeMounts:
+          - name: extra-volume
+            mountPath: /extra
+            readOnly: false
+    asserts:
+      - contains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: extra-volume
+            mountPath: /extra
+            readOnly: false
+      - contains:
+          path: spec.volumes
+          content:
+            name: extra-volume
+            emptyDir: {}
+
+  - it: should include multiple extra volumes and volume mounts
+    set:
+      DremioAdmin: true
+      coordinator:
+        extraVolumes:
+          - name: config-volume
+            configMap:
+              name: my-config
+          - name: secret-volume
+            secret:
+              secretName: my-secret
+        extraVolumeMounts:
+          - name: config-volume
+            mountPath: /etc/config
+            readOnly: true
+          - name: secret-volume
+            mountPath: /etc/secrets
+            readOnly: true
+    asserts:
+      - contains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: config-volume
+            mountPath: /etc/config
+            readOnly: true
+      - contains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: secret-volume
+            mountPath: /etc/secrets
+            readOnly: true
+      - contains:
+          path: spec.volumes
+          content:
+            name: config-volume
+            configMap:
+              name: my-config
+      - contains:
+          path: spec.volumes
+          content:
+            name: secret-volume
+            secret:
+              secretName: my-secret
+
+  - it: should inherit extraVolumes from root level when coordinator level not set
+    set:
+      DremioAdmin: true
+      extraVolumes:
+        - name: root-volume
+          emptyDir: {}
+      extraVolumeMounts:
+        - name: root-volume
+          mountPath: /root-mount
+    asserts:
+      - contains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: root-volume
+            mountPath: /root-mount
+      - contains:
+          path: spec.volumes
+          content:
+            name: root-volume
+            emptyDir: {}
+
+  - it: should prioritize coordinator extraVolumes over root level
+    set:
+      DremioAdmin: true
+      extraVolumes:
+        - name: root-volume
+          emptyDir: {}
+      extraVolumeMounts:
+        - name: root-volume
+          mountPath: /root-mount
+      coordinator:
+        extraVolumes:
+          - name: coordinator-volume
+            emptyDir: {}
+        extraVolumeMounts:
+          - name: coordinator-volume
+            mountPath: /coordinator-mount
+    asserts:
+      - contains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: coordinator-volume
+            mountPath: /coordinator-mount
+      - contains:
+          path: spec.volumes
+          content:
+            name: coordinator-volume
+            emptyDir: {}
+      - notContains:
+          path: spec.containers[0].volumeMounts
+          content:
+            name: root-volume
+      - notContains:
+          path: spec.volumes
+          content:
+            name: root-volume
