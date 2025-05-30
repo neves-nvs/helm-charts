@@ -416,6 +416,12 @@ kind: OpenSearchCluster
 metadata:
   name: {{ .Values.opensearch.clusterName }}
 spec:
+  initHelper:
+    image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
+    imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
+    resources:
+      {{- $.Values.initResources | toYaml | nindent 6 }}
+
   security:
     config:
       # Secret with username and password that is copied by the operator to another secret

@@ -132,3 +132,74 @@ tests:
       - equal:
           path: spec.nodePools[0].persistence.pvc.storageClassName
           value: opensearch-storage-class
+  - it: should use default busyBox image for initHelper
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.initHelper.image
+          value: quay.io/dremio/busybox:1.37.0-glibc
+      - equal:
+          path: spec.initHelper.imagePullPolicy
+          value: IfNotPresent
+  - it: should use custom busyBox image for initHelper
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      busyBox:
+        image:
+          repository: custom-busybox
+          tag: custom-tag
+          pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.initHelper.image
+          value: custom-busybox:custom-tag
+      - equal:
+          path: spec.initHelper.imagePullPolicy
+          value: Always
+  - it: should use default initResources for initHelper
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.initHelper.resources.requests.cpu
+          value: 10m
+      - equal:
+          path: spec.initHelper.resources.requests.memory
+          value: 10Mi
+      - equal:
+          path: spec.initHelper.resources.limits.cpu
+          value: 2000m
+      - equal:
+          path: spec.initHelper.resources.limits.memory
+          value: 512Mi
+  - it: should use custom initResources for initHelper
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      initResources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+    asserts:
+      - equal:
+          path: spec.initHelper.resources.requests.cpu
+          value: 100m
+      - equal:
+          path: spec.initHelper.resources.requests.memory
+          value: 64Mi
+      - equal:
+          path: spec.initHelper.resources.limits.cpu
+          value: 200m
+      - equal:
+          path: spec.initHelper.resources.limits.memory
+          value: 256Mi
+
