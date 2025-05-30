@@ -109,6 +109,8 @@ executor:
   serviceAccount: dremio-executor
   cloudCache:
     enabled: false
+    quota:
+      fs_pct: 70
     volumes:
       - size: 100Gi
 
