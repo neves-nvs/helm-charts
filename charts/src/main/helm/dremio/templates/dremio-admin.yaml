@@ -34,6 +34,7 @@ spec:
       mountPath: /opt/dremio/conf
     - name: dremio-license
       mountPath: /opt/dremio/license
+    {{- include "dremio.coordinator.extraVolumeMounts" $ | nindent 4 }}
     env:
       - name: DREMIO_HELM_VERSION
         value: "{{ .Chart.Version }}"
@@ -57,4 +58,5 @@ spec:
       items:
         - key: license
           path: key
+  {{- include "dremio.coordinator.extraVolumes" $ | nindent 2 }}
 {{- end -}}
