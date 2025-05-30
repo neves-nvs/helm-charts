@@ -109,7 +109,7 @@ tests:
       opensearch.storageClass: opensearch-storage-class
     asserts:
       - equal:
-          path: spec.nodePools[0].persistence.pvc.storageClassName
+          path: spec.nodePools[0].persistence.pvc.storageClass
           value: opensearch-storage-class
   - it: should use global storage class when opensearch storage class is not specified
     documentSelector:
@@ -119,7 +119,7 @@ tests:
       storageClass: global-storage-class
     asserts:
       - equal:
-          path: spec.nodePools[0].persistence.pvc.storageClassName
+          path: spec.nodePools[0].persistence.pvc.storageClass
           value: global-storage-class
   - it: should prioritize opensearch storage class over global storage class
     documentSelector:
@@ -130,7 +130,7 @@ tests:
       opensearch.storageClass: opensearch-storage-class
     asserts:
       - equal:
-          path: spec.nodePools[0].persistence.pvc.storageClassName
+          path: spec.nodePools[0].persistence.pvc.storageClass
           value: opensearch-storage-class
   - it: should use default busyBox image for initHelper
     documentSelector:
