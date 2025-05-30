@@ -219,13 +219,6 @@ spec:
               if [ ! -f /usr/share/opensearch/config/opensearch.keystore ]; then
                 /usr/share/opensearch/bin/opensearch-keystore create
               fi
-              for i in /tmp/keystoreSecrets/*/*; do
-                if [ -e "$i" ]; then
-                  key=$(basename $i)
-                  echo "Adding file $i to keystore key $key"
-                  /usr/share/opensearch/bin/opensearch-keystore add-file "$key" "$i" --force
-                fi
-              done
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
       containers:
         - name: keystore-to-configmap

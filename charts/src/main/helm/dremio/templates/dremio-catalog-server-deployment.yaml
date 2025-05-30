@@ -40,6 +40,7 @@ spec:
       {{- include "dremio.catalog.tolerations" $ | nindent 6 }}
       {{- include "dremio.catalog.podSecurityContext" $ | nindent 6 }}
       initContainers:
+        {{- include "dremio.catalog.copyRunScriptsInitContainer" . | nindent 8 }}
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalog.app.name" $ }}
@@ -81,6 +82,8 @@ spec:
             {{- end }}
             {{- include "dremio.catalog.storage.env" $ | nindent 12 }}
           volumeMounts:
+            - name: run-scripts
+              mountPath: /opt/jboss/container/java/run
             - name: temp-dir
               mountPath: /tmp
               readOnly: false
@@ -126,6 +129,8 @@ spec:
           resources:
             {{- tpl (toYaml .Values.catalog.resources) . | nindent 12 }}
       volumes:
+        - name: run-scripts
+          emptyDir: {}
         - name: temp-dir
           emptyDir: {}
         {{- if .Values.catalog.storage.gcs.useCredentialsFile }}

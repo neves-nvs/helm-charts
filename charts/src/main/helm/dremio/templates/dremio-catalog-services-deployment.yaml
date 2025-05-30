@@ -31,6 +31,7 @@ spec:
       {{- include "dremio.catalogservices.tolerations" $ | nindent 6 }}
       {{- include "dremio.catalog.podSecurityContext" $ | nindent 6 }}
       initContainers:
+        {{- include "dremio.catalog.copyRunScriptsInitContainer" . | nindent 8 }}
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalogservices.app.name" $ }}
@@ -45,6 +46,8 @@ spec:
             - name: catalog-mgmt
               containerPort: {{ include "dremio.catalogservices.ports.mgmt" $ }}
           volumeMounts:
+            - name: run-scripts
+              mountPath: /opt/jboss/container/java/run
             - name: temp-dir
               mountPath: /tmp
               readOnly: false
@@ -98,6 +101,8 @@ spec:
                   name: "{{ include "dremio.mongodb.userSecret" $ }}"
                   key: "{{ include "dremio.mongodb.user" $ }}"
       volumes:
+        - name: run-scripts
+          emptyDir: {}
         - name: temp-dir
           emptyDir: {}
 {{- end -}}

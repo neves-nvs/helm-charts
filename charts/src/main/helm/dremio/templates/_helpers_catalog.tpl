@@ -302,3 +302,24 @@ securityContext:
       - ALL
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog - Copy Run Scripts Init Container
+*/}}
+{{- define "dremio.catalog.copyRunScriptsInitContainer" -}}
+- name: copy-run-scripts
+  {{- include "dremio.catalog.containerSecurityContext" $ | nindent 2 }}
+  image: {{ $.Values.catalog.image.repository }}:{{ $.Values.catalog.image.tag }}
+  imagePullPolicy: {{ $.Values.catalog.image.pullPolicy }}
+  command: [ "sh", "-c", "cp /opt/jboss/container/java/run/* /mnt/rundir" ]
+  resources:
+    limits:
+      cpu: 100m
+      memory: 200Mi
+    requests:
+      cpu: 100m
+      memory: 200Mi
+  volumeMounts:
+    - name: run-scripts
+      mountPath: /mnt/rundir
+{{- end -}}
