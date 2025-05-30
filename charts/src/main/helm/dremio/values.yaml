@@ -527,15 +527,16 @@ nats:
       repository: quay.io/dremio/nats
       tag: 2.11.1-alpine
       pullPolicy: IfNotPresent
-  resources:
-    requests:
-      cpu: "500m"
-      memory: "1024Mi"
-      ephemeral-storage: "50Mi"
-    limits:
-      cpu: "750m"
-      memory: "1536Mi"
-      ephemeral-storage: "2Gi"
+    merge:
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "1024Mi"
+          ephemeral-storage: "50Mi"
+        limits:
+          cpu: "750m"
+          memory: "1536Mi"
+          ephemeral-storage: "2Gi"
   reloader:
     enabled: true
     image:
@@ -547,6 +548,14 @@ nats:
       image:
         repository: quay.io/dremio/natsio/nats-box
         tag: 0.17.0
+      merge:
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1024Mi"
+          limits:
+            cpu: "750m"
+            memory: "1536Mi"
 
 telemetry:
   enabled: true
