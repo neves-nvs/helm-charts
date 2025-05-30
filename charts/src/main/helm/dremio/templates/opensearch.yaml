@@ -56,6 +56,9 @@ metadata:
     helm.sh/hook: pre-install,pre-upgrade
     helm.sh/hook-delete-policy: before-hook-creation
     helm.sh/hook-weight: "-10"
+    {{- with .Values.opensearch.preInstallJob.serviceAccountAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 {{- include "dremio.imagePullSecrets" $ }}
 ---
 # Role binding to give the service account access to secrets and config maps.
