@@ -21,9 +21,10 @@ busyBox:
 #     docker pull us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee:dremio-release-releases-26.0.0-194
 #   Now, the image is available for use in minikube.
 dremio:
+  #license: "<obtain your one here: https://jenkins.drem.io/job/licenses/>"
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
-    tag: dremio-release-releases-26.0.0-194
+    tag: dremio-release-releases-26.0.1-101
     pullPolicy: IfNotPresent
 
 coordinator:
@@ -50,7 +51,9 @@ engine:
   operator:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
-      tag: dremio-release-master-12590
+      #for recent master ones manually check, since old ones are autodeleted
+      #https://console.cloud.google.com/artifacts/docker/dremio-1093/us-west1/dremio/dremio-ee-engine-operator?project=dremio-1093
+      tag: dremio-release-master-12693
   options:
     sizes:
       - name: 2XSmall
@@ -109,7 +112,7 @@ opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: 2.7.0-dremio-20250401092400-0f5e57b
+      tag: 2.7.0-dremio-20250404143134-f33f265
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod
