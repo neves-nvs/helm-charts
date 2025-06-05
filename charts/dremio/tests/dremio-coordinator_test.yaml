@@ -210,3 +210,297 @@ tests:
       - matchRegex:
           path: spec.template.spec.containers[0].env[2].value
           pattern: dremiocatalog*
+  - it: should use default pod security context when coordinator.podSecurityContext is not set
+    template: dremio-coordinator.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.securityContext.fsGroupChangePolicy
+          value: OnRootMismatch
+  - it: should use custom pod security context when coordinator.podSecurityContext is set
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        podSecurityContext:
+          runAsUser: 1001
+          runAsGroup: 1002
+          fsGroup: 1003
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 1001
+      - equal:
+          path: spec.template.spec.securityContext.runAsGroup
+          value: 1002
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 1003
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.securityContext.seccompProfile.type
+          value: RuntimeDefault
+  - it: should use default container security context when coordinator.containerSecurityContext is not set
+    template: dremio-coordinator.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.privileged
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 999
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.seccompProfile.type
+          value: RuntimeDefault
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
+          value: ALL
+  - it: should use custom container security context when coordinator.containerSecurityContext is set
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        containerSecurityContext:
+          runAsUser: 2001
+          runAsGroup: 2002
+          runAsNonRoot: false
+          privileged: true
+          allowPrivilegeEscalation: true
+          readOnlyRootFilesystem: true
+          capabilities:
+            add:
+              - SYS_ADMIN
+              - NET_ADMIN
+            drop:
+              - CHOWN
+              - SETUID
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 2001
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsGroup
+          value: 2002
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.privileged
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.add[0]
+          value: SYS_ADMIN
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.add[1]
+          value: NET_ADMIN
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
+          value: CHOWN
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop[1]
+          value: SETUID
+  - it: should use global pod security context when coordinator.podSecurityContext is not set but global podSecurityContext is set
+    template: dremio-coordinator.yaml
+    set:
+      podSecurityContext:
+        runAsUser: 5001
+        runAsGroup: 5002
+        fsGroup: 5003
+        runAsNonRoot: true
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 5001
+      - equal:
+          path: spec.template.spec.securityContext.runAsGroup
+          value: 5002
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 5003
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+  - it: should use global container security context when coordinator.containerSecurityContext is not set but global containerSecurityContext is set
+    template: dremio-coordinator.yaml
+    set:
+      containerSecurityContext:
+        runAsUser: 6001
+        runAsGroup: 6002
+        runAsNonRoot: false
+        privileged: true
+        allowPrivilegeEscalation: true
+        readOnlyRootFilesystem: true
+        capabilities:
+          add:
+            - NET_BIND_SERVICE
+          drop:
+            - MKNOD
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 6001
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsGroup
+          value: 6002
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.privileged
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.add[0]
+          value: NET_BIND_SERVICE
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
+          value: MKNOD
+  - it: coordinator security context should override global security context
+    template: dremio-coordinator.yaml
+    set:
+      podSecurityContext:
+        runAsUser: 7001
+        fsGroup: 7002
+      containerSecurityContext:
+        runAsUser: 7003
+        runAsGroup: 7004
+        privileged: true
+      coordinator:
+        podSecurityContext:
+          runAsUser: 8001
+          fsGroup: 8002
+        containerSecurityContext:
+          runAsUser: 8003
+          runAsGroup: 8004
+          privileged: false
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 8001
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 8002
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 8003
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsGroup
+          value: 8004
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.privileged
+          value: false
+  - it: should use default container security context for init containers when coordinator.containerSecurityContext is not set
+    template: dremio-coordinator.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.privileged
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 999
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.seccompProfile.type
+          value: RuntimeDefault
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.capabilities.drop[0]
+          value: ALL
+  - it: should use custom container security context for init containers when coordinator.containerSecurityContext is set
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        containerSecurityContext:
+          runAsUser: 9001
+          runAsGroup: 9002
+          runAsNonRoot: false
+          privileged: true
+          allowPrivilegeEscalation: true
+          readOnlyRootFilesystem: true
+          capabilities:
+            add:
+              - SYS_TIME
+            drop:
+              - KILL
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 9001
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsGroup
+          value: 9002
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsNonRoot
+          value: false
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.privileged
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.allowPrivilegeEscalation
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.capabilities.add[0]
+          value: SYS_TIME
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.capabilities.drop[0]
+          value: KILL
+  - it: should handle empty coordinator security contexts gracefully
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        podSecurityContext: {}
+        containerSecurityContext: {}
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.securityContext.fsGroupChangePolicy
+          value: OnRootMismatch
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 999
