@@ -20,6 +20,7 @@
 
 imagePullSecrets: []
 writeLogsToFile: true
+useOpenShiftRoles: false
 
 dremio:
   trialImagePullCredentials: ""

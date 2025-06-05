@@ -71,7 +71,7 @@ affinity:
 {{- define "dremio.masterless.startOnlyOne" -}}
 {{- if not $.Values.coordinator.masterless.enabled -}}
 - name: start-only-one-{{ include "dremio.master.name" $ }}
-  {{- include "dremio.containerSecurityContext" $ | nindent 2 }}
+  {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 2 }}
   image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
   imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
   command: ["sh",
