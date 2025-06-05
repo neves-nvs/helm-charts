@@ -7,6 +7,7 @@ pipeline {
         HELM_VERSION = '3.17.3'
         CHART_PATH = 'charts/dremio'
         HELM_UNITTEST_VERSION = '0.8.2'
+        GOOGLE_APPLICATION_CREDENTIALS = credentials('jenkins-builder')
     }
     
     stages {
@@ -161,8 +162,45 @@ pipeline {
                 }
             }
         }
-        
 
+        stage('Package and Push Chart') {
+            steps {
+                script {
+                    // Construct version suffix based on branch type and build number
+                    def branchName = env.BRANCH_NAME ?: 'unknown'
+                    def buildNumber = env.BUILD_NUMBER ?: '1'
+                    def changeId = env.CHANGE_ID // This is set for PR builds in multibranch pipelines
+
+                    def versionSuffix
+                    if (changeId) {
+                        // This is a PR build - use the PR number
+                        versionSuffix = "pr-${changeId}-${buildNumber}"
+                    } else {
+                        // For all other branches (including main), use the branch name
+                        versionSuffix = "${branchName}-${buildNumber}"
+                    }
+
+                    echo "Packaging and pushing chart with version suffix: ${versionSuffix}"
+
+                        sh label: 'authenticate with google cloud', script: '''
+                            gcloud auth activate-service-account --key-file "${GOOGLE_APPLICATION_CREDENTIALS}"
+                            gcloud auth configure-docker us-west1-docker.pkg.dev
+                        '''
+
+                        sh label: 'package and push helm chart', script: """
+                            # Make script executable
+                            chmod +x scripts/package-and-push-chart.sh
+
+                            # Add Helm to PATH (from Setup Tools stage)
+                            export PATH=\$HOME/bin:\$PATH
+
+                            # Run the package and push script
+                            ./scripts/package-and-push-chart.sh "${versionSuffix}"
+                        """
+                    
+                }
+            }
+        }
     }
     
     post {
