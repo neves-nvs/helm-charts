@@ -93,6 +93,8 @@ spec:
             -Dservices.coordinator.auto-upgrade={{ ne .Values.coordinator.autoUpgrade false }}
             -Dservices.nats.service-name={{ include "dremio.nats.serviceName" .}}
             -Dservices.nats.service-port={{ include "dremio.nats.servicePort" .}}
+            -Dservices.opensearch.service-name={{ include "dremio.opensearch.serviceName" .}}
+            -Dservices.opensearch.service-port={{ include "dremio.opensearch.servicePort" .}}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
         - name: AWS_CREDENTIAL_PROFILES_FILE
           value: "/opt/dremio/aws/credentials"

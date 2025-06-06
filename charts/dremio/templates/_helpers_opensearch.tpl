@@ -110,3 +110,17 @@ securityContext:
   {{- toYaml $opensearchSecurityContext | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+OpenSearch - Service Name
+*/}}
+{{- define "dremio.opensearch.serviceName" -}}
+  {{- .Values.opensearch.serviceName | default "opensearch-cluster" -}}
+{{- end -}}
+
+{{/*
+OpenSearch - Service Port
+*/}}
+{{- define "dremio.opensearch.servicePort" -}}
+  {{- .Values.opensearch.servicePort | default 9200 -}}
+{{- end -}}
