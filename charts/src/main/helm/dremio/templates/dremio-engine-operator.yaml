@@ -306,7 +306,8 @@ data:
                     -Dservices.coordinator.master.enabled=false
                     -Dservices.coordinator.master.embedded-zookeeper.enabled=false
                     -Dservices.executor.enabled=true
-                    -Dservices.conduit.port=45679
+                    {{- include "dremio.masterless.javaOptions" $ | nindent 20 }}
+                    -Dservices.conduit.port={{ include "dremio.conduit.port" $ }}
                     {{- include "dremio.catalog.java.options" $ | nindent 20 }}
                     {{- include "dremio.catalogservices.java.options" $ | nindent 20 }}
                 - name: DREMIO_LOG_TO_CONSOLE
@@ -321,7 +322,7 @@ data:
               ports:
                 - containerPort: 45678
                   name: server-fabric
-                - containerPort: 45679
+                - containerPort: {{ include "dremio.conduit.port" $ }}
                   name: server-conduit
                 - containerPort: 9010
                   name: metrics

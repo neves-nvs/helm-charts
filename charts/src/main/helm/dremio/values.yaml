@@ -95,6 +95,13 @@ coordinator:
   readinessProbe:
     failureThreshold: 12
     periodSeconds: 10
+  masterless:
+    enabled: false
+    replicas: 2
+
+# Conduit Service
+conduit:
+  port: 45679
 
 executor:
   resources:

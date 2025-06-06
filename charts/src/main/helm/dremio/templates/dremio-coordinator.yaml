@@ -2,7 +2,7 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
-{{- if not $.Values.DremioAdmin }}
+{{- if and (not $.Values.DremioAdmin) (not $.Values.coordinator.masterless.enabled) }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -89,7 +89,7 @@ spec:
             -Dservices.coordinator.master.enabled=false
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
-            -Dservices.conduit.port=45679
+            -Dservices.conduit.port={{ include "dremio.conduit.port" $ }}
             -Dservices.nats.service-name={{ include "dremio.nats.serviceName" .}}
             -Dservices.nats.service-port={{ include "dremio.nats.servicePort" .}}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
@@ -132,7 +132,7 @@ spec:
           name: flight
         - containerPort: 45678
           name: server-fabric
-        - containerPort: 45679
+        - containerPort: {{ include "dremio.conduit.port" $ }}
           name: server-conduit
         - containerPort: 9010
           name: metrics

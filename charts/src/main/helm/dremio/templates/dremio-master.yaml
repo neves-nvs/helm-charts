@@ -6,13 +6,13 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: dremio-master
+  name: {{ include "dremio.master.name" $ }}
   {{- include "dremio.coordinator.annotations" $ | nindent 2}}
   {{- include "dremio.coordinator.labels" $ | nindent 2}}
 spec:
   serviceName: "dremio-cluster-pod"
   podManagementPolicy: "Parallel"
-  replicas: 1
+  replicas: {{ include "dremio.masterless.replicas" $ }}
   selector:
     matchLabels:
       app: dremio-coordinator
@@ -33,29 +33,20 @@ spec:
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8}}
     spec:
       serviceAccountName: {{ .Values.coordinator.serviceAccount }}
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchExpressions:
-                  - key: "app"
-                    operator: In
-                    values:
-                    - dremio-coordinator
-              topologyKey: "kubernetes.io/hostname"
+      {{- include "dremio.masterless.podAntiAffinity" $ | nindent 6 }}
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
       {{- include "dremio.podSecurityContext" $ | nindent 6 }}
       containers:
-      - name: dremio-master-coordinator
+      - name: {{ include "dremio.master.name" $ }}-coordinator
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
           {{- .Values.coordinator.resources | toYaml | nindent 10 }}
         volumeMounts:
-        - name: dremio-master-volume
+        - name: {{ include "dremio.master.name" $ }}-volume
           mountPath: /opt/dremio/data
         - name: dremio-config
           mountPath: /opt/dremio/conf
@@ -95,10 +86,10 @@ spec:
             {{- include "dremio.catalogservices.java.options" $ | nindent 12 }}
             -Dzookeeper=zk-hs:2181
             -Dservices.coordinator.enabled=true
-            -Dservices.coordinator.master.enabled=true
+            {{- include "dremio.masterless.javaOptions" $ | nindent 12 }}
             -Dservices.coordinator.master.embedded-zookeeper.enabled=false
             -Dservices.executor.enabled=false
-            -Dservices.conduit.port=45679
+            -Dservices.conduit.port={{ include "dremio.conduit.port" .}}
             -Dservices.coordinator.auto-upgrade={{ ne .Values.coordinator.autoUpgrade false }}
             -Dservices.nats.service-name={{ include "dremio.nats.serviceName" .}}
             -Dservices.nats.service-port={{ include "dremio.nats.servicePort" .}}
@@ -139,15 +130,10 @@ spec:
         ports:
         - containerPort: 9047
           name: web
-        {{- if (le (int $.Values.coordinator.count) 0) }}
-        - containerPort: 31010
-          name: client
-        - containerPort: 32010
-          name: flight
-        {{- end }}
+        {{- include "dremio.masterless.clientPorts" $ | nindent 8 }}
         - containerPort: 45678
           name: server-fabric
-        - containerPort: 45679
+        - containerPort: {{ include "dremio.conduit.port" $ }}
           name: server-conduit
         - containerPort: 9010
           name: metrics
@@ -180,13 +166,7 @@ spec:
           periodSeconds: {{ $.Values.coordinator.livenessProbe.periodSeconds }}
       initContainers:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
-      - name: start-only-one-dremio-master
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
-        imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
-        command: ["sh",
-                  "-c",
-                  "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
+      {{- include "dremio.masterless.startOnlyOne" $ | nindent 6 }}
       - name: wait-for-zookeeper-and-nats
         image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
         imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
@@ -377,7 +357,7 @@ spec:
   volumeClaimTemplates:
   {{- include "dremio.coordinator.log.volumeClaimTemplate" $ | nindent 2 }}
   - metadata:
-      name: dremio-master-volume
+      name: {{ include "dremio.master.name" $ }}-volume
     spec:
       accessModes: ["ReadWriteOnce"]
       {{- include "dremio.coordinator.storageClass" $ | nindent 6 }}

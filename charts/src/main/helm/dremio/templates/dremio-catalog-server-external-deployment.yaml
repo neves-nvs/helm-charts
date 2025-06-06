@@ -78,11 +78,11 @@ spec:
             - name: quarkus.grpc.clients.roles.host
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.roles.port
-              value: "45679"
+              value: "{{ include "dremio.conduit.port" $ }}"
             - name: quarkus.grpc.clients.fgac.host
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.fgac.port
-              value: "45679"
+              value: "{{ include "dremio.conduit.port" $ }}"
             {{- if $.Values.coordinator.web.tls.enabled }}
             - name: quarkus.oidc.auth-server-url
               value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
