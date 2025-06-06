@@ -70,12 +70,12 @@ spec:
                 (.Values.coordinator.web.tls.enabled | ternary "https" "http")
                 (int .Values.coordinator.web.port) }}
               set -e
-              cluster_id=$(time curl -k \
-                --retry-connrefused --retry 90 --retry-delay 10 --retry-max-time 900 \
-                {{ $url }} | jq -r .id)
+              response=$(time curl -kv --retry-connrefused --retry 90 --retry-delay 10 --retry-max-time 900 {{ $url }})
+              echo "$response"
+              cluster_id=$(jq -r .id <<< "$response")
               existing_cluster_id=$(kubectl get configmap dremio-cluster-id \
                 -o 'jsonpath={.data.cluster_id}')
-              if [ "$existing_cluster_id" != "${cluster_id}" ]; then
+              if [ -n "$cluster_id" ] && [ "$cluster_id" != "$existing_cluster_id" ]; then
                 kubectl patch configmap dremio-cluster-id \
-                  --patch "{\"data\":{\"cluster_id\":\"${cluster_id}\"}}"
+                  --patch "{\"data\":{\"cluster_id\":\"$cluster_id\"}}"
               fi
