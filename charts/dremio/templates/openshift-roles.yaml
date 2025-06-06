@@ -1,0 +1,31 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+{{- if .Values.useOpenShiftRoles }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-coordinator-accounts-to-use-nonroot
+subjects:
+  - kind: ServiceAccount
+    name: dremio-coordinator
+    namespace: {{ .Release.Namespace}}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-coordinator-accounts-to-use-nonroot-v2
+subjects:
+  - kind: ServiceAccount
+    name: dremio-coordinator
+    namespace: {{ .Release.Namespace}}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+{{- end }}

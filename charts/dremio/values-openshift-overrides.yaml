@@ -11,8 +11,7 @@ nats:
   natsBox:
     enabled: false
 
-podSecurityContext:
-  fsGroupChangePolicy: Always
+useOpenShiftRoles: true
 
 containerSecurityContext:
   allowPrivilegeEscalation: false
@@ -24,6 +23,23 @@ containerSecurityContext:
   runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault
+
+coordinator:
+  podSecurityContext:
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    privileged: false
+    readOnlyRootFilesystem: false
+    runAsGroup: 999
+    runAsNonRoot: true
+    runAsUser: 999
+    seccompProfile:
+      type: RuntimeDefault
 
 engine:
   operator:

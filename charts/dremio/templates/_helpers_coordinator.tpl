@@ -254,3 +254,27 @@ Coordinator - Active Processor Count
 {{- $coordinatorCpu -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Coordinator - Pod Security Context
+*/}}
+{{- define "dremio.coordinator.podSecurityContext" -}}
+{{- if $.Values.coordinator.podSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.coordinator.podSecurityContext | nindent 2 }}
+{{- else }}
+{{- include "dremio.podSecurityContext" $ }}
+{{- end }}
+{{- end -}}
+
+{{/*
+Coordinator - Container Security Context
+*/}}
+{{- define "dremio.coordinator.containerSecurityContext" -}}
+{{- if $.Values.coordinator.containerSecurityContext }}
+securityContext:
+  {{- toYaml $.Values.coordinator.containerSecurityContext | nindent 2 }}
+{{- else }}
+{{- include "dremio.containerSecurityContext" $ }}
+{{- end -}}
+{{- end -}}

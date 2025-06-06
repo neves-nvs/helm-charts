@@ -37,10 +37,10 @@ spec:
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
-      {{- include "dremio.podSecurityContext" $ | nindent 6 }}
+      {{- include "dremio.coordinator.podSecurityContext" $ | nindent 6 }}
       containers:
       - name: dremio-coordinator
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
@@ -157,7 +157,7 @@ spec:
       initContainers:
       {{- include "dremio.coordinator.extraInitContainers" $ | nindent 6 }}
       - name: wait-for-dremio-master
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
         imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
         command:  ["sh",
@@ -171,7 +171,7 @@ spec:
         imagePullPolicy: {{ $.Values.opensearch.image.pullPolicy }}
         resources:
           {{- .Values.initResources | toYaml | nindent 10 }}
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         volumeMounts:
         - name: dremio-opensearch
           mountPath: /opt/dremio/opensearch
@@ -199,7 +199,7 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.web.tls.enabled }}
       - name: generate-ui-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
@@ -223,7 +223,7 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.client.tls.enabled }}
       - name: generate-client-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
@@ -246,7 +246,7 @@ spec:
       {{- end }}
       {{- if $.Values.coordinator.flight.tls.enabled }}
       - name: generate-flight-keystore
-        {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
+        {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
