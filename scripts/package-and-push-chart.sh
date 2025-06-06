@@ -12,7 +12,8 @@ if [[ $# -ne 1 ]]; then
     exit 1
 fi
 
-VERSION_SUFFIX="$1"
+# Sanitize version suffix by replacing / with -
+VERSION_SUFFIX=$(echo "$1" | sed 's|/|-|g')
 
 # Configuration
 CHART_DIR="charts/dremio"
