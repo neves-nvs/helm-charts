@@ -357,20 +357,8 @@ data:
                   - key: license
                     path: key
       volumeClaimTemplates:
-        - metadata:
-            name: dremio-default-executor-volume
-          spec:
-            accessModes: [ "ReadWriteOnce" ]
-            resources:
-              requests:
-                storage: 0Gi
-        - metadata:
-            name: dremio-default-executor-c3-0
-          spec:
-            accessModes: [ "ReadWriteOnce" ]
-            resources:
-              requests:
-                storage: 0Gi
+        {{- include "dremio.defaultVolumeClaimTemplate" . | nindent 8 }}
+        {{- include "dremio.c3VolumeClaimTemplate" . | nindent 8 }}
         - metadata:
             name: dremio-log-volume
           spec:
