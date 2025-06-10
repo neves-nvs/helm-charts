@@ -7,7 +7,7 @@ dremio:
   license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
-    
+
   # Configuration file customization
   # The configFiles and configBinaries options provide the ability to override or add configuration files
   # included in the Dremio ConfigMap. Both use a map where keys correspond to the filenames 
@@ -232,3 +232,17 @@ catalog:
 #    gcs:
 #      If not set the default name "catalog-server-gcs-storage-creds" will be used.
 #      secretName: "Optional name of the secret containing the GCP credentials"
+
+# Engines
+engine:
+  executor:
+    volumes:
+#   Example configurations:
+#
+#   1. Use PVC with specific storage classes:
+#     default:
+#       pvc:
+#         storageClass: "fast-ssd"
+#     c3:
+#       pvc:
+#         storageClass: "fast-nvme"

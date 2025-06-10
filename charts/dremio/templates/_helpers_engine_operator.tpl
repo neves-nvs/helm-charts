@@ -162,3 +162,43 @@ securityContext:
     type: RuntimeDefault
 {{- end }}
 {{- end -}}
+
+{{/*
+Generate a volumeClaimTemplate for the default executor volume (PVC only)
+Usage:
+  {{- include "dremio.defaultVolumeClaimTemplate" . | nindent 4 }}
+*/}}
+{{- define "dremio.defaultVolumeClaimTemplate" -}}
+{{- if eq (((.Values.engine.executor.volumes).default).type | default "pvc") "pvc" }}
+- metadata:
+    name: dremio-default-executor-volume
+  spec:
+    accessModes: [ "ReadWriteOnce" ]
+    {{- if (((.Values.engine.executor.volumes).default).pvc).storageClass }}
+    storageClassName: {{ .Values.engine.executor.volumes.default.pvc.storageClass }}
+    {{- end }}
+    resources:
+      requests:
+        storage: 0Gi
+{{- end }}
+{{- end }}
+
+{{/*
+Generate a volumeClaimTemplate for the C3 cache volume (PVC only)
+Usage:
+  {{- include "dremio.c3VolumeClaimTemplate" . | nindent 4 }}
+*/}}
+{{- define "dremio.c3VolumeClaimTemplate" -}}
+{{- if eq (((.Values.engine.executor.volumes).c3).type | default "pvc") "pvc" }}
+- metadata:
+    name: dremio-default-executor-c3-0
+  spec:
+    accessModes: [ "ReadWriteOnce" ]
+    {{- if (((.Values.engine.executor.volumes).c3).pvc).storageClass }}
+    storageClassName: {{ .Values.engine.executor.volumes.c3.pvc.storageClass }}
+    {{- end }}
+    resources:
+      requests:
+        storage: 0Gi
+{{- end }}
+{{- end }}
