@@ -184,8 +184,8 @@ Executor - Log Path
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile $context.Values.executor.writeLogsToFile $context.Values.writeLogsToFile 1) -}}
-{{- if $writeLogsToFile -}}
+{{- $logEnabled := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile (($engineConfiguration).log).enabled $context.Values.executor.writeLogsToFile (($context.Values.executor).log).enabled $context.Values.writeLogsToFile (($context.Values.dremio).log).enabled 1) -}}
+{{- if $logEnabled -}}
 - name: DREMIO_LOG_TO_CONSOLE
   value: "0"
 - name: DREMIO_LOG_DIR
@@ -203,8 +203,8 @@ Executor - Log Volume Mount
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile $context.Values.executor.writeLogsToFile $context.Values.writeLogsToFile 1) -}}
-{{- if $writeLogsToFile -}}
+{{- $logEnabled := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile (($engineConfiguration).log).enabled $context.Values.executor.writeLogsToFile (($context.Values.executor).log).enabled $context.Values.writeLogsToFile (($context.Values.dremio).log).enabled 1) -}}
+{{- if $logEnabled -}}
 - name: dremio-log-volume
   mountPath: /opt/dremio/log
 {{- end -}}
@@ -217,9 +217,9 @@ Executor - Logs Volume Claim Template
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $writeLogsToFile := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile $context.Values.executor.writeLogsToFile $context.Values.writeLogsToFile 1) -}}
-{{- $volumeSize := coalesce $engineConfiguration.volumeSize $context.Values.executor.volumeSize $context.Values.volumeSize -}}
-{{- if $writeLogsToFile -}}
+{{- $logEnabled := include "dremio.booleanCoalesce" (list $engineConfiguration.writeLogsToFile (($engineConfiguration).log).enabled $context.Values.executor.writeLogsToFile (($context.Values.executor).log).enabled $context.Values.writeLogsToFile (($context.Values.dremio).log).enabled 1) -}}
+{{- $volumeSize := coalesce ((($engineConfiguration).log).volume).size ((($context.Values.executor).log).volume).size $context.Values.volumeSize ((($context.Values.dremio).log).volume).size -}}
+{{- if $logEnabled -}}
 - metadata:
     name: dremio-log-volume
   spec:
@@ -251,7 +251,7 @@ Executor - Logs Storage Class
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $logStorageClass := coalesce $engineConfiguration.logStorageClass $context.Values.executor.logStorageClass $context.Values.logStorageClass -}}
+{{- $logStorageClass := coalesce $engineConfiguration.logStorageClass ((($engineConfiguration).log).volume).storageClass $context.Values.executor.logStorageClass ((($context.Values.executor).log).volume).storageClass $context.Values.logStorageClass ((($context.Values.dremio).log).volume).storageClass $context.Values.storageClass -}}
 {{- if $logStorageClass -}}
 storageClassName: {{ $logStorageClass }}
 {{- end -}}

@@ -365,7 +365,7 @@ data:
             accessModes: [ "ReadWriteOnce" ]
             resources:
               requests:
-                storage: {{ ((.Values.engine).executor).logVolumeSize | default "10Gi" }}
+                storage: {{ ((((.Values.engine).executor).log).volume).size | default "10Gi" }}
 ---
 apiVersion: v1
 kind: ConfigMap

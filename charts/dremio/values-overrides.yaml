@@ -7,6 +7,9 @@ dremio:
   license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
+  log:
+    volume:
+      size: 10Gi
 
   # Configuration file customization
   # The configFiles and configBinaries options provide the ability to override or add configuration files

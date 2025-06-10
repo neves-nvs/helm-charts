@@ -105,75 +105,493 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "0"
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: DREMIO_LOG_DIR
             value: /opt/dremio/log
-  - it: should write logs to file when global writeLogsToFile is true
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+            mountPath: /opt/dremio/log
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes: [ "ReadWriteOnce" ]
+              resources:
+                requests:
+                  storage: 128Gi
+
+  # Volume size configuration tests
+  - it: should use default volume size for executor logs
     template: dremio-executor.yaml
-    set:
-      writeLogsToFile: true
     asserts:
       - contains:
-          path: spec.template.spec.containers[0].env
+          path: spec.volumeClaimTemplates
           content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "0"
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content:
-            name: DREMIO_LOG_DIR
-            value: /opt/dremio/log
-  - it: should not write logs to file when global writeLogsToFile is false
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+
+  - it: should use custom volume size when specified at executor level
     template: dremio-executor.yaml
     set:
-      writeLogsToFile: false
-    asserts:
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "1"
-      - notContains:
-          path: spec.template.spec.containers[0].env
-          content:
-            name: DREMIO_LOG_DIR
-  - it: should not write logs to file when executor writeLogsToFile is false
-    template: dremio-executor.yaml
-    set:
-      writeLogsToFile: true
       executor:
-        writeLogsToFile: false
+        log:
+          volume:
+            size: 100Gi
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 100Gi
+
+  - it: should use engine-specific volume size when specified
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: [ "engine1" ]
+        log:
+          volume:
+            size: 100Gi
+        engineOverride:
+          engine1:
+            log:
+              volume:
+                size: 200Gi
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 200Gi
+
+  # Storage class tests
+  - it: should use default storage class when not specified
+    template: dremio-executor.yaml
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes: [ "ReadWriteOnce" ]
+              resources:
+                requests:
+                  storage: 128Gi
+      - notExists:
+          path: spec.volumeClaimTemplates[?(@.metadata.name == "dremio-log-volume")].spec.storageClassName
+
+  - it: should use global storage class for log volume
+    template: dremio-executor.yaml
+    set:
+      storageClass: fast-ssd
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+              storageClassName: fast-ssd
+
+  - it: should use executor logs storage class when specified
+    template: dremio-executor.yaml
+    set:
+      storageClass: fast-ssd
+      executor:
+        log:
+          volume:
+            storageClass: premium-ssd
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+              storageClassName: premium-ssd
+
+  # Multiple engines tests
+  - it: should create separate StatefulSets for multiple engines with different log configs
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: [ "engine1", "engine2" ]
+        engineOverride:
+          engine1:
+            log:
+              enabled: true
+          engine2:
+            log:
+              enabled: false
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
+      - documentIndex: 1
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "1"
+
+  # Environment variable validation
+  - it: should set correct environment variables for file logging
+    template: dremio-executor.yaml
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "1"
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+            value: /opt/dremio/log
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "1"
+
+  - it: should set correct environment variables for console logging
+    template: dremio-executor.yaml
+    set:
+      dremio:
+        log:
+          enabled: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "1"
       - notContains:
           path: spec.template.spec.containers[0].env
           content:
             name: DREMIO_LOG_DIR
-  - it: should write logs to file when executor writeLogsToFile is true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
+
+  # Volume mount path tests
+  - it: should mount log volume at correct path
+    template: dremio-executor.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+            mountPath: /opt/dremio/log
+      - notContains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+            mountPath: /opt/dremio/logs
+
+  # Access modes tests
+  - it: should use ReadWriteOnce access mode for log volume
+    template: dremio-executor.yaml
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes: [ "ReadWriteOnce" ]
+              resources:
+                requests:
+                  storage: 128Gi
+
+  # Volume size format tests
+  - it: should handle different volume size formats
     template: dremio-executor.yaml
     set:
-      writeLogsToFile: false
+      executor:
+        log:
+          volume:
+            size: "500Mi"
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: "500Mi"
+
+  - it: should handle large volume sizes
+    template: dremio-executor.yaml
+    set:
+      executor:
+        log:
+          volume:
+            size: "2Ti"
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: "2Ti"
+  # Log Path Helper Tests (dremio.executor.log.path)
+  - it: should set correct log environment variables when writeLogsToFile is true
+    template: dremio-executor.yaml
+    set:
       executor:
         writeLogsToFile: true
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-              name: DREMIO_LOG_DIR
-              value: /opt/dremio/log
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-              name: DREMIO_LOG_TO_CONSOLE
-              value: "0"
+            name: DREMIO_LOG_DIR
+            value: /opt/dremio/log
+
+  - it: should set correct log environment variables when writeLogsToFile is false
+    template: dremio-executor.yaml
+    set:
+      executor:
+        writeLogsToFile: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "1"
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+
+  - it: should prioritize engine-specific writeLogsToFile over executor level
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: [ "test-engine" ]
+        writeLogsToFile: false
+        engineOverride:
+          test-engine:
+            writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_TO_CONSOLE
+            value: "0"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_LOG_DIR
+            value: /opt/dremio/log
+
+  # Log Volume Mount Helper Tests (dremio.executor.log.volumeMount)
+  - it: should include log volume mount when logging is enabled
+    template: dremio-executor.yaml
+    set:
+      executor:
+        writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+            mountPath: /opt/dremio/log
+
+  - it: should not include log volume mount when logging is disabled
+    template: dremio-executor.yaml
+    set:
+      executor:
+        writeLogsToFile: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+
+  - it: should include log volume mount for engine-specific override
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: [ "test-engine" ]
+        writeLogsToFile: false
+        engineOverride:
+          test-engine:
+            writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+            mountPath: /opt/dremio/log
+
+  # Log Volume Claim Template Helper Tests (dremio.executor.log.volumeClaimTemplate)
+  - it: should not create log volume claim template when logging is disabled
+    template: dremio-executor.yaml
+    set:
+      executor:
+        writeLogsToFile: false
+    asserts:
+      - notContains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+
+  # Log Storage Class Helper Tests (dremio.executor.log.storageClass)
+  - it: should use global storage class for log volume
+    template: dremio-executor.yaml
+    set:
+      storageClass: global-storage
+      executor:
+        writeLogsToFile: true
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+              storageClassName: global-storage
+
+  - it: should use executor log storage class when specified
+    template: dremio-executor.yaml
+    set:
+      storageClass: global-storage
+      executor:
+        writeLogsToFile: true
+        logStorageClass: executor-log-storage
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+              storageClassName: executor-log-storage
+
+  - it: should use engine-specific log storage class when specified
+    template: dremio-executor.yaml
+    set:
+      storageClass: global-storage
+      executor:
+        engines: [ "test-engine" ]
+        writeLogsToFile: true
+        logStorageClass: executor-log-storage
+        engineOverride:
+          test-engine:
+            logStorageClass: engine-log-storage
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+              storageClassName: engine-log-storage
+  - it: should not create log volume mount when disabled
+    template: dremio-executor.yaml
+    set:
+      dremio:
+        log:
+          enabled: false
+      executor:
+        log:
+          enabled: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-log-volume
+
+  - it: should use default volume size when not specified
+    template: dremio-executor.yaml
+    asserts:
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-log-volume
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 128Gi
+
   - it: should use default init container image
     template: dremio-executor.yaml
     asserts:

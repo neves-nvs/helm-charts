@@ -19,7 +19,6 @@
 
 
 imagePullSecrets: []
-writeLogsToFile: true
 useOpenShiftRoles: false
 
 dremio:
@@ -35,6 +34,10 @@ dremio:
   hive3ConfigFiles: {}
   configFiles: {}
   configBinaries: {}
+  log:
+    enabled: true
+    volume:
+      size: 10Gi
 
 busyBox:
   image:
@@ -62,6 +65,9 @@ coordinator:
       memory: "64Gi"
     limits:
       memory: "64Gi"
+  log:
+    volume:
+      size: 512Gi
   count: 0
   volumeSize: 512Gi
   serviceAccount: dremio-coordinator
@@ -111,6 +117,9 @@ executor:
       memory: "128Gi"
     limits:
       memory: "128Gi"
+  log:
+    volume:
+      size: 128Gi
   engines: []
   count: 3
   volumeSize: 128Gi
