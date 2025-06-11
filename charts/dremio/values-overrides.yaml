@@ -244,8 +244,46 @@ engine:
 #
 #   1. Use PVC with specific storage classes:
 #     default:
+#       type: "pvc"
 #       pvc:
 #         storageClass: "fast-ssd"
 #     c3:
+#       type: "pvc"
 #       pvc:
 #         storageClass: "fast-nvme"
+#
+#   2. Use hostPath volumes:
+#   volumes:
+#     default:
+#       type: "hostPath"
+  #       hostPath:
+  #         path: "/mnt/dremio-data"
+  #         type: "DirectoryOrCreate"
+#     c3:
+#       type: "hostPath"
+#       hostPath:
+#         path: "/mnt/dremio-cache"
+#         type: "DirectoryOrCreate"
+#
+#   3. Use emptyDir volumes:
+#   volumes:
+#     default:
+#       type: "emptyDir"
+#       emptyDir:
+#         sizeLimit: "10Gi"
+#     c3:
+#       type: "emptyDir"
+#       emptyDir:
+#         sizeLimit: "50Gi"
+#         medium: "Memory"
+#
+#   4. Mixed configuration:
+#   volumes:
+#     default:
+#       type: "pvc"
+#       pvc:
+#         storageClass: "standard"
+#     c3:
+#       type: "emptyDir"
+#       emptyDir:
+#         sizeLimit: "50Gi"

@@ -164,6 +164,56 @@ securityContext:
 {{- end -}}
 
 {{/*
+Generate a volume definition for the default executor volume (hostPath or emptyDir only)
+Usage:
+  {{- include "dremio.defaultVolume" . | nindent 8 }}
+*/}}
+{{- define "dremio.defaultVolume" -}}
+{{- if eq ((.Values.engine.executor.volumes).default).type "hostPath" }}
+- name: dremio-default-executor-volume
+  hostPath:
+    path: {{ .Values.engine.executor.volumes.default.hostPath.path }}
+    {{- if .Values.engine.executor.volumes.default.hostPath.type }}
+    type: {{ .Values.engine.executor.volumes.default.hostPath.type }}
+    {{- end }}
+{{- else if eq ((.Values.engine.executor.volumes).default).type "emptyDir" }}
+- name: dremio-default-executor-volume
+  emptyDir:
+    {{- if .Values.engine.executor.volumes.default.emptyDir.sizeLimit }}
+    sizeLimit: {{ .Values.engine.executor.volumes.default.emptyDir.sizeLimit }}
+    {{- end }}
+    {{- if .Values.engine.executor.volumes.default.emptyDir.medium }}
+    medium: {{ .Values.engine.executor.volumes.default.emptyDir.medium }}
+    {{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+Generate a volume definition for the C3 cache volume (hostPath or emptyDir only)
+Usage:
+  {{- include "dremio.c3Volume" . | nindent 8 }}
+*/}}
+{{- define "dremio.c3Volume" -}}
+{{- if eq ((.Values.engine.executor.volumes).c3).type "hostPath" }}
+- name: dremio-default-executor-c3-0
+  hostPath:
+    path: {{ .Values.engine.executor.volumes.c3.hostPath.path }}
+    {{- if .Values.engine.executor.volumes.c3.hostPath.type }}
+    type: {{ .Values.engine.executor.volumes.c3.hostPath.type }}
+    {{- end }}
+{{- else if eq ((.Values.engine.executor.volumes).c3).type "emptyDir" }}
+- name: dremio-default-executor-c3-0
+  emptyDir:
+    {{- if .Values.engine.executor.volumes.c3.emptyDir.sizeLimit }}
+    sizeLimit: {{ .Values.engine.executor.volumes.c3.emptyDir.sizeLimit }}
+    {{- end }}
+    {{- if .Values.engine.executor.volumes.c3.emptyDir.medium }}
+    medium: {{ .Values.engine.executor.volumes.c3.emptyDir.medium }}
+    {{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
 Generate a volumeClaimTemplate for the default executor volume (PVC only)
 Usage:
   {{- include "dremio.defaultVolumeClaimTemplate" . | nindent 4 }}

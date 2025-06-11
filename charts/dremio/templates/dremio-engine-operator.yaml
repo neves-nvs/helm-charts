@@ -335,6 +335,8 @@ data:
             resources:
               {{- $.Values.initResources | toYaml | nindent 14 }}
           volumes:
+            {{- include "dremio.defaultVolume" . | nindent 12 }}
+            {{- include "dremio.c3Volume" . | nindent 12 }}
             {{- if $.Values.engine.extraVolumes }}
             {{- $.Values.engine.extraVolumes | toYaml | nindent 12 }}
             {{- end }}
