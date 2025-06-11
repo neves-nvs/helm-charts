@@ -13,6 +13,10 @@ nats:
 
 useOpenShiftRoles: true
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
 containerSecurityContext:
   allowPrivilegeEscalation: false
   capabilities:
@@ -21,8 +25,6 @@ containerSecurityContext:
   privileged: false
   readOnlyRootFilesystem: false
   runAsNonRoot: true
-  seccompProfile:
-    type: RuntimeDefault
 
 coordinator:
   podSecurityContext:
