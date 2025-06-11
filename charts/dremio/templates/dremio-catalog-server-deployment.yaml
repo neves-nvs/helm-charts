@@ -61,11 +61,11 @@ spec:
             - name: quarkus.grpc.clients.roles.host
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.roles.port
-              value: "{{ include "dremio.conduit.port" $ }}"
+              value: "45679"
             - name: quarkus.grpc.clients.fgac.host
               value: "dremio-master-0.dremio-cluster-pod"
             - name: quarkus.grpc.clients.fgac.port
-              value: "{{ include "dremio.conduit.port" $ }}"
+              value: "45679"
             - name: quarkus.mongodb.database
               value: "{{ include "dremio.mongodb.db" $ }}"
             - name: quarkus.mongodb.connection-string
