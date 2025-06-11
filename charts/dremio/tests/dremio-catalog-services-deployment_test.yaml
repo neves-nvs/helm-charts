@@ -3,6 +3,9 @@
 #
 
 suite: Dremio EE Helm Chart.Catalog Services Tests
+release:
+  name: my-release
+  namespace: my-namespace
 templates:
   - dremio-catalog-services-deployment.yaml
 set:
@@ -184,3 +187,134 @@ tests:
       - equal:
           path: spec.template.spec.initContainers[0].securityContext.capabilities.drop[0]
           value: ALL
+
+  - it: should include extra volumes and volume mounts
+    set:
+      catalogservices:
+        extraVolumes:
+          - name: extra-volume
+            emptyDir: {}
+        extraVolumeMounts:
+          - name: extra-volume
+            mountPath: /extra
+            readOnly: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: extra-volume
+            mountPath: /extra
+            readOnly: false
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: extra-volume
+            emptyDir: {}
+  - it: should include extra env vars
+    set:
+      catalogservices:
+        extraEnvs:
+          - name: foo
+            value: bar
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: foo
+            value: bar
+
+  - it: should include extra init containers from catalog level
+    set:
+      catalogservices:
+        extraInitContainers:
+          - name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release'"]
+  - it: should include extra init containers from root level (as string)
+    set:
+      extraInitContainers: >
+        - name: extra-init-container
+          image: extra-init-container-image
+          command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release'"]
+  - it: should include extra init containers from catalog level when both are defined
+    set:
+      extraInitContainers: >
+        - name: extra-init-container-root
+          image: extra-init-container-image-root
+          command: [ "sh", "-c", "echo 'Hello {{ .Release.Name }}' from root" ]
+      catalogservices:
+        extraInitContainers:
+          - name: extra-init-container-catalog
+            image: extra-init-container-image-catalog
+            command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}' from catalog"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container-catalog
+            image: extra-init-container-image-catalog
+            command: ["sh", "-c", "echo 'Hello my-release' from catalog"]
+      - notContains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release' from root"]
+
+  - it: should include extra start params from catalog level
+    set:
+      catalogservices:
+        extraStartParams: >-
+          -Dtest.release={{ .Release.Name }}
+          -Dtest.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+  - it: should include extra start params from root level
+    set:
+      extraStartParams: >-
+        -Dtest.release={{ .Release.Name }}
+        -Dtest.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+  - it: should include extra start params from catalog level when both are defined
+    set:
+      extraStartParams: >-
+        -Dtest.release={{ .Release.Name }}
+        -Dtest.namespace={{ .Release.Namespace }}
+      catalogservices:
+        extraStartParams: >-
+          -Dtest.catalog.release={{ .Release.Name }}
+          -Dtest.catalog.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.catalog.release=my-release -Dtest.catalog.namespace=my-namespace
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace

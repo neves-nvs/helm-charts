@@ -33,6 +33,7 @@ spec:
       initContainers:
         {{- include "dremio.catalog.copyRunScriptsInitContainer" . | nindent 8 }}
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
+        {{- include "dremio.catalogservices.extraInitContainers" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalogservices.app.name" $ }}
           image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
@@ -51,6 +52,9 @@ spec:
             - name: temp-dir
               mountPath: /tmp
               readOnly: false
+            {{- if .Values.catalogservices.extraVolumeMounts }}
+            {{ tpl (toYaml .Values.catalogservices.extraVolumeMounts) . | nindent 12 }}
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /q/health/live
@@ -100,9 +104,16 @@ spec:
                 secretKeyRef:
                   name: "{{ include "dremio.mongodb.userSecret" $ }}"
                   key: "{{ include "dremio.mongodb.user" $ }}"
+            {{- include "dremio.catalogservices.extraStartParams" $ | nindent 12 }}
+            {{- if .Values.catalogservices.extraEnvs }}
+            {{- tpl (toYaml .Values.catalogservices.extraEnvs) . | nindent 12 }}
+            {{- end }}
       volumes:
         - name: run-scripts
           emptyDir: {}
         - name: temp-dir
           emptyDir: {}
+        {{- if .Values.catalogservices.extraVolumes }}
+        {{ tpl (toYaml .Values.catalogservices.extraVolumes) . | nindent 8 }}
+        {{- end }}
 {{- end -}}

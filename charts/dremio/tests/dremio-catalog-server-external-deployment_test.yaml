@@ -3,6 +3,9 @@
 #
 
 suite: Dremio EE Helm Chart.Catalog Server External Tests
+release:
+  name: my-release
+  namespace: my-namespace
 templates:
   - dremio-catalog-server-external-deployment.yaml
 set:
@@ -162,7 +165,7 @@ tests:
   - it: should include extra env vars
     set:
       catalog:
-        extraEnv:
+        extraEnvs:
           - name: foo
             value: bar
     asserts:
@@ -243,3 +246,99 @@ tests:
       - equal:
           path: spec.template.spec.initContainers[0].securityContext.capabilities.drop[0]
           value: ALL
+
+  - it: should include extra init containers from catalog level
+    set:
+      catalog:
+        extraInitContainers:
+          - name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release'"]
+  - it: should include extra init containers from root level (as string)
+    set:
+      extraInitContainers: >
+        - name: extra-init-container
+          image: extra-init-container-image
+          command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release'"]
+  - it: should include extra init containers from catalog level when both are defined
+    set:
+      extraInitContainers: >
+        - name: extra-init-container-root
+          image: extra-init-container-image-root
+          command: [ "sh", "-c", "echo 'Hello {{ .Release.Name }}' from root" ]
+      catalog:
+        extraInitContainers:
+          - name: extra-init-container-catalog
+            image: extra-init-container-image-catalog
+            command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}' from catalog"]
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container-catalog
+            image: extra-init-container-image-catalog
+            command: ["sh", "-c", "echo 'Hello my-release' from catalog"]
+      - notContains:
+          path: spec.template.spec.initContainers
+          content:
+            name: extra-init-container
+            image: extra-init-container-image
+            command: ["sh", "-c", "echo 'Hello my-release' from root"]
+
+  - it: should include extra start params from catalog level
+    set:
+      catalog:
+        extraStartParams: >-
+          -Dtest.release={{ .Release.Name }}
+          -Dtest.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+  - it: should include extra start params from root level
+    set:
+      extraStartParams: >-
+        -Dtest.release={{ .Release.Name }}
+        -Dtest.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+  - it: should include extra start params from catalog level when both are defined
+    set:
+      extraStartParams: >-
+        -Dtest.release={{ .Release.Name }}
+        -Dtest.namespace={{ .Release.Namespace }}
+      catalog:
+        extraStartParams: >-
+          -Dtest.catalog.release={{ .Release.Name }}
+          -Dtest.catalog.namespace={{ .Release.Namespace }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.catalog.release=my-release -Dtest.catalog.namespace=my-namespace
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JAVA_OPTS_APPEND
+            value: -Dtest.release=my-release -Dtest.namespace=my-namespace

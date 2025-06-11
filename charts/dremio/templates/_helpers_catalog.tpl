@@ -323,3 +323,29 @@ Catalog - Copy Run Scripts Init Container
     - name: run-scripts
       mountPath: /mnt/rundir
 {{- end -}}
+
+{{/*
+Catalog - Start Parameters
+*/}}
+{{- define "dremio.catalog.extraStartParams" -}}
+{{- $catalogExtraStartParams := coalesce $.Values.catalog.extraStartParams $.Values.extraStartParams -}}
+{{- if $catalogExtraStartParams}}
+- name: JAVA_OPTS_APPEND
+  value: >-
+    {{ tpl $catalogExtraStartParams $ }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog - Pod Extra Init Containers
+*/}}
+{{- define "dremio.catalog.extraInitContainers" -}}
+{{- $catalogExtraInitContainers := coalesce $.Values.catalog.extraInitContainers $.Values.extraInitContainers -}}
+{{- if $catalogExtraInitContainers -}}
+{{- if kindIs "string" $catalogExtraInitContainers }}
+{{ tpl $catalogExtraInitContainers $ }}
+{{- else -}}
+{{ tpl (toYaml $catalogExtraInitContainers) $ }}
+{{- end -}}
+{{- end -}}
+{{- end -}}

@@ -44,6 +44,7 @@ spec:
       initContainers:
         {{- include "dremio.catalog.copyRunScriptsInitContainer" . | nindent 8 }}
         {{- include "dremio.mongodb.waitForMongoInitContainer" . | nindent 8 }}
+        {{- include "dremio.catalog.extraInitContainers" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalog.app.name" $ }}-external
           image: {{ $.Values.catalog.externalAccess.image.repository }}:{{ $.Values.catalog.externalAccess.image.tag }}
@@ -113,10 +114,11 @@ spec:
                 secretKeyRef:
                   name: "{{ include "dremio.mongodb.userSecret" $ }}"
                   key: "{{ include "dremio.mongodb.user" $ }}"
-            {{- if .Values.catalog.extraEnv }}
-            {{- tpl (toYaml .Values.catalog.extraEnv) . | nindent 12 }}
-            {{- end }}
             {{- include "dremio.catalog.storage.env" $ | nindent 12 }}
+            {{- include "dremio.catalog.extraStartParams" $ | nindent 12 }}
+            {{- if .Values.catalog.extraEnvs }}
+            {{- tpl (toYaml .Values.catalog.extraEnvs) . | nindent 12 }}
+            {{- end }}
           volumeMounts:
             - name: run-scripts
               mountPath: /opt/jboss/container/java/run
