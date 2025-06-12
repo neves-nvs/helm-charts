@@ -502,8 +502,8 @@ opensearch:
       type: RuntimeDefault
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
-    tag: dremio-release-master-12693
-  version: "2.19.2"
+    tag: dremio-release-master-12791
+  version: "3.0.0"
   replicas: 3
   affinity: {}
   volumeSize: "100Gi"
