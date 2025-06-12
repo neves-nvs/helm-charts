@@ -61,6 +61,17 @@ spec:
           value: JOSDK_WATCH_CURRENT
         - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_ENGINE_NAMESPACES"
           value: JOSDK_WATCH_CURRENT
+        - name: "QUARKUS_MONGODB_DATABASE"
+          value: "{{ include "dremio.mongodb.db" $ }}"
+        - name: "QUARKUS_MONGODB_CONNECTION_STRING"
+          value: "{{ include "dremio.mongodb.connectionString" $ }}"
+        - name: "QUARKUS_MONGODB_CREDENTIALS_USERNAME"
+          value: "{{ include "dremio.mongodb.user" $ }}"
+        - name: "QUARKUS_MONGODB_CREDENTIALS_PASSWORD"
+          valueFrom:
+            secretKeyRef:
+              name: "{{ include "dremio.mongodb.userSecret" $ }}"
+              key: "{{ include "dremio.mongodb.user" $ }}"
         {{- include "dremio.engine.operator.extraEnvs" $ | nindent 8 }}
         ports:
         - containerPort: 8080
