@@ -260,3 +260,56 @@ tests:
       - matchRegex:
           path: data["executor-statefulset-template.yaml"]
           pattern: "livenessProbe:\\s*httpGet:\\s*path: /live\\s*port: 9010"
+
+  # Storage Class Tests for dremio-log-volume
+  - it: should not specify storage class for dremio-log-volume when none is configured
+    documentIndex: 7
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-log-volume"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "accessModes: \\[ \"ReadWriteOnce\" \\]"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storage: 10Gi"
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storageClassName:"
+
+  - it: should use engine.executor.volumes.log.pvc.storageClass when specified
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            log:
+              pvc:
+                storageClass: engine-log-storage
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-log-volume"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storageClassName: engine-log-storage"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storage: 10Gi"
+
+  - it: should use engine.executor.volumes.log.size when specified
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            log:
+              size: 100Gi
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-log-volume"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storage: 100Gi"

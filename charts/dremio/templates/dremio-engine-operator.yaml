@@ -389,9 +389,10 @@ data:
             name: dremio-log-volume
           spec:
             accessModes: [ "ReadWriteOnce" ]
+            {{- include "dremio.engine.operator.log.storageClass" . | nindent 12 }}
             resources:
               requests:
-                storage: {{ ((((.Values.engine).executor).log).volume).size | default "10Gi" }}
+                storage: {{ ((((.Values.engine).executor).volumes).log).size | default "10Gi" }}
 ---
 apiVersion: v1
 kind: ConfigMap

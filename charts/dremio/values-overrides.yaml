@@ -251,6 +251,10 @@ engine:
 #       type: "pvc"
 #       pvc:
 #         storageClass: "fast-nvme"
+#     log:
+#       size: 100Gi
+#       pvc:
+#         storageClass: "fast-nvme"
 #
 #   2. Use hostPath volumes:
 #   volumes:
