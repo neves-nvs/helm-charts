@@ -559,6 +559,12 @@ nats:
       kubernetes.io/hostname:
         maxSkew: 1
         whenUnsatisfiable: DoNotSchedule
+    merge:
+      spec:
+        serviceAccountName: dremio-nats
+  serviceAccount:
+    name: dremio-nats
+    annotations: {}
   config:
     jetstream:
       enabled: true
@@ -590,6 +596,13 @@ nats:
       tag: 0.17.1
   natsBox:
     enabled: true
+    podTemplate:
+      merge:
+        spec:
+          serviceAccountName: dremio-nats
+    serviceAccount:
+      name: dremio-nats
+      annotations: {}
     container:
       image:
         repository: quay.io/dremio/natsio/nats-box
