@@ -13,15 +13,6 @@ storageClassName: {{ $zookeeperStorageClass }}
 {{- end -}}
 
 {{/*
-Zookeeper - Service Account
-*/}}
-{{- define "dremio.zookeeper.serviceAccount" -}}
-{{- if $.Values.zookeeper.serviceAccount -}}
-serviceAccountName: {{ $.Values.zookeeper.serviceAccount }}
-{{- end -}}
-{{- end -}}
-
-{{/*
 Zookeeper - StatefulSet Annotations
 */}}
 {{- define "dremio.zookeeper.annotations" -}}
@@ -82,5 +73,15 @@ Zookeeper - Pod Tolerations
 {{- if $zookeeperTolerations -}}
 tolerations:
   {{- toYaml $zookeeperTolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Zookeeper - Service Account
+*/}}
+{{- define "dremio.zookeeper.serviceAccount" -}}
+{{- $zookeeperServiceAccount := $.Values.zookeeper.serviceAccount -}}
+{{- if $zookeeperServiceAccount -}}
+serviceAccountName: {{ $zookeeperServiceAccount }}
 {{- end -}}
 {{- end -}}

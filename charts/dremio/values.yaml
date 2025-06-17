@@ -232,6 +232,8 @@ zookeeper:
       memory: "1Gi"
   count: 3
   volumeSize: 10Gi
+  serviceAccount: zookeeper
+  serviceAccountAnnotations: {}
   podSecurityContext:
     runAsUser: 1000
     fsGroup: 1000
