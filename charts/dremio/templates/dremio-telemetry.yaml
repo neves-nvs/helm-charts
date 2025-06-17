@@ -11,6 +11,11 @@ metadata:
   labels:
     app: telemetry-collector
   name: telemetry-collector
+  {{- with .Values.telemetry.serviceAccountAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- include "dremio.imagePullSecrets" $ }}
 ---
 # Role for telemetry observer
 apiVersion: rbac.authorization.k8s.io/v1
