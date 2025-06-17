@@ -563,7 +563,7 @@ nats:
       enabled: true
       fileStore:
         pvc:
-          size: 4Gi
+          size: 2Gi
     cluster:
       enabled: true
       replicas: 3
