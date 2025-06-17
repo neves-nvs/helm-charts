@@ -252,3 +252,12 @@ Usage:
         storage: 0Gi
 {{- end }}
 {{- end }}
+
+{{/*
+Engine Operator - Logs Storage Class
+*/}}
+{{- define "dremio.engine.operator.log.storageClass" -}}
+{{- if (((.Values.engine.executor.volumes).log).pvc).storageClass }}
+storageClassName: {{ .Values.engine.executor.volumes.log.pvc.storageClass }}
+{{- end -}}
+{{- end -}}
