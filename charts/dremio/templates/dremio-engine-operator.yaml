@@ -325,6 +325,19 @@ data:
                   name: server-conduit
                 - containerPort: 9010
                   name: metrics
+              startupProbe:
+                httpGet:
+                  path: /live
+                  port: 9010
+                initialDelaySeconds: {{ $.Values.engine.executor.probes.startup.initialDelaySeconds }}
+                failureThreshold: {{ $.Values.engine.executor.probes.startup.failureThreshold }}
+                periodSeconds: {{ $.Values.engine.executor.probes.startup.periodSeconds }}
+              livenessProbe:
+                httpGet:
+                  path: /live
+                  port: 9010
+                failureThreshold: {{ $.Values.engine.executor.probes.liveness.failureThreshold }}
+                periodSeconds: {{ $.Values.engine.executor.probes.liveness.periodSeconds }}
           initContainers:
           - name: wait-for-zookeeper
             {{- include "dremio.containerSecurityContext" $ | nindent 12 }}

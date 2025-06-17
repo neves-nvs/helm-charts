@@ -210,6 +210,14 @@ engine:
   executor:
     serviceAccount: dremio-engine-executor
     serviceAccountAnnotations: {}
+    probes:
+      startup:
+        initialDelaySeconds: 10
+        periodSeconds: 5
+        failureThreshold: 36
+      liveness:
+        failureThreshold: 30
+        periodSeconds: 10
 
 zookeeper:
   image:
