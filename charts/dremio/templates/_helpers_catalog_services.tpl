@@ -59,10 +59,10 @@ Catalog Services - Dremio Catalog Services - Pod Annotations
 Catalog Services - Dremio Catalog Sevices - Pod Node Selectors
 */}}
 {{- define "dremio.catalogservices.nodeSelector" -}}
-{{- $catalogServiesNodeSelector := coalesce $.Values.catalogservices.nodeSelector $.Values.nodeSelector -}}
-{{- if $catalogServiesNodeSelector -}}
+{{- $catalogServicesNodeSelector := coalesce $.Values.catalogservices.nodeSelector $.Values.nodeSelector -}}
+{{- if $catalogServicesNodeSelector -}}
 nodeSelector:
-  {{- toYaml $catalogServiesNodeSelector | nindent 2 }}
+  {{- toYaml $catalogServicesNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
 
@@ -84,5 +84,31 @@ Catalog Services - Pod Labels
 {{- $podLabels := coalesce $.Values.catalogservices.podLabels $.Values.podLabels -}}
 {{- if $podLabels -}}
 {{ toYaml $podLabels }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Services - Start Parameters
+*/}}
+{{- define "dremio.catalogservices.extraStartParams" -}}
+{{- $catalogServicesExtraStartParams := coalesce $.Values.catalogservices.extraStartParams $.Values.extraStartParams -}}
+{{- if $catalogServicesExtraStartParams}}
+- name: JAVA_OPTS_APPEND
+  value: >-
+    {{ tpl $catalogServicesExtraStartParams $ }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Catalog Services - Pod Extra Init Containers
+*/}}
+{{- define "dremio.catalogservices.extraInitContainers" -}}
+{{- $catalogServicesExtraInitContainers := coalesce $.Values.catalogservices.extraInitContainers $.Values.extraInitContainers -}}
+{{- if $catalogServicesExtraInitContainers -}}
+{{- if kindIs "string" $catalogServicesExtraInitContainers }}
+{{ tpl $catalogServicesExtraInitContainers $ }}
+{{- else -}}
+{{ tpl (toYaml $catalogServicesExtraInitContainers) $ }}
+{{- end -}}
 {{- end -}}
 {{- end -}}

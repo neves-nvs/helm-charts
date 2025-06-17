@@ -269,6 +269,10 @@ extraVolumeMounts: []
 
 extraEnvs: []
 
+extraInitContainers: []
+
+extraStartParams: ""
+
 service:
   type: LoadBalancer
 
@@ -286,9 +290,11 @@ catalog:
   serviceAccount: dremio-catalog-server
   serviceAccountAnnotations: {}
   nodeSelector: {}
-  extraEnv: []
+  extraEnvs: []
   extraVolumeMounts: []
   extraVolumes: []
+  extraInitContainers: []
+  extraStartParams: ""
   resources:
     requests:
       cpu: "4"
@@ -351,6 +357,11 @@ catalogservices:
     limits:
       cpu: "4"
       memory: "8Gi"
+  extraEnvs: []
+  extraVolumeMounts: []
+  extraVolumes: []
+  extraInitContainers: []
+  extraStartParams: ""
 
 mongodb:
   image:
