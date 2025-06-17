@@ -620,6 +620,7 @@ telemetry:
       memory: "2Gi"
   extraEnvs: []
   nodeSelector: {}
+  serviceAccountAnnotations: {}
   clusterId:
     serviceAccountAnnotations: {}
 

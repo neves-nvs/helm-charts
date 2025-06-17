@@ -183,3 +183,85 @@ tests:
       - equal:
           path: spec.template.metadata.labels.root
           value: test
+
+  # ServiceAccount tests
+  - it: should not include imagePullSecrets by default
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    asserts:
+      - notExists:
+          path: imagePullSecrets
+  - it: should include imagePullSecrets
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    set:
+      imagePullSecrets:
+        - test-0
+        - test-1
+    asserts:
+      - equal:
+          path: imagePullSecrets[0].name
+          value: test-0
+      - equal:
+          path: imagePullSecrets[1].name
+          value: test-1
+  - it: should include trial secret name in pull secrets if dremio.trialImagePullCredentials is set
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    set:
+      dremio.trialImagePullCredentials: test-credentials
+    asserts:
+      - equal:
+          path: imagePullSecrets[0].name
+          value: dremio-trial-image-pull-credentials
+  - it: should include imagePullSecrets in addition to the trial secret name in pull secrets
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    set:
+      imagePullSecrets:
+        - test-0
+        - test-1
+      dremio.trialImagePullCredentials: test-credentials
+    asserts:
+      - equal:
+          path: imagePullSecrets[0].name
+          value: test-0
+      - equal:
+          path: imagePullSecrets[1].name
+          value: test-1
+      - equal:
+          path: imagePullSecrets[2].name
+          value: dremio-trial-image-pull-credentials
+  - it: should not include ServiceAccount annotations by default
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: should include serviceAccountAnnotations when configured
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    set:
+      telemetry:
+        serviceAccountAnnotations:
+          eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/my-role"
+          example.com/custom-annotation: "custom-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["eks.amazonaws.com/role-arn"]
+          value: "arn:aws:iam::123456789012:role/my-role"
+      - equal:
+          path: metadata.annotations["example.com/custom-annotation"]
+          value: "custom-value"
+  - it: should have correct ServiceAccount metadata
+    template: dremio-telemetry.yaml
+    documentIndex: 0
+    asserts:
+      - isKind:
+          of: ServiceAccount
+      - equal:
+          path: metadata.name
+          value: telemetry-collector
+      - equal:
+          path: metadata.labels.app
+          value: telemetry-collector
