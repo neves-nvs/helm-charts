@@ -352,9 +352,9 @@ spec:
               ISSUER_URL=$(echo $TOKEN | cut -d '.' -f 2 | base64 -d | jq -r .iss)
               echo "ISSUER: $ISSUER_URL"
               if [[ "$ISSUER_URL" == */ ]]; then
-                  OPENID_CONFIG_URL="${ISSUER_URL}.well-known/openid-configuration"
+                OPENID_CONFIG_URL="${ISSUER_URL}.well-known/openid-configuration"
               else
-                  OPENID_CONFIG_URL="${ISSUER_URL}/.well-known/openid-configuration"
+                OPENID_CONFIG_URL="${ISSUER_URL}/.well-known/openid-configuration"
               fi
               USE_TOKEN="true"
               if [[ "$ISSUER_URL" =~ "googleapis" ]]; then
@@ -367,31 +367,43 @@ spec:
               fi
 
               if [[ -z "$JWKS_URI" || "$JWKS_URI" == "null" ]]; then
-                  echo "Error: JWKS_URI could not be determined" >&2
-                  exit 1
+                echo "Error: JWKS_URI could not be determined" >&2
+                exit 1
               fi
               echo "JWKS_URI: $JWKS_URI"
 
-              # Start socat to listen on port 8080, fork a new process for each connection.
-              export USE_TOKEN JWKS_URI
-              socat TCP-LISTEN:8080,reuseaddr,fork SYSTEM:"(
-                read METHOD REQUEST_PATH VERSION
-                if [ \"\$METHOD\" = \"GET\" ]; then
-                  echo 'HTTP/1.1 200 OK'
-                  echo 'Content-Type: application/json'
-                  echo
-                  if [ \"\$USE_TOKEN\" = \"false\" ]; then
-                    curl -sSk \"\$JWKS_URI\"
-                  else
-                    TOKEN=\"\$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)\"
-                    curl -sSk -H \"Authorization: Bearer \$TOKEN\" \"\$JWKS_URI\"
-                  fi
+              # Not to deal with shell escaping, save responder code in a shell script.
+              echo '#!/bin/sh
+              read METHOD REQUEST_PATH VERSION
+              if [ "$METHOD" = "GET" ]; then
+                if [ "$USE_TOKEN" = "false" ]; then
+                  BODY=$(curl -sSfk "$JWKS_URI" || true)
                 else
-                  echo 'HTTP/1.1 405 Method not allowed'
+                  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+                  BODY=$(curl -sSfk -H "Authorization: Bearer $TOKEN" "$JWKS_URI" || true)
+                fi
+                # BODY will be empty in case of http errors from the curl calls.
+                if [ -n "$BODY" ]; then
+                  BODY_LEN=${#BODY}
+                  echo "HTTP/1.1 200 OK"
+                  echo "Content-Type: application/json"
+                  echo "Content-Length: $BODY_LEN"
                   echo
+                  echo "$BODY"
+                else
+                  echo "HTTP/1.1 502 Bad Gateway"
+                  echo "Content-Length: 0"
                   echo
                 fi
-              )"
+              else
+                echo "HTTP/1.1 405 Method not allowed"
+                echo
+                echo
+              fi' > /tmp/jwks-responder.sh && chmod +x /tmp/jwks-responder.sh
+
+              # Start socat to listen on port 8080, fork a new process for each connection.
+              export USE_TOKEN JWKS_URI
+              socat TCP-LISTEN:8080,reuseaddr,fork SYSTEM:"/tmp/jwks-responder.sh"
           ports:
             - containerPort: 8080
           {{- if ((($.Values.opensearch).oidcProxy).resources) }}
