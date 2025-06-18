@@ -143,10 +143,6 @@ opensearchOperator:
 opensearch:
   enabled: true
 
-  image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
-    tag: dremio-release-master-12810
-
   preInstallJob:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
