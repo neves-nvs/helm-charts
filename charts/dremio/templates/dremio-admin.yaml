@@ -48,7 +48,7 @@ spec:
   volumes:
   - name: dremio-master-volume
     persistentVolumeClaim:
-      claimName: dremio-master-volume-dremio-master-0
+      claimName: {{ include "dremio.master.volumeClaimName" $ }}
   - name: dremio-config
     configMap:
       name: dremio-config

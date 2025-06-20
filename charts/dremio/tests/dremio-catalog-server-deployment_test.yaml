@@ -34,6 +34,54 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.nodeSelector
+  - it: should use master pod hostname when masterless is disabled
+    set:
+      coordinator.masterless.enabled: false
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[5].value
+          value: dremio-master-0.dremio-cluster-pod
+      - equal:
+          path: spec.template.spec.containers[0].env[7].value
+          value: dremio-master-0.dremio-cluster-pod
+  - it: should use conduit service hostname when masterless is enabled
+    set:
+      coordinator.masterless.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[5].value
+          value: dremio-masterless-conduit
+      - equal:
+          path: spec.template.spec.containers[0].env[7].value
+          value: dremio-masterless-conduit
+  - it: should maintain correct environment variable names for grpc clients
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[5].name
+          value: quarkus.grpc.clients.roles.host
+      - equal:
+          path: spec.template.spec.containers[0].env[7].name
+          value: quarkus.grpc.clients.fgac.host
+  - it: should use master pod hostname when masterless is disabled in internal deployment
+    set:
+      coordinator.masterless.enabled: false
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[5].value
+          value: dremio-master-0.dremio-cluster-pod
+      - equal:
+          path: spec.template.spec.containers[0].env[7].value
+          value: dremio-master-0.dremio-cluster-pod
+  - it: should use conduit service hostname when masterless is enabled in internal deployment
+    set:
+      coordinator.masterless.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[5].value
+          value: dremio-masterless-conduit
+      - equal:
+          path: spec.template.spec.containers[0].env[7].value
+          value: dremio-masterless-conduit
   - it: catalog.nodeSelector should take priority over nodeSelector
     set:
       catalog:

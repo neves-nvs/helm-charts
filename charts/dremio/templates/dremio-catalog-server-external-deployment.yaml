@@ -77,18 +77,18 @@ spec:
             - name: quarkus.grpc.server.port
               value: "{{ include "dremio.catalog.ports.grpc" $ }}"
             - name: quarkus.grpc.clients.roles.host
-              value: "dremio-master-0.dremio-cluster-pod"
+              value: "{{ include "dremio.master.serviceHostname" $ }}"
             - name: quarkus.grpc.clients.roles.port
               value: "{{ include "dremio.conduit.port" $ }}"
             - name: quarkus.grpc.clients.fgac.host
-              value: "dremio-master-0.dremio-cluster-pod"
+              value: "{{ include "dremio.master.serviceHostname" $ }}"
             - name: quarkus.grpc.clients.fgac.port
               value: "{{ include "dremio.conduit.port" $ }}"
             {{- if $.Values.coordinator.web.tls.enabled }}
             - name: quarkus.oidc.auth-server-url
-              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
+              value: "https://{{ include "dremio.master.authServerHostname" . }}:9047"
             - name: quarkus.oidc.jwks-path
-              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
+              value: "https://{{ include "dremio.master.authServerHostname" . }}:9047/oauth/discovery/jwks.json"
             - name: quarkus.oidc.tls.tls-configuration-name
               value: "coordinator-web"
             - name: quarkus.tls.coordinator-web.trust-store.pem.certs
@@ -99,9 +99,9 @@ spec:
             {{- end }}
             {{- else }}
             - name: quarkus.oidc.auth-server-url
-              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
+              value: "http://{{ include "dremio.master.authServerHostname" . }}:9047"
             - name: quarkus.oidc.jwks-path
-              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
+              value: "http://{{ include "dremio.master.authServerHostname" . }}:9047/oauth/discovery/jwks.json"
             {{- end }}
             - name: quarkus.mongodb.database
               value: "{{ include "dremio.mongodb.db" $ }}"
@@ -137,7 +137,7 @@ spec:
             - name: google-cloud-credentials
               mountPath: /opt/dremio/gcs
               readOnly: true
-            {{ end }}
+            {{- end }}
             {{- if .Values.catalog.extraVolumeMounts }}
             {{ tpl (toYaml .Values.catalog.extraVolumeMounts) . | nindent 12 }}
             {{- end }}

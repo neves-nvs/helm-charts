@@ -79,3 +79,33 @@ affinity:
             "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
 {{- end -}}
 {{- end -}}
+
+{{/* Master Pod Name - returns dremio-masterless-0 if masterless mode is enabled, otherwise dremio-master-0 */}}
+{{- define "dremio.master.podName" -}}
+{{- if $.Values.coordinator.masterless.enabled -}}
+dremio-masterless-0
+{{- else -}}
+dremio-master-0
+{{- end -}}
+{{- end -}}
+
+{{/* Master Service Hostname - returns the service hostname for routing to coordinator pods
+     In masterless mode, uses the conduit service for load balancing across all coordinator pods.
+     In traditional mode, uses the specific master pod hostname. */}}
+{{- define "dremio.master.serviceHostname" -}}
+{{- if $.Values.coordinator.masterless.enabled -}}
+{{ include "dremio.masterless.conduit.serviceName" $ }}
+{{- else -}}
+{{ include "dremio.master.podName" $ }}.dremio-cluster-pod
+{{- end -}}
+{{- end -}}
+
+{{/* Master Volume Claim Name - returns the volume claim name for the master pod */}}
+{{- define "dremio.master.volumeClaimName" -}}
+{{ include "dremio.master.name" $ }}-volume-{{ include "dremio.master.podName" $ }}
+{{- end -}}
+
+{{/* Master Auth Server Hostname - returns the auth server hostname for catalog external access */}}
+{{- define "dremio.master.authServerHostname" -}}
+{{ include "dremio.master.podName" $ }}.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
+{{- end -}}

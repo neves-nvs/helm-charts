@@ -336,7 +336,6 @@ catalog:
       pullPolicy: IfNotPresent
     replicas: 1
     authentication:
-      authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
       disableHostnameVerification: false
     tls:
       enabled: false

@@ -10,6 +10,7 @@ templates:
   - dremio-coordinator.yaml
   - dremio-masterless-conduit-service.yaml
   - dremio-engine-operator.yaml
+  - dremio-admin.yaml
 
 set:
   distStorage.type: gcp
@@ -224,7 +225,24 @@ tests:
           content:
             containerPort: 31010
             name: client
-
+  - it: should return correct pod name when masterless is disabled
+    template: dremio-admin.yaml
+    set:
+      DremioAdmin: true
+      coordinator.masterless.enabled: false
+    asserts:
+      - equal:
+          path: spec.volumes[0].persistentVolumeClaim.claimName
+          value: dremio-master-volume-dremio-master-0
+  - it: should return correct pod name when masterless is enabled
+    template: dremio-admin.yaml
+    set:
+      DremioAdmin: true
+      coordinator.masterless.enabled: true
+    asserts:
+      - equal:
+          path: spec.volumes[0].persistentVolumeClaim.claimName
+          value: dremio-masterless-volume-dremio-masterless-0
   - it: should handle coordinator count 0 with masterless enabled
     template: dremio-master.yaml
     set:
@@ -236,3 +254,29 @@ tests:
           content:
             containerPort: 31010
             name: client
+  - it: should test dremio.master.volumeClaimName helper function when masterless is disabled
+    template: dremio-admin.yaml
+    set:
+      DremioAdmin: true
+      coordinator.masterless.enabled: false
+    asserts:
+      - equal:
+          path: spec.volumes[0].persistentVolumeClaim.claimName
+          value: dremio-master-volume-dremio-master-0
+  - it: should test dremio.master.volumeClaimName helper function when masterless is enabled
+    template: dremio-admin.yaml
+    set:
+      DremioAdmin: true
+      coordinator.masterless.enabled: true
+    asserts:
+      - equal:
+          path: spec.volumes[0].persistentVolumeClaim.claimName
+          value: dremio-masterless-volume-dremio-masterless-0
+  - it: should test dremio.master.volumeClaimName helper function with default settings
+    template: dremio-admin.yaml
+    set:
+      DremioAdmin: true
+    asserts:
+      - equal:
+          path: spec.volumes[0].persistentVolumeClaim.claimName
+          value: dremio-master-volume-dremio-master-0
