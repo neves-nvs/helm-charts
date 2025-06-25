@@ -26,6 +26,9 @@ dremio:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
     tag: dremio-release-releases-26.0.1-101
     pullPolicy: IfNotPresent
+  log:
+    volume:
+      size: "1Gi"
 
 coordinator:
   volumeSize: 2Gi
@@ -60,15 +63,6 @@ engine:
         cpuScaleFactor: 0.1
         pods: 1
         memory: 4Gi
-  extraVolumes:
-    - name: google-cloud-credentials
-      secret:
-        secretName: google-cloud-credentials
-  extraVolumeMounts:
-    - name: google-cloud-credentials
-      mountPath: /var/secrets/google
-      readOnly: true
-
 
 zookeeper:
   resources:
@@ -89,24 +83,6 @@ distStorage:
   #     --set distStorage.gcp.bucketName=<bucket-name> .
   gcp:
     bucketName: "<your-bucket-name>"
-
-extraVolumes:
-  - name: google-cloud-credentials
-    secret:
-      # Pre-requisite: secret in the release namespace.
-      #   kubectl create secret generic google-cloud-credentials \
-      #   -n dremio \
-      #   --from-file=key.json=$HOME/.config/gcloud/application_default_credentials.json
-      secretName: google-cloud-credentials
-
-extraVolumeMounts:
-  - name: google-cloud-credentials
-    mountPath: /var/secrets/google
-    readOnly: true
-
-extraEnvs:
-  - name: GOOGLE_APPLICATION_CREDENTIALS
-    value: /var/secrets/google/key.json
 
 opensearchOperator:
   manager:
