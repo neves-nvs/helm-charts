@@ -645,6 +645,7 @@ telemetry:
 
 mongodbHooks:
   serviceAccountAnnotations: {}
+  nodeSelector: {}
   podSecurityContext:
     fsGroup: 65534
     seccompProfile:

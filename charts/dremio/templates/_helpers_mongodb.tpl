@@ -188,6 +188,17 @@ storageClassName: {{ $mongodbStorageClass }}
 {{- end -}}
 
 {{/*
+MongoDB Hooks - Pod Node Selectors
+*/}}
+{{- define "dremio.mongodbHooks.nodeSelector" -}}
+{{- $mongodbHooksNodeSelector := coalesce $.Values.mongodbHooks.nodeSelector $.Values.nodeSelector -}}
+{{- if $mongodbHooksNodeSelector -}}
+nodeSelector:
+  {{- toYaml $mongodbHooksNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 MongoDB - Wait Container Security Context
 */}}
 {{- define "dremio.mongodb.waitContainerSecurityContext" -}}
