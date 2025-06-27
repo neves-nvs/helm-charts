@@ -508,7 +508,7 @@ opensearch:
     seccompProfile:
       type: RuntimeDefault
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
+    repository: quay.io/dremio/dremio-search-opensearch
     tag: dremio-release-master-12917
   version: "3.1.0"
   replicas: 3

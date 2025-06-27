@@ -116,6 +116,30 @@ pipeline {
             }
         }
 
+        stage('Forbidden URL Check') {
+            steps {
+                script {
+                    dir(env.CHART_PATH) {
+                        sh '''
+                            echo "Checking for forbidden URLs in helm template output..."
+                            export PATH=$HOME/bin:$PATH
+                            # Use a variable to capture grep output and prevent grep's exit code from failing the step
+                            FORBIDDEN_URLS=$(helm template test-release . --set distStorage.type=gcp --set distStorage.gcp.bucketName=test | grep "docker.pkg.dev" || true)
+
+                            if [ -n "$FORBIDDEN_URLS" ]; then
+                                echo "Error: Forbidden URL containing 'docker.pkg.dev' found in the chart template output:"
+                                echo "$FORBIDDEN_URLS"
+                                echo "Please use a different registry like quay.io."
+                                exit 1
+                            else
+                                echo "No forbidden URLs found in template output."
+                            fi
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Helm Unit Tests') {
             steps {
                 script {
