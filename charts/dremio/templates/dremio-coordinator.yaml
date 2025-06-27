@@ -102,27 +102,6 @@ spec:
         {{- include "dremio.coordinator.engine.envs" $ | nindent 8 }}
         {{- include "dremio.coordinator.log.path" $ | nindent 8 }}
         {{- include "dremio.coordinator.extraEnvs" $ | nindent 8 }}
-        {{- if eq .Values.coordinator.kvstore.type "MongoDB" }}
-        - name: DREMIO_KVSTORE_TYPE
-          value: "MongoDB"
-        - name: MONGODB_AUTH_DB
-          value: "{{ include "dremio.mongodb.db" $ }}"
-        - name: MONGODB_USERNAME
-          value: "{{ include "dremio.mongodb.user" $ }}"
-        - name: MONGODB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: "{{ include "dremio.mongodb.userSecret" $ }}"
-              key: "{{ include "dremio.mongodb.user" $ }}"
-        - name: MONGODB_CONNECTION_STRING
-          value: "{{ include "dremio.mongodb.coordinator.connectionString" $ }}"
-        - name: MONGODB_DATABASE_NAME
-          value: "{{ include "dremio.mongodb.db" $ }}"
-        - name: MONGODB_DISABLE_SHARDING
-          value: "true"
-        - name: MONGODB_DISABLE_TENANT_ID
-          value: "true"
-        {{- end }}
         - name: DREMIO_HELM_VERSION
           value: "{{ .Chart.Version }}"
         command: ["/opt/dremio/bin/dremio"]

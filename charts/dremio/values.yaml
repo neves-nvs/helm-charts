@@ -73,8 +73,6 @@ coordinator:
   serviceAccount: dremio-coordinator
   serviceAccountAnnotations: {}
   autoUpgrade: true
-  kvstore:
-    type: "RocksDB"
   web:
     auth:
       enabled: true
