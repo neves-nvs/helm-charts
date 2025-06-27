@@ -128,6 +128,31 @@
                 "pattern": "^PT([0-9]+H)?([0-9]+M)?([0-9]+S)?$"
               }
             }
+          },
+          "javaOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "pattern"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\s]*$"
+                },
+                "valueMatcher": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\s]*$"
+                },
+                "defaultValue": {
+                  "type": "string",
+                  "pattern": "^[^\\s]*$"
+                },
+                "applyByDefault": { "type": "boolean" }
+              }
+            }
           }
         }
       }

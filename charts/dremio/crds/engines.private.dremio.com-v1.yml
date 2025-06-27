@@ -109,6 +109,18 @@ spec:
                   description: Period of inactivity after which the engine will be stopped
                     (an ISO-8601 duration).
                   type: string
+                javaArguments:
+                  description: Optional JVM arguments.
+                  items:
+                    properties:
+                      effect:
+                        description: Java argument option value
+                        type: string
+                      name:
+                        description: Java argument option name
+                        type: string
+                    type: object
+                  type: array
                 maxReplicas:
                   description: Maximum number of replicas that can comprise this engine.
                   maximum: 1.0
