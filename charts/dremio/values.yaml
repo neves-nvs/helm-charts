@@ -26,7 +26,7 @@ dremio:
   license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
-    tag: 26.0.0
+    tag: 26.0.2
     pullPolicy: IfNotPresent
   dremioConfExtraOptions: {}
   advancedConfigs: {}
@@ -219,7 +219,7 @@ engine:
   operator:
     image:
       repository: quay.io/dremio/dremio-engine-operator
-      tag: 26.0.0
+      tag: 26.0.2
       pullPolicy: IfNotPresent
     serviceAccount: dremio-engine-operator
     serviceAccountAnnotations: {}
@@ -310,7 +310,7 @@ ddc:
 catalog:
   image:
     repository: quay.io/dremio/dremio-catalog-server
-    tag: 26.0.0
+    tag: 26.0.2
     pullPolicy: IfNotPresent
   replicas: 1
   serviceAccount: dremio-catalog-server
@@ -332,7 +332,7 @@ catalog:
     enabled: true
     image:
       repository: quay.io/dremio/dremio-catalog-server-external
-      tag: 26.0.0
+      tag: 26.0.2
       pullPolicy: IfNotPresent
     replicas: 1
     authentication:
@@ -370,7 +370,7 @@ catalogservices:
   nodeSelector: {}
   image:
     repository: quay.io/dremio/dremio-catalog-services-server
-    tag: 26.0.0
+    tag: 26.0.2
     pullPolicy: IfNotPresent
   serviceAccount: dremio-catalog-services
   serviceAccountAnnotations: {}
@@ -543,7 +543,7 @@ opensearch:
   preInstallJob:
     image:
       repository: quay.io/dremio/dremio-search-init
-      tag: 26.0.0-040125
+      tag: 26.0.2
     nodeSelector: {}
     serviceAccountAnnotations: {}
   enableHttpBasicAuth: true

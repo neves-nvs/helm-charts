@@ -203,7 +203,7 @@ tests:
           value: copy-run-scripts
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: quay.io/dremio/dremio-catalog-server:26.0.0
+          value: quay.io/dremio/dremio-catalog-server:26.0.2
       - equal:
           path: spec.template.spec.initContainers[0].imagePullPolicy
           value: IfNotPresent
