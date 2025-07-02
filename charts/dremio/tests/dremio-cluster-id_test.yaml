@@ -6,8 +6,10 @@ suite: Dremio EE Helm Chart.Cluster ID Tests
 templates:
   - dremio-cluster-id.yaml
 set:
-  distStorage.type: gcp
-  distStorage.gcp.bucketName: test-bucket
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: should create ConfigMap, ServiceAccount, Role, RoleBinding, and Job
     asserts:

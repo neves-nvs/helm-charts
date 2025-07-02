@@ -6,7 +6,10 @@ suite: Dremio EE Helm Chart.Engine Operator Tests
 templates:
   - dremio-engine-operator.yaml
 set:
-  distStorage.type: gcp
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: engine.operator.podAnnotations should append pod annotations
     documentIndex: 1

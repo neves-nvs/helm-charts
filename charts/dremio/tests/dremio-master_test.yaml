@@ -7,8 +7,10 @@ templates:
   - dremio-configmap.yaml
   - dremio-master.yaml
 set:
-  distStorage.type: gcp
-  distStorage.gcp.bucketName: "test"
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: should use default init container image
     template: dremio-master.yaml

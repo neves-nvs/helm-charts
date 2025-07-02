@@ -13,8 +13,10 @@ templates:
   - dremio-admin.yaml
 
 set:
-  distStorage.type: gcp
-  distStorage.gcp.bucketName: "test"
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 
 tests:
   # Test default behavior (masterless disabled)
