@@ -2,6 +2,20 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
+# You can use images from dev registry. Note that old images are auto-deleted after some time:
+# 2-3 weeks usually for master. So update to recent tags bellow. Alternatively you can use latest tags,
+# but minikube will cache them and not switch to new ones, leading to inconsistent and not obvious setup
+commonTags:
+  # you can set to "dremio-release-master-latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioSearchTag: &dremioSearchTag "dremio-release-master-12945"
+  # you can set to "latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioCatalogTag: &dremioCatalogTag "latest"
+  # you can set to "dremio-release-master-latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioTag: &dremioTag "dremio-release-releases-26.0.2-59"
+
 # Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
 devMode: true
 
@@ -11,7 +25,7 @@ busyBox:
     tag: 1.37.0-glibc
     pullPolicy: IfNotPresent
 
-# To use in minikube:
+# To use custom images or local ones in minikube:
 #   - Set up environment for using minikube docker daemon:
 #     eval $(minikube docker-env)
 #   - Configure docker credentials helper:
@@ -21,10 +35,12 @@ busyBox:
 #     docker pull us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee:dremio-release-releases-26.0.0-194
 #   Now, the image is available for use in minikube.
 dremio:
-  #license: "<obtain your license here: https://jenkins.drem.io/job/licenses/>"
+  # Alternatively just add --set dremio.license=<license> to the helm command:
+  # helm install dremio ... --set dremio.license=<license>
+  license: "<obtain your license here: https://jenkins.drem.io/job/licenses/>"
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
-    tag: dremio-release-releases-26.0.1-101
+    tag: *dremioTag
     pullPolicy: IfNotPresent
   log:
     volume:
@@ -54,9 +70,7 @@ engine:
   operator:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
-      # For recent master builds check below as old builds are deleted:
-      #   https://console.cloud.google.com/artifacts/docker/dremio-1093/us-west1/dremio/dremio-ee-engine-operator?project=dremio-1093
-      tag: dremio-release-master-12810
+      tag: *dremioTag
   options:
     sizes:
       - name: 2XSmall
@@ -75,12 +89,8 @@ zookeeper:
 
 distStorage:
   type: "gcp"
-  # Run with this command:
-  #   helm install dremio \
-  #     -n dremio \
-  #     -f values.yaml \
-  #     -f ../../../test/helm/dremio/values-minikube.yaml \
-  #     --set distStorage.gcp.bucketName=<bucket-name> .
+  # Alternatively just add --set distStorage.gcp.bucketName=<your-bucket-name> to the helm command:
+  # helm install dremio ... --set distStorage.gcp.bucketName=<your-bucket-name>
   gcp:
     bucketName: "<your-bucket-name>"
 
@@ -122,8 +132,11 @@ opensearch:
   preInstallJob:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
-      tag: dremio-release-master-12810
+      tag: *dremioSearchTag
 
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
+    tag: *dremioSearchTag
   enableHttpBasicAuth: true
   opensearchJavaOpts: "-Xms2048m -Xmx2048m"
   resources:
@@ -137,7 +150,7 @@ opensearch:
 catalog:
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server
-    tag: latest
+    tag: *dremioCatalogTag
   resources:
     requests:
       cpu: "0.5"
@@ -149,7 +162,7 @@ catalog:
     enabled: true
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server-external
-      tag: latest
+      tag: *dremioCatalogTag
     replicas: 1
     serviceType: ClusterIP
 
@@ -158,7 +171,7 @@ catalogservices:
   #logLevel: INFO
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-services-server
-    tag: latest
+    tag: *dremioCatalogTag
   resources:
     requests:
       cpu: "0.5"
