@@ -203,3 +203,159 @@ tests:
           path: spec.initHelper.resources.limits.memory
           value: 256Mi
 
+  - it: should set tolerations on delete-opensearchcluster hook from preInstallJob.tolerations
+    set:
+      opensearch.preInstallJob.tolerations:
+        - key: "cleanup"
+          operator: "Equal"
+          value: "delete"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "cleanup"
+              operator: "Equal"
+              value: "delete"
+              effect: "NoSchedule"
+  - it: should fallback to opensearch.tolerations for delete-opensearchcluster when preInstallJob.tolerations not set
+    set:
+      opensearch.tolerations:
+        - key: "opensearch-fallback"
+          operator: "Equal"
+          value: "cleanup"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "opensearch-fallback"
+              operator: "Equal"
+              value: "cleanup"
+              effect: "NoSchedule"
+  - it: should fallback to global tolerations for delete-opensearchcluster when opensearch tolerations not set
+    set:
+      tolerations:
+        - key: "global-fallback"
+          operator: "Equal"
+          value: "cleanup"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "global-fallback"
+              operator: "Equal"
+              value: "cleanup"
+              effect: "NoSchedule"
+  - it: should prioritize preInstallJob.tolerations over opensearch.tolerations for delete-opensearchcluster
+    set:
+      opensearch.preInstallJob.tolerations:
+        - key: "preinstall-priority"
+          operator: "Equal"
+          value: "high"
+          effect: "NoSchedule"
+      opensearch.tolerations:
+        - key: "opensearch-lower"
+          operator: "Equal"
+          value: "low"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "preinstall-priority"
+              operator: "Equal"
+              value: "high"
+              effect: "NoSchedule"
+  - it: should prioritize opensearch.tolerations over global tolerations for delete-opensearchcluster
+    set:
+      opensearch.tolerations:
+        - key: "opensearch-priority"
+          operator: "Equal"
+          value: "medium"
+          effect: "NoSchedule"
+      tolerations:
+        - key: "global-lower"
+          operator: "Equal"
+          value: "low"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "opensearch-priority"
+              operator: "Equal"
+              value: "medium"
+              effect: "NoSchedule"
+  - it: should handle multiple tolerations for delete-opensearchcluster
+    set:
+      opensearch.preInstallJob.tolerations:
+        - key: "cleanup-taint1"
+          operator: "Equal"
+          value: "delete"
+          effect: "NoSchedule"
+        - key: "cleanup-taint2"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 60
+        - key: "maintenance"
+          operator: "Equal"
+          value: "true"
+          effect: "PreferNoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations[0]
+          value:
+            key: "cleanup-taint1"
+            operator: "Equal"
+            value: "delete"
+            effect: "NoSchedule"
+      - equal:
+          path: spec.template.spec.tolerations[1]
+          value:
+            key: "cleanup-taint2"
+            operator: "Exists"
+            effect: "NoExecute"
+            tolerationSeconds: 60
+      - equal:
+          path: spec.template.spec.tolerations[2]
+          value:
+            key: "maintenance"
+            operator: "Equal"
+            value: "true"
+            effect: "PreferNoSchedule"
+  - it: should not set tolerations on delete-opensearchcluster when none are configured
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations
+  - it: should handle empty tolerations array for delete-opensearchcluster
+    set:
+      opensearch.preInstallJob.tolerations: []
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations
