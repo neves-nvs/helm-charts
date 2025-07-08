@@ -199,6 +199,17 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+MongoDB Hooks - Tolerations
+*/}}
+{{- define "dremio.mongodbHooks.tolerations" -}}
+{{- $tolerations := coalesce $.Values.mongodbHooks.tolerations $.Values.tolerations -}}
+{{- if $tolerations -}}
+tolerations:
+  {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 MongoDB - Wait Container Security Context
 */}}
 {{- define "dremio.mongodb.waitContainerSecurityContext" -}}

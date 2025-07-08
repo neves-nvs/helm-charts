@@ -282,3 +282,117 @@ tests:
       - notExists:
           path: spec.template.spec.nodeSelector
         documentIndex: 3
+
+  - it: should not include tolerations by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations
+        documentIndex: 3
+
+  - it: mongodbHooks.tolerations should take priority over global tolerations
+    set:
+      mongodbHooks:
+        tolerations:
+          - key: "mongodb-hook"
+            operator: "Equal"
+            value: "true"
+            effect: "NoSchedule"
+      tolerations:
+        - key: "environment"
+          operator: "Equal"
+          value: "production"
+          effect: "NoSchedule"
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "mongodb-hook"
+              operator: "Equal"
+              value: "true"
+              effect: "NoSchedule"
+        documentIndex: 3
+
+  - it: global tolerations should apply when mongodbHooks.tolerations is not set
+    set:
+      tolerations:
+        - key: "environment"
+          operator: "Equal"
+          value: "production"
+          effect: "NoSchedule"
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "environment"
+              operator: "Equal"
+              value: "production"
+              effect: "NoSchedule"
+        documentIndex: 3
+
+  - it: should support multiple tolerations for mongodbHooks
+    set:
+      mongodbHooks:
+        tolerations:
+          - key: "node-type"
+            operator: "Equal"
+            value: "worker"
+            effect: "NoSchedule"
+          - key: "environment"
+            operator: "Equal"
+            value: "production"
+            effect: "NoSchedule"
+          - key: "workload"
+            operator: "Equal"
+            value: "mongodb-cleanup"
+            effect: "NoExecute"
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "node-type"
+              operator: "Equal"
+              value: "worker"
+              effect: "NoSchedule"
+            - key: "environment"
+              operator: "Equal"
+              value: "production"
+              effect: "NoSchedule"
+            - key: "workload"
+              operator: "Equal"
+              value: "mongodb-cleanup"
+              effect: "NoExecute"
+        documentIndex: 3
+
+  - it: should not include tolerations when both global and mongodbHooks tolerations are empty
+    set:
+      mongodbHooks:
+        tolerations: []
+      tolerations: []
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations
+        documentIndex: 3
+
+  - it: should support tolerations with different operators and effects
+    set:
+      mongodbHooks:
+        tolerations:
+          - key: "dedicated"
+            operator: "Exists"
+            effect: "NoSchedule"
+          - key: "spot-instance"
+            operator: "Equal"
+            value: "true"
+            effect: "PreferNoSchedule"
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "dedicated"
+              operator: "Exists"
+              effect: "NoSchedule"
+            - key: "spot-instance"
+              operator: "Equal"
+              value: "true"
+              effect: "PreferNoSchedule"
+        documentIndex: 3

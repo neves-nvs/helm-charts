@@ -75,6 +75,7 @@ spec:
       serviceAccountName: {{ .Release.Name }}-mongodb-pre-delete
       restartPolicy: Never
       {{- include "dremio.mongodbHooks.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.mongodbHooks.tolerations" $ | nindent 6 }}
       securityContext:
         {{- toYaml .Values.mongodbHooks.podSecurityContext | nindent 8 }}
       containers:
