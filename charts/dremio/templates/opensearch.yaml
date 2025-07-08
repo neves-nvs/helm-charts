@@ -547,8 +547,7 @@ spec:
     spec:
       serviceAccountName: dremio-opensearch-aux
       restartPolicy: Never
-      tolerations:
-        - operator: "Exists"
+      {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       containers:
         - name: delete-opensearchcluster
