@@ -548,7 +548,13 @@ opensearch:
     tag: dremio-release-master-12917
   version: "3.1.0"
   replicas: 3
-  affinity: {}
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              opensearch.cluster.name: "opensearch-cluster"
+          topologyKey: "kubernetes.io/hostname"
   volumeSize: "100Gi"
   opensearchJavaOpts: "-Xms10g -Xmx10g"
   # This can be disabled to prevent privileged container, in that
