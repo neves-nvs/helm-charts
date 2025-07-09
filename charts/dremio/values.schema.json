@@ -566,7 +566,7 @@
                 "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
               }
             },
-            "replicas": { "type": "integer", "minimum": 1 },
+            "replicas": { "type": "integer", "minimum": 0 },
             "serviceAccount": { "type": "string" },
             "serviceAccountAnnotations": { "type": "object" },
             "nodeSelector": { "type": "object" },
@@ -586,7 +586,7 @@
               "properties": {
                 "enabled": { "type": "boolean" },
                 "image": { "type": "object" },
-                "replicas": { "type": "integer", "minimum": 1 },
+                "replicas": { "type": "integer", "minimum": 0 },
                 "authentication": { "type": "object" },
                 "tls": {
                   "type": "object",
@@ -618,7 +618,7 @@
             "image": { "type": "object" },
             "serviceAccount": { "type": "string" },
             "serviceAccountAnnotations": { "type": "object" },
-            "replicas": { "type": "integer", "minimum": 1 },
+            "replicas": { "type": "integer", "minimum": 0 },
             "resources": { "type": "object" },
             "extraEnvs": { "type": "array" },
             "extraVolumeMounts": { "type": "array" },
