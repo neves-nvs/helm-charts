@@ -54,3 +54,16 @@ Telemetry - Pod Labels
 {{ toYaml $podLabels }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Cluster Type
+*/}}
+{{- define "dremio.cluster.type" -}}
+{{- $allowedTypes := list "prod" "non-prod" -}}
+{{- $clusterType := coalesce $.Values.cluster.type "prod" -}}
+{{- if has $clusterType $allowedTypes -}}
+{{ $clusterType }}
+{{- else -}}
+{{- fail "cluster.type must be 'prod' or 'non-prod'" -}}
+{{- end -}}
+{{- end -}}

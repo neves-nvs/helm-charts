@@ -39,6 +39,9 @@ dremio:
     volume:
       size: 10Gi
 
+cluster:
+  type: prod
+
 busyBox:
   image:
     repository: quay.io/dremio/busybox
