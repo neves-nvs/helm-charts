@@ -106,7 +106,6 @@ spec:
         {{- if eq .Values.coordinator.kvstore.type "MongoDB" }}
         - name: DREMIO_KVSTORE_TYPE
           value: "MongoDB"
-        {{- end }}
         - name: MONGODB_AUTH_DB
           value: "{{ include "dremio.mongodb.db" $ }}"
         - name: MONGODB_USERNAME
@@ -124,6 +123,7 @@ spec:
           value: "true"
         - name: MONGODB_DISABLE_TENANT_ID
           value: "true"
+        {{- end }}
         - name: DREMIO_HELM_VERSION
           value: "{{ .Chart.Version }}"
         command: ["/opt/dremio/bin/dremio"]
