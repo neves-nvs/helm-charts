@@ -124,3 +124,25 @@ OpenSearch - Service Port
 {{- define "dremio.opensearch.servicePort" -}}
   {{- .Values.opensearch.servicePort | default 9200 -}}
 {{- end -}}
+
+{{/*
+Opensearch - Bootstrap Pod Node Selectors
+*/}}
+{{- define "dremio.opensearch.bootstrap.nodeSelector" -}}
+{{- $bootstrapNodeSelector := coalesce $.Values.opensearch.bootstrap.nodeSelector $.Values.opensearch.nodeSelector $.Values.nodeSelector -}}
+{{- if $bootstrapNodeSelector -}}
+nodeSelector:
+  {{- toYaml $bootstrapNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Bootstrap Pod Tolerations
+*/}}
+{{- define "dremio.opensearch.bootstrap.tolerations" -}}
+{{- $bootstrapTolerations := coalesce $.Values.opensearch.bootstrap.tolerations $.Values.opensearch.tolerations $.Values.tolerations -}}
+{{- if $bootstrapTolerations -}}
+tolerations:
+  {{- toYaml $bootstrapTolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}

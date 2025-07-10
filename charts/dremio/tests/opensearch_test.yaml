@@ -314,6 +314,166 @@ tests:
               operator: "Equal"
               value: "medium"
               effect: "NoSchedule"
+  - it: should set bootstrap nodeSelector when specified
+    set:
+      opensearch.bootstrap.nodeSelector: { node: "bootstrap-node" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.nodeSelector
+          value: { node: "bootstrap-node" }
+  - it: should fallback to opensearch.nodeSelector for bootstrap when bootstrap.nodeSelector not set
+    set:
+      opensearch.nodeSelector: { node: "opensearch-node" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.nodeSelector
+          value: { node: "opensearch-node" }
+  - it: should fallback to global nodeSelector for bootstrap when opensearch nodeSelector not set
+    set:
+      nodeSelector: { node: "global-node" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.nodeSelector
+          value: { node: "global-node" }
+  - it: should prioritize bootstrap.nodeSelector over opensearch.nodeSelector
+    set:
+      opensearch.bootstrap.nodeSelector: { node: "bootstrap-node" }
+      opensearch.nodeSelector: { node: "opensearch-node" }
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.nodeSelector
+          value: { node: "bootstrap-node" }
+  - it: should set bootstrap tolerations when specified
+    set:
+      opensearch.bootstrap.tolerations:
+        - key: "bootstrap-taint"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.tolerations
+          value:
+            - key: "bootstrap-taint"
+              operator: "Equal"
+              value: "true"
+              effect: "NoSchedule"
+  - it: should fallback to opensearch.tolerations for bootstrap when bootstrap.tolerations not set
+    set:
+      opensearch.tolerations:
+        - key: "opensearch-fallback"
+          operator: "Equal"
+          value: "bootstrap"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.tolerations
+          value:
+            - key: "opensearch-fallback"
+              operator: "Equal"
+              value: "bootstrap"
+              effect: "NoSchedule"
+  - it: should fallback to global tolerations for bootstrap when opensearch tolerations not set
+    set:
+      tolerations:
+        - key: "global-fallback"
+          operator: "Equal"
+          value: "bootstrap"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.tolerations
+          value:
+            - key: "global-fallback"
+              operator: "Equal"
+              value: "bootstrap"
+              effect: "NoSchedule"
+  - it: should prioritize bootstrap.tolerations over opensearch.tolerations
+    set:
+      opensearch.bootstrap.tolerations:
+        - key: "bootstrap-priority"
+          operator: "Equal"
+          value: "high"
+          effect: "NoSchedule"
+      opensearch.tolerations:
+        - key: "opensearch-lower"
+          operator: "Equal"
+          value: "low"
+          effect: "NoSchedule"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.tolerations
+          value:
+            - key: "bootstrap-priority"
+              operator: "Equal"
+              value: "high"
+              effect: "NoSchedule"
+  - it: should set bootstrap resources when specified
+    set:
+      opensearch.bootstrap.resources:
+        requests:
+          cpu: "3"
+          memory: "6Gi"
+        limits:
+          cpu: "3"
+          memory: "6Gi"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.resources.requests.cpu
+          value: "3"
+      - equal:
+          path: spec.bootstrap.resources.requests.memory
+          value: "6Gi"
+      - equal:
+          path: spec.bootstrap.resources.limits.cpu
+          value: "3"
+      - equal:
+          path: spec.bootstrap.resources.limits.memory
+          value: "6Gi"
+  - it: should use default bootstrap resources
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    asserts:
+      - equal:
+          path: spec.bootstrap.resources.requests.cpu
+          value: "2"
+      - equal:
+          path: spec.bootstrap.resources.requests.memory
+          value: "4Gi"
+      - equal:
+          path: spec.bootstrap.resources.limits.cpu
+          value: "2"
+      - equal:
+          path: spec.bootstrap.resources.limits.memory
+          value: "4Gi"
   - it: should handle multiple tolerations for delete-opensearchcluster
     set:
       opensearch.preInstallJob.tolerations:

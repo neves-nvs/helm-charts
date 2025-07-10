@@ -530,6 +530,12 @@ spec:
     {{- include "dremio.opensearch.nodeSelector" $ | nindent 6 }}
     {{- include "dremio.opensearch.tolerations" $ | nindent 6 }}
     {{- include "dremio.opensearch.podLabels" $ | nindent 6 }}
+  bootstrap:
+    {{- include "dremio.opensearch.bootstrap.nodeSelector" $ | nindent 4 }}
+    {{- include "dremio.opensearch.bootstrap.tolerations" $ | nindent 4 }}
+    {{- if .Values.opensearch.bootstrap.resources }}
+    resources: {{ toYaml .Values.opensearch.bootstrap.resources | nindent 6 }}
+    {{- end }}
 ---
 # "helm uninstall" could delete the operator before the custom resources,
 # use pre-delete hook to delete open search cluster.
