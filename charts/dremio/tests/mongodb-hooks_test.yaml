@@ -225,3 +225,60 @@ tests:
           path: spec.template.spec.restartPolicy
           value: Never
         documentIndex: 3
+
+  - it: should not include nodeSelector by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        documentIndex: 3
+
+  - it: mongodbHooks.nodeSelector should take priority over global nodeSelector
+    set:
+      mongodbHooks:
+        nodeSelector:
+          mongodb-hook: "true"
+      nodeSelector:
+        environment: production
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            mongodb-hook: "true"
+        documentIndex: 3
+
+  - it: global nodeSelector should apply when mongodbHooks.nodeSelector is not set
+    set:
+      nodeSelector:
+        environment: production
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            environment: production
+        documentIndex: 3
+
+  - it: should support multiple nodeSelector labels for mongodbHooks
+    set:
+      mongodbHooks:
+        nodeSelector:
+          node-type: worker
+          environment: production
+          workload: mongodb-cleanup
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            node-type: worker
+            environment: production
+            workload: mongodb-cleanup
+        documentIndex: 3
+
+  - it: should not include nodeSelector when both global and mongodbHooks nodeSelector are empty
+    set:
+      mongodbHooks:
+        nodeSelector: {}
+      nodeSelector: {}
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        documentIndex: 3
