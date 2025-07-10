@@ -120,6 +120,7 @@ spec:
         metrics.dremio.com/scrape: "true"
         metrics.dremio.com/port: "8888"
         metrics.dremio.com/path: "/metrics"
+        cluster.dremio.com/type: {{ include "dremio.cluster.type" $ | quote }}
         {{- include "dremio.telemetry.podAnnotations" $ | nindent 8 }}
     spec:
       containers:
@@ -148,6 +149,8 @@ spec:
                 configMapKeyRef:
                   name: dremio-cluster-id
                   key: cluster_id
+            - name: DREMIO_CLUSTER_TYPE
+              value: {{ include "dremio.cluster.type" $ | quote }}
             - name: NAMESPACE_ID
               valueFrom:
                 fieldRef:

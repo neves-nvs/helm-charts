@@ -236,6 +236,7 @@ exporters:
     {{- end }}
     headers:
       X-Dremio-ClusterID: ${env:DREMIO_CLUSTER_ID}
+      X-Dremio-ClusterType: ${env:DREMIO_CLUSTER_TYPE}
 
 service:
   pipelines:
