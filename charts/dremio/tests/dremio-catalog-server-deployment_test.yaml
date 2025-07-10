@@ -9,7 +9,10 @@ release:
 templates:
   - dremio-catalog-server-deployment.yaml
 set:
-  distStorage.type: gcp
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: catalog.podAnnotations should append pod annotations
     set:

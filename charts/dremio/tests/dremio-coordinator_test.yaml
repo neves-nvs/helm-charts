@@ -7,8 +7,10 @@ templates:
   - dremio-coordinator.yaml
   - dremio-configmap.yaml
 set:
-  distStorage.type: gcp
-  distStorage.gcp.bucketName: "test"
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: should not include extra environment variables by default
     template: dremio-coordinator.yaml

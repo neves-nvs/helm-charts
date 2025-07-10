@@ -6,7 +6,10 @@ suite: Dremio EE Helm Chart.Dremio Admin Tests
 templates:
   - dremio-admin.yaml
 set:
-  distStorage.type: gcp
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
 tests:
   - it: should not include extra volumes and volume mounts by default
     set:

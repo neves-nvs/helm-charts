@@ -7,8 +7,10 @@ templates:
   - dremio-executor.yaml
   - dremio-configmap.yaml
 set:
-  distStorage.type: gcp
-  distStorage.gcp.bucketName: "test"
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
   executor.engines: ["default"]
 tests:
   - it: default engine should render
@@ -640,14 +642,14 @@ tests:
           high-capacity:
             resources:
               requests:
-                cpu: 32
+                cpu: "32"
                 memory: 128Gi
               limits:
-                cpu: 32
+                cpu: "32"
                 memory: 128Gi
         resources:
           requests:
-            cpu: 16
+            cpu: "16"
             memory: 64Gi
           limits:
             memory: 64Gi
@@ -665,7 +667,7 @@ tests:
       - documentIndex: 0
         equal:
           path: spec.template.spec.containers[0].resources.requests.cpu
-          value: 16
+          value: "16"
       - documentIndex: 0
         equal:
           path: spec.template.spec.containers[0].resources.requests.memory
@@ -679,7 +681,7 @@ tests:
       - documentIndex: 1
         equal:
           path: spec.template.spec.containers[0].resources.requests.cpu
-          value: 32
+          value: "32"
       - documentIndex: 1
         equal:
           path: spec.template.spec.containers[0].resources.requests.memory
@@ -687,4 +689,4 @@ tests:
       - documentIndex: 1
         equal:
           path: spec.template.spec.containers[0].resources.limits.cpu
-          value: 32
+          value: "32"
