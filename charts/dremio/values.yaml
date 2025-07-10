@@ -501,8 +501,8 @@ opensearch:
       type: RuntimeDefault
   image:
     repository: quay.io/dremio/dremio-search-opensearch
-    tag: dremio-release-master-12693
-  version: "2.19.2"
+    tag: dremio-release-master-12791
+  version: "3.0.0"
   replicas: 3
   affinity: {}
   volumeSize: "100Gi"

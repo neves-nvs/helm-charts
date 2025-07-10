@@ -50,7 +50,9 @@ engine:
   operator:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
-      tag: dremio-release-master-12590
+      #for recent master ones manually check, since old ones are autodeleted
+      #https://console.cloud.google.com/artifacts/docker/dremio-1093/us-west1/dremio/dremio-ee-engine-operator?project=dremio-1093
+      tag: dremio-release-master-12791
   options:
     sizes:
       - name: 2XSmall
@@ -142,12 +144,12 @@ opensearch:
 
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
-    tag: dremio-release-master-12693
+    tag: dremio-release-master-12791
 
   preInstallJob:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
-      tag: dremio-release-master-12693
+      tag: dremio-release-master-12791
 
   enableHttpBasicAuth: true
   opensearchJavaOpts: "-Xms2048m -Xmx2048m"
