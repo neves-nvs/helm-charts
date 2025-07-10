@@ -521,7 +521,7 @@ opensearch:
   replicas: 3
   affinity: {}
   volumeSize: "100Gi"
-  opensearchJavaOpts: "-XX:InitialRAMPercentage=70.0 -XX:MaxRAMPercentage=70.0"
+  opensearchJavaOpts: "-Xms10g -Xmx10g"
   # This can be disabled to prevent privileged container, in that
   # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
   setVMMaxMapCount: true
