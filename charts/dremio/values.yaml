@@ -214,6 +214,21 @@ engine:
       pullPolicy: IfNotPresent
     serviceAccount: dremio-engine-operator
     serviceAccountAnnotations: {}
+    podSecurityContext:
+      fsGroup: 999
+      fsGroupChangePolicy: OnRootMismatch
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      privileged: false
+      readOnlyRootFilesystem: false
+      runAsGroup: 999
+      runAsNonRoot: true
+      runAsUser: 999
+      seccompProfile:
+        type: RuntimeDefault
   executor:
     serviceAccount: dremio-engine-executor
     serviceAccountAnnotations: {}

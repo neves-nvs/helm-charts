@@ -316,3 +316,132 @@ tests:
       - matchRegex:
           path: data["executor-statefulset-template.yaml"]
           pattern: "storage: 100Gi"
+
+  # podSecurityContext Tests
+  - it: should have default podSecurityContext for engine operator
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+  - it: should override podSecurityContext for engine operator
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          podSecurityContext:
+            runAsUser: 1001
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            runAsUser: 1001
+  - it: should use root podSecurityContext for engine operator when operator's is null
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          podSecurityContext: null
+      podSecurityContext:
+        runAsUser: 1002
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            securityContext:
+              runAsUser: 1002
+  - it: should have default podSecurityContext for engine operator when both are not set
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          podSecurityContext: null
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            securityContext:
+              fsGroup: 999
+              fsGroupChangePolicy: OnRootMismatch
+
+  # containerSecurityContext Tests
+  - it: should have default containerSecurityContext for engine operator
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault
+  - it: should override containerSecurityContext for engine operator
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          containerSecurityContext:
+            runAsUser: 2001
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 2001
+            seccompProfile:
+              type: RuntimeDefault
+  - it: should use root containerSecurityContext for engine operator when operator's is null
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          containerSecurityContext: null
+      containerSecurityContext:
+        runAsUser: 2002
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            securityContext:
+              runAsUser: 2002
+  - it: should have default containerSecurityContext for engine operator when operator and root values are null
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          containerSecurityContext: null
+      containerSecurityContext: null
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              privileged: false
+              readOnlyRootFilesystem: false
+              runAsGroup: 999
+              runAsNonRoot: true
+              runAsUser: 999
+              seccompProfile:
+                type: RuntimeDefault
