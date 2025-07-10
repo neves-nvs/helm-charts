@@ -581,6 +581,16 @@ opensearch:
     nodeSelector: {}
     serviceAccountAnnotations: {}
   enableHttpBasicAuth: true
+  bootstrap:
+    nodeSelector: {}
+    tolerations: []
+    resources:
+      requests:
+        cpu: "2"
+        memory: "4Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
 
 nats:
   enabled: true
