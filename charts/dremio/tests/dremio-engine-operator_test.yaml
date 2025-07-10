@@ -352,8 +352,9 @@ tests:
       - equal:
           path: spec.template.spec.securityContext
           value:
-            securityContext:
-              runAsUser: 1002
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            runAsUser: 1002
   - it: should have default podSecurityContext for engine operator when both are not set
     documentIndex: 1
     set:
@@ -364,9 +365,8 @@ tests:
       - equal:
           path: spec.template.spec.securityContext
           value:
-            securityContext:
-              fsGroup: 999
-              fsGroupChangePolicy: OnRootMismatch
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
 
   # containerSecurityContext Tests
   - it: should have default containerSecurityContext for engine operator
@@ -420,8 +420,17 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].securityContext
           value:
-            securityContext:
-              runAsUser: 2002
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 2002
+            seccompProfile:
+              type: RuntimeDefault
   - it: should have default containerSecurityContext for engine operator when operator and root values are null
     documentIndex: 1
     set:
@@ -433,15 +442,14 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].securityContext
           value:
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop:
-                  - ALL
-              privileged: false
-              readOnlyRootFilesystem: false
-              runAsGroup: 999
-              runAsNonRoot: true
-              runAsUser: 999
-              seccompProfile:
-                type: RuntimeDefault
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault

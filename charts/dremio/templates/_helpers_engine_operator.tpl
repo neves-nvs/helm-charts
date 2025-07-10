@@ -130,7 +130,7 @@ tolerations:
 Engine Operator - Pod Security Context
 */}}
 {{- define "dremio.engine.operator.podSecurityContext" -}}
-{{- $context := coalesce .Values.engine.operator.podSecurityContext (include "dremio.podSecurityContext" . | fromYaml) -}}
+{{- $context := coalesce .Values.engine.operator.podSecurityContext (include "dremio.podSecurityContext" . | fromYaml).securityContext -}}
 {{- if $context }}
 securityContext:
   {{- toYaml $context | nindent 2 }}
@@ -141,11 +141,10 @@ securityContext:
 Engine Operator - Container Security Context
 */}}
 {{- define "dremio.engine.operator.containerSecurityContext" -}}
-{{- $context := coalesce .Values.engine.operator.containerSecurityContext (include "dremio.containerSecurityContext" . | fromYaml) -}}
+{{- $context := coalesce .Values.engine.operator.containerSecurityContext (include "dremio.containerSecurityContext" . | fromYaml).securityContext -}}
 {{- if $context }}
 securityContext:
   {{- toYaml $context | nindent 2 }}
-{{- else }}
 {{- end }}
 {{- end -}}
 
