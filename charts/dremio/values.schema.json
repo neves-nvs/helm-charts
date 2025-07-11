@@ -544,7 +544,12 @@
         "service": {
           "type": "object",
           "properties": {
-            "type": { "type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"] }
+            "type": { "type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"] },
+            "loadBalancerClass": { "type": "string" },
+            "loadBalancerIP": { "type": "string" },
+            "sessionAffinity": { "type": "string", "enum": ["None", "ClientIP"] },
+            "annotations": { "type": "object" },
+            "internalLoadBalancer": { "type": "boolean" }
           }
         },
         "ddc": {
