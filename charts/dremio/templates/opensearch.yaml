@@ -505,6 +505,7 @@ spec:
       ######## Start OpenSearch Security Configuration ########
       # Enables watching changes to TLS cert files and reloading of them.
       plugins.security.ssl.certificates_hot_reload.enabled: "true"
+      plugins.security.audit.type: "noop"
       ######## End OpenSearch Security Configuration ########
 
   nodePools:
