@@ -49,6 +49,9 @@ spec:
           image: {{ $.Values.catalog.image.repository }}:{{ $.Values.catalog.image.tag }}
           imagePullPolicy: {{ $.Values.catalog.image.pullPolicy }}
           env:
+            - name: polaris.persistence.backend.type
+              value: "MongoDb"
+            # polaris.backend.name is kept for compatibility with older catalog images
             - name: polaris.backend.name
               value: "MongoDb"
             - name: polaris.persistence.cache.reference-ttl
