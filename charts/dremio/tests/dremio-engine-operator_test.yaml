@@ -453,3 +453,111 @@ tests:
             runAsUser: 999
             seccompProfile:
               type: RuntimeDefault
+
+  # OpenShift Security Context Tests
+  - it: should set runAsUser, runAsGroup and fsGroup to null when using OpenShift overrides for podSecurityContext
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          podSecurityContext:
+            runAsUser: null
+            runAsGroup: null
+            fsGroup: null
+            fsGroupChangePolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: null
+            runAsGroup: null
+            fsGroupChangePolicy: Always
+
+  - it: should override containerSecurityContext for engine operator with OpenShift values
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          containerSecurityContext:
+            runAsUser: null
+            runAsGroup: null
+            fsGroup: null
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            fsGroup: null
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+
+  - it: should apply complete OpenShift security context configuration for engine operator
+    documentIndex: 1
+    set:
+      # Simulate the values-openshift-overrides.yaml configuration
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        privileged: false
+        readOnlyRootFilesystem: false
+        runAsNonRoot: true
+      engine:
+        operator:
+          podSecurityContext:
+            runAsUser: null
+            runAsGroup: null
+            fsGroup: null
+            fsGroupChangePolicy: Always
+          containerSecurityContext:
+            runAsUser: null
+            runAsGroup: null
+            fsGroup: null
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: null
+            runAsGroup: null
+            fsGroupChangePolicy: Always
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            fsGroup: null
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault

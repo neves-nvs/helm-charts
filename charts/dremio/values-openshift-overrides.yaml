@@ -46,8 +46,13 @@ coordinator:
 engine:
   operator:
     podSecurityContext:
+      runAsUser: null
+      runAsGroup: null
+      fsGroup: null
       fsGroupChangePolicy: Always
     containerSecurityContext:
+      runAsUser: null
+      runAsGroup: null
       allowPrivilegeEscalation: false
       capabilities:
         drop:
