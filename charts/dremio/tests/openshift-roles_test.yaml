@@ -37,6 +37,29 @@ tests:
           of: RoleBinding
         documentIndex: 3
 
+  - it: should render additional RoleBindings for legacy executor engines
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - hasDocuments:
+          count: 8
+      - isKind:
+          of: RoleBinding
+        documentIndex: 4
+      - isKind:
+          of: RoleBinding
+        documentIndex: 5
+      - isKind:
+          of: RoleBinding
+        documentIndex: 6
+      - isKind:
+          of: RoleBinding
+        documentIndex: 7
+
   - it: should have correct metadata names for all RoleBindings
     set:
       useOpenShiftRoles: true
@@ -57,6 +80,31 @@ tests:
           path: metadata.name
           value: allow-dremio-executor-accounts-to-use-nonroot-v2
         documentIndex: 3
+
+  - it: should have correct metadata names for legacy executor engines
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-default-use-nonroot
+        documentIndex: 4
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-default-to-use-nonroot-v2
+        documentIndex: 5
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-gpu-use-nonroot
+        documentIndex: 6
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-gpu-to-use-nonroot-v2
+        documentIndex: 7
 
   - it: should use default coordinator service account
     set:
@@ -115,6 +163,59 @@ tests:
           value: custom-executor
         documentIndex: 3
 
+  - it: should use default service accounts for legacy executor engines
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 4
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 5
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 6
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 7
+
+  - it: should use custom service accounts for legacy executor engines when specified
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+        engineOverride:
+          gpu:
+            serviceAccount: custom-gpu-executor
+    asserts:
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 4
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 5
+      - equal:
+          path: subjects[0].name
+          value: custom-gpu-executor
+        documentIndex: 6
+      - equal:
+          path: subjects[0].name
+          value: custom-gpu-executor
+        documentIndex: 7
+
   - it: should reference correct ClusterRoles for coordinator
     set:
       useOpenShiftRoles: true
@@ -140,6 +241,31 @@ tests:
           path: roleRef.name
           value: system:openshift:scc:nonroot-v2
         documentIndex: 3
+
+  - it: should reference correct ClusterRoles for legacy executor engines
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot-v2
+        documentIndex: 4
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot-v2
+        documentIndex: 5
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot-v2
+        documentIndex: 6
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot-v2
+        documentIndex: 7
 
   - it: should have correct roleRef properties for all RoleBindings
     set:
@@ -217,3 +343,74 @@ tests:
           path: subjects[0].namespace
           value: test-namespace
         documentIndex: 3
+
+  - it: should have correct subject properties for legacy executor engines
+    release:
+      name: test-release
+      namespace: test-namespace
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - equal:
+          path: subjects[0].kind
+          value: ServiceAccount
+        documentIndex: 4
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 4
+      - equal:
+          path: subjects[0].kind
+          value: ServiceAccount
+        documentIndex: 5
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 5
+      - equal:
+          path: subjects[0].kind
+          value: ServiceAccount
+        documentIndex: 6
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 6
+      - equal:
+          path: subjects[0].kind
+          value: ServiceAccount
+        documentIndex: 7
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 7
+
+  - it: should handle empty executor engines list
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines: []
+    asserts:
+      - hasDocuments:
+          count: 4
+
+  - it: should handle single legacy executor engine
+    set:
+      useOpenShiftRoles: true
+      executor:
+        engines:
+          - special
+    asserts:
+      - hasDocuments:
+          count: 6
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-special-use-nonroot
+        documentIndex: 4
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-special-to-use-nonroot-v2
+        documentIndex: 5
