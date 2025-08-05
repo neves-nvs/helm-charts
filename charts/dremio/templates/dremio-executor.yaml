@@ -3,6 +3,10 @@
 #
 
 {{- if not $.Values.DremioAdmin }}
+{{- /* Validate that CloudCache is never explicitly disabled globally */ -}}
+{{- if and (hasKey $.Values.executor.cloudCache "enabled") (eq $.Values.executor.cloudCache.enabled false) }}
+{{- fail "\n\n** ERROR: CloudCache cannot be disabled globally. CloudCache is enabled by default and can only be disabled on a per-engine basis using executor.engineOverride.<engineName>.cloudCache.enabled: false **\n" }}
+{{- end }}
 {{- range $engineIndex, $engineName := $.Values.executor.engines }}
 {{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") }}
 ---

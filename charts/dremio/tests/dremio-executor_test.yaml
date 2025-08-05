@@ -690,3 +690,103 @@ tests:
         equal:
           path: spec.template.spec.containers[0].resources.limits.cpu
           value: "32"
+
+  # CloudCache tests
+  - it: should enable cloudCache by default (no explicit enabled setting)
+    template: dremio-executor.yaml
+    asserts:
+      # Should have cloudCache volume mounts
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-default-executor-c3-0
+            mountPath: /opt/dremio/cloudcache/c0
+      # Should have cloudCache volume claim templates
+      - contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-default-executor-c3-0
+            spec:
+              accessModes: ["ReadWriteOnce"]
+              resources:
+                requests:
+                  storage: 100Gi
+
+  - it: should allow disabling cloudCache per engine
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["default", "no-cache"]
+        engineOverride:
+          no-cache:
+            cloudCache:
+              enabled: false
+    asserts:
+      # Should have two StatefulSets
+      - hasDocuments:
+          count: 2
+      # Default engine should have cloudCache
+      - documentIndex: 0
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-default-executor-c3-0
+            mountPath: /opt/dremio/cloudcache/c0
+      # No-cache engine should not have cloudCache volume mounts
+      - documentIndex: 1
+        notContains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: dremio-no-cache-executor-c3-0
+            mountPath: /opt/dremio/cloudcache/c0
+
+  - it: should support engine-specific cloudCache configuration
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["default", "large-cache"]
+        engineOverride:
+          large-cache:
+            cloudCache:
+              enabled: true
+              volumes:
+                - size: 500Gi
+    asserts:
+      # Should have two StatefulSets
+      - hasDocuments:
+          count: 2
+      # Default engine should have default cache size
+      - documentIndex: 0
+        contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-default-executor-c3-0
+            spec:
+              accessModes: ["ReadWriteOnce"]
+              resources:
+                requests:
+                  storage: 100Gi
+      # Large-cache engine should have larger cache size
+      - documentIndex: 1
+        contains:
+          path: spec.volumeClaimTemplates
+          content:
+            metadata:
+              name: dremio-large-cache-executor-c3-0
+            spec:
+              accessModes: ["ReadWriteOnce"]
+              resources:
+                requests:
+                  storage: 500Gi
+
+  - it: should fail when global cloudCache is disabled
+    template: dremio-executor.yaml
+    set:
+      executor:
+        cloudCache:
+          enabled: false
+    asserts:
+      - failedTemplate:
+          errorPattern: "CloudCache cannot be disabled globally"

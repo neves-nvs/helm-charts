@@ -267,7 +267,7 @@ Executor - Cloud Cache Peristent Volume Claims
 {{- $engineCloudCacheConfig := default (dict) $engineConfiguration.cloudCache -}}
 {{- $cloudCacheConfig := coalesce $engineConfiguration.cloudCache $context.Values.executor.cloudCache -}}
 {{- $cloudCacheStorageClass := coalesce $engineCloudCacheConfig.storageClass $context.Values.executor.cloudCache.storageClass $engineConfiguration.storageClass $context.Values.executor.storageClass $context.Values.storageClass -}}
-{{- if $cloudCacheConfig.enabled -}}
+{{- if (default true $cloudCacheConfig.enabled) -}}
 {{- range $index, $cloudCacheVolumeConfig := $cloudCacheConfig.volumes }}
 {{- $volumeStorageClass := coalesce $cloudCacheVolumeConfig.storageClass $cloudCacheStorageClass }}
 - metadata:
@@ -292,7 +292,7 @@ Executor - Cloud Cache Peristent Volume Mounts
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
 {{- $cloudCacheConfig := coalesce $engineConfiguration.cloudCache $context.Values.executor.cloudCache -}}
-{{- if $cloudCacheConfig.enabled -}}
+{{- if (default true $cloudCacheConfig.enabled) -}}
 {{- range $index, $cloudCacheVolumeConfig := $cloudCacheConfig.volumes }}
 - name: {{ coalesce $cloudCacheVolumeConfig.name (printf "dremio-%s-executor-c3-%d" $engineName $index) }}
   mountPath: /opt/dremio/cloudcache/c{{ $index }}
