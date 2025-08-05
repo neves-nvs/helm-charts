@@ -9,7 +9,7 @@ metadata:
   name: allow-dremio-coordinator-accounts-to-use-nonroot
 subjects:
   - kind: ServiceAccount
-    name: dremio-coordinator
+    name: {{ .Values.coordinator.serviceAccount }}
     namespace: {{ .Release.Namespace}}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -22,7 +22,35 @@ metadata:
   name: allow-dremio-coordinator-accounts-to-use-nonroot-v2
 subjects:
   - kind: ServiceAccount
-    name: dremio-coordinator
+    name: {{ .Values.coordinator.serviceAccount }}
+    namespace: {{ .Release.Namespace}}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+---
+# we are explicitly not supporting extra legacy engines with custom service accounts for engine operator on OpenShift
+# so we are only supporting the default service account
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-executor-accounts-to-use-nonroot
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.engine.executor.serviceAccount }}
+    namespace: {{ .Release.Namespace}}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-executor-accounts-to-use-nonroot-v2
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.engine.executor.serviceAccount }}
     namespace: {{ .Release.Namespace}}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
