@@ -10,7 +10,7 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.coordinator.serviceAccount }}
-    namespace: {{ .Release.Namespace}}
+    namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
@@ -23,14 +23,12 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.coordinator.serviceAccount }}
-    namespace: {{ .Release.Namespace}}
+    namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: system:openshift:scc:nonroot-v2
 ---
-# we are explicitly not supporting extra legacy engines with custom service accounts for engine operator on OpenShift
-# so we are only supporting the default service account
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -38,7 +36,7 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.engine.executor.serviceAccount }}
-    namespace: {{ .Release.Namespace}}
+    namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
@@ -51,9 +49,38 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.engine.executor.serviceAccount }}
-    namespace: {{ .Release.Namespace}}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+{{- range $engineIndex, $engineName := $.Values.executor.engines }}
+{{- $executorName := ternary "dremio-executor" (printf "dremio-executor-%s" $engineName) (eq $engineName "default") }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-engine-{{ $engineName }}-use-nonroot
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "dremio.executor.serviceAccount" (list $ $engineName) }}
+    namespace: {{ $.Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-engine-{{ $engineName }}-to-use-nonroot-v2
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "dremio.executor.serviceAccount" (list $ $engineName) }}
+    namespace: {{ $.Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: system:openshift:scc:nonroot-v2
 {{- end }}
+{{- end -}}
