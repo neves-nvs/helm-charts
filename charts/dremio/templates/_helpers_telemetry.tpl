@@ -24,6 +24,15 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Telemetry - PriorityClassName
+*/}}
+{{- define "dremio.telemetry.priorityClassName" -}}
+{{- if $.Values.telemetry.priorityClassName -}}
+priorityClassName: {{ $.Values.telemetry.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Telemetry - Tolerations
 */}}
 {{- define "dremio.telemetry.tolerations" -}}
@@ -52,6 +61,16 @@ Telemetry - Pod Labels
 {{- $podLabels := coalesce $.Values.telemetry.podLabels $.Values.podLabels -}}
 {{- if $podLabels -}}
 {{ toYaml $podLabels }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Telemetry Cluster ID - PriorityClassName
+*/}}
+{{- define "dremio.telemetry.clusterId.priorityClassName" -}}
+{{- $priority := coalesce $.Values.telemetry.clusterId.priorityClassName $.Values.telemetry.priorityClassName -}}
+{{- if $priority -}}
+priorityClassName: {{ $priority }}
 {{- end -}}
 {{- end -}}
 

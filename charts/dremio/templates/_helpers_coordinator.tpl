@@ -234,6 +234,15 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Coordinator - PriorityClassName
+*/}}
+{{- define "dremio.coordinator.priorityClassName" -}}
+{{- if $.Values.coordinator.priorityClassName -}}
+priorityClassName: {{ $.Values.coordinator.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Coordinator - Pod Tolerations
 */}}
 {{- define "dremio.coordinator.tolerations" -}}

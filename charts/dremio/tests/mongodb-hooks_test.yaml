@@ -396,3 +396,27 @@ tests:
               value: "true"
               effect: "PreferNoSchedule"
         documentIndex: 3
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+        documentIndex: 3
+  - it: mongodbHooks.priorityClassName should set priorityClassName
+    set:
+      mongodbHooks:
+        priorityClassName: mongodb-high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: mongodb-high-priority
+        documentIndex: 3
+  - it: should not include priorityClassName when mongodbHooks.priorityClassName is empty
+    set:
+      mongodbHooks:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+        documentIndex: 3

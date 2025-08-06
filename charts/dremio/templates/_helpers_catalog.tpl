@@ -203,6 +203,15 @@ Catalog Server - Dremio Catalog - Pod Annotations
 {{- end -}}
 
 {{/*
+Catalog Server - Dremio Catalog - PriorityClassName
+*/}}
+{{- define "dremio.catalog.priorityClassName" -}}
+{{- if $.Values.catalog.priorityClassName -}}
+priorityClassName: {{ $.Values.catalog.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Server - Dremio Catalog - Pod Node Selectors
 */}}
 {{- define "dremio.catalog.nodeSelector" -}}

@@ -561,3 +561,67 @@ tests:
             runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    documentIndex: 1
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: engine.operator.priorityClassName should set priorityClassName
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          priorityClassName: engine-operator-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: engine-operator-priority
+  - it: should not include priorityClassName when engine.operator.priorityClassName is empty
+    documentIndex: 1
+    set:
+      engine:
+        operator:
+          priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+
+  # Engine Executor PriorityClassName tests - Testing the executor StatefulSet template in the ConfigMap
+  - it: should not include priorityClassName by default in executor template
+    documentIndex: 7
+    asserts:
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "priorityClassName:"
+  - it: engine.executor.priorityClassName should set priorityClassName in executor template
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          priorityClassName: executor-high-priority
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "priorityClassName: executor-high-priority"
+  - it: should not include priorityClassName when engine.executor.priorityClassName is empty in executor template
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          priorityClassName: ""
+    asserts:
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "priorityClassName:"
+  - it: should not include priorityClassName when engine.executor.priorityClassName is null in executor template
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          priorityClassName: null
+    asserts:
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "priorityClassName:"

@@ -67,6 +67,15 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Catalog Services - PriorityClassName
+*/}}
+{{- define "dremio.catalogservices.priorityClassName" -}}
+{{- if $.Values.catalogservices.priorityClassName -}}
+priorityClassName: {{ $.Values.catalogservices.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Catalog Services - Dremio Catalog Services - Annotations
 */}}
 {{- define "dremio.catalogservices.annotations" -}}

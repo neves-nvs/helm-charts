@@ -123,6 +123,15 @@ MongoDB - Metrics Port - Internal
 {{- end -}}
 
 {{/*
+MongoDB - PriorityClassName
+*/}}
+{{- define "dremio.mongodb.priorityClassName" -}}
+{{- if $.Values.mongodb.priorityClassName -}}
+priorityClassName: {{ $.Values.mongodb.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 MongoDB - Tolerations
 */}}
 {{- define "dremio.mongodb.tolerations" -}}
@@ -195,6 +204,15 @@ MongoDB Hooks - Pod Node Selectors
 {{- if $mongodbHooksNodeSelector -}}
 nodeSelector:
   {{- toYaml $mongodbHooksNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+MongoDB Hooks - PriorityClassName
+*/}}
+{{- define "dremio.mongodbHooks.priorityClassName" -}}
+{{- if $.Values.mongodbHooks.priorityClassName -}}
+priorityClassName: {{ $.Values.mongodbHooks.priorityClassName }}
 {{- end -}}
 {{- end -}}
 

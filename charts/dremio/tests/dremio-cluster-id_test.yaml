@@ -143,3 +143,38 @@ tests:
       - equal:
           path: metadata.name
           value: dremio-cluster-id
+  - it: should not include priorityClassName by default
+    documentIndex: 4
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: should include priorityClassName when telemetry.clusterId.priorityClassName is set
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          priorityClassName: cluster-id-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: cluster-id-priority
+  - it: should use telemetry.priorityClassName as fallback when telemetry.clusterId.priorityClassName is not set
+    documentIndex: 4
+    set:
+      telemetry:
+        priorityClassName: telemetry-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: telemetry-priority
+  - it: should prefer telemetry.clusterId.priorityClassName over telemetry.priorityClassName
+    documentIndex: 4
+    set:
+      telemetry:
+        priorityClassName: telemetry-priority
+        clusterId:
+          priorityClassName: cluster-id-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: cluster-id-priority

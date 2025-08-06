@@ -391,6 +391,19 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Executor - PriorityClassName
+*/}}
+{{- define "dremio.executor.priorityClassName" -}}
+{{- $context := index . 0 -}}
+{{- $engineName := index . 1 -}}
+{{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
+{{- $priority := coalesce $engineConfiguration.priorityClassName $context.Values.executor.priorityClassName -}}
+{{- if $priority -}}
+priorityClassName: {{ $priority }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Executor - Pod Tolerations
 */}}
 {{- define "dremio.executor.tolerations" -}}

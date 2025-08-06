@@ -116,6 +116,15 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Engine Operator - PriorityClassName
+*/}}
+{{- define "dremio.engine.operator.priorityClassName" -}}
+{{- if (($.Values.engine).operator).priorityClassName -}}
+priorityClassName: {{ (($.Values.engine).operator).priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Engine Operator - Pod Tolerations
 */}}
 {{- define "dremio.engine.operator.tolerations" -}}

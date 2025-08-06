@@ -34,6 +34,7 @@ spec:
         {{- include "dremio.coordinator.podAnnotations" $ | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.coordinator.serviceAccount }}
+      {{- include "dremio.coordinator.priorityClassName" $ | nindent 6 }}
       terminationGracePeriodSeconds: 120
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}

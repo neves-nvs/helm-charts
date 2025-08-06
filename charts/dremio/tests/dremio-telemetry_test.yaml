@@ -184,6 +184,33 @@ tests:
           path: spec.template.metadata.labels.root
           value: test
 
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: telemetry.priorityClassName should set priorityClassName
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      telemetry:
+        priorityClassName: high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: high-priority
+  - it: should not include priorityClassName when telemetry.priorityClassName is empty
+    template: dremio-telemetry.yaml
+    documentIndex: 3
+    set:
+      telemetry:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+
   # ServiceAccount tests
   - it: should not include imagePullSecrets by default
     template: dremio-telemetry.yaml

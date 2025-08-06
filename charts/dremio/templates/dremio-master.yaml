@@ -44,6 +44,7 @@ spec:
                     - dremio-coordinator
               topologyKey: "kubernetes.io/hostname"
       terminationGracePeriodSeconds: 120
+      {{- include "dremio.coordinator.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.coordinator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.coordinator.tolerations" $ | nindent 6 }}
       {{- include "dremio.coordinator.podSecurityContext" $ | nindent 6 }}

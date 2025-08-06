@@ -1144,3 +1144,27 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].securityContext.runAsUser
           value: 999
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    template: dremio-coordinator.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: coordinator.priorityClassName should set priorityClassName
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        priorityClassName: coordinator-high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: coordinator-high-priority
+  - it: should not include priorityClassName when coordinator.priorityClassName is empty
+    template: dremio-coordinator.yaml
+    set:
+      coordinator:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName

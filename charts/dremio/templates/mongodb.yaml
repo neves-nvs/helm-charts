@@ -69,6 +69,7 @@ spec:
       serviceAccountName: {{ .Values.mongodb.serviceAccount }}
       resources:
         {{- tpl (toYaml .Values.mongodb.resources) . | nindent 8 }}
+      {{- include "dremio.mongodb.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.mongodb.podLabels" $ | nindent 6 }}
       annotations:
         metrics.dremio.com/scrape: "true"
@@ -86,9 +87,6 @@ spec:
       {{- range . }}
         - {{ tpl (toYaml .) . | indent 10 | trim }}
       {{- end }}
-      {{- end }}
-      {{- if .Values.mongodb.priorityClassName }}
-      priorityClassName: {{ .Values.mongodb.priorityClassName }}
       {{- end }}
       {{- if .Values.mongodb.podDisruptionBudget }}
       podDisruptionBudget:
