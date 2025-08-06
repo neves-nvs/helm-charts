@@ -8,7 +8,7 @@
 commonTags:
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioSearchTag: &dremioSearchTag "dremio-release-master-12945"
+  dremioSearchTag: &dremioSearchTag "dremio-release-master-13212"
   # you can set to "latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
   dremioCatalogTag: &dremioCatalogTag "latest"
