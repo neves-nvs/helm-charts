@@ -24,6 +24,16 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Opensearch - PreInstall Job Pod PriorityClassName 
+*/}}
+{{- define "dremio.opensearch.preInstallJob.priorityClassName" -}}
+{{- $priorityClassName := coalesce $.Values.opensearch.preInstallJob.priorityClassName $.Values.opensearch.priorityClassName -}}
+{{- if $priorityClassName -}}
+priorityClassName: {{ $priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Opensearch - PreInstall Job Pod Tolerations
 */}}
 {{- define "dremio.opensearch.preInstallJob.tolerations" -}}
@@ -42,6 +52,16 @@ Opensearch -  OIDC Pod Node Selectors
 {{- if $opensearchNodeSelector -}}
 nodeSelector:
   {{- toYaml $opensearchNodeSelector | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - OIDC Pod PriorityClassName
+*/}}
+{{- define "dremio.opensearch.oidcProxy.priorityClassName" -}}
+{{- $priorityClassName := coalesce $.Values.opensearch.oidcProxy.priorityClassName $.Values.opensearch.priorityClassName -}}
+{{- if $priorityClassName -}}
+priorityClassName: {{ $priorityClassName }}
 {{- end -}}
 {{- end -}}
 
@@ -74,6 +94,15 @@ Opensearch - Tolerations
 {{- if $tolerations -}}
 tolerations:
   {{- toYaml $tolerations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PriorityClassName
+*/}}
+{{- define "dremio.opensearch.priorityClassName" -}}
+{{- if $.Values.opensearch.priorityClassName -}}
+priorityClassName: {{ $.Values.opensearch.priorityClassName }}
 {{- end -}}
 {{- end -}}
 
@@ -135,6 +164,11 @@ nodeSelector:
   {{- toYaml $bootstrapNodeSelector | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Opensearch - Bootstrap Pod PriorityClassName 
+NOTE NOT USED or SUPPORTED by the OpenSearch Operator as of 2025-08-05 so we are not implementing it.
+*/}}
 
 {{/*
 Opensearch - Bootstrap Pod Tolerations

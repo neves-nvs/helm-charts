@@ -66,6 +66,15 @@ nodeSelector:
 {{- end -}}
 
 {{/*
+Zookeeper - PriorityClassName
+*/}}
+{{- define "dremio.zookeeper.priorityClassName" -}}
+{{- if $.Values.zookeeper.priorityClassName -}}
+priorityClassName: {{ $.Values.zookeeper.priorityClassName }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Zookeeper - Pod Tolerations
 */}}
 {{- define "dremio.zookeeper.tolerations" -}}

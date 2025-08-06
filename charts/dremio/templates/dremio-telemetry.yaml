@@ -182,6 +182,7 @@ spec:
             periodSeconds: 5
             failureThreshold: 4
       serviceAccountName: telemetry-collector
+      {{- include "dremio.telemetry.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.telemetry.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.telemetry.tolerations" $ | nindent 6 }}
       volumes:

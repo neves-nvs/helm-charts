@@ -112,6 +112,7 @@ spec:
   template:
     spec:
       serviceAccountName: dremio-opensearch-aux
+      {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       volumes:
@@ -197,6 +198,7 @@ spec:
   template:
     spec:
       serviceAccountName: dremio-opensearch-aux
+      {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       volumes:
@@ -266,6 +268,7 @@ spec:
       template:
         spec:
           serviceAccountName: dremio-opensearch-aux
+          {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 10 }}
           {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 10 }}
           volumes:
             - name: opensearch-config-scripts
@@ -336,6 +339,7 @@ spec:
         {{- include "dremio.opensearch.oidcProxy.podLabels" $ | nindent 8 }}
     spec:
       serviceAccountName: dremio-opensearch-aux
+      {{- include "dremio.opensearch.oidcProxy.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.oidcProxy.tolerations" $ | nindent 6 }}
       containers:
@@ -528,6 +532,7 @@ spec:
         # Disable demo security config.
         - name: DISABLE_INSTALL_DEMO_CONFIG
           value: "true"
+    {{- include "dremio.opensearch.priorityClassName" $ | nindent 6 }}
     {{- include "dremio.opensearch.nodeSelector" $ | nindent 6 }}
     {{- include "dremio.opensearch.tolerations" $ | nindent 6 }}
     {{- include "dremio.opensearch.podLabels" $ | nindent 6 }}
@@ -556,6 +561,7 @@ spec:
       restartPolicy: Never
       {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
       containers:
         - name: delete-opensearchcluster
           image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}

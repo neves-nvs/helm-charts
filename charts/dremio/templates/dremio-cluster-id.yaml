@@ -58,6 +58,7 @@ spec:
       name: dremio-cluster-id
     spec:
       serviceAccountName: dremio-cluster-id
+      {{- include "dremio.telemetry.clusterId.priorityClassName" $ | nindent 6 }}
       restartPolicy: Never
       containers:
         - name: dremio-cluster-id

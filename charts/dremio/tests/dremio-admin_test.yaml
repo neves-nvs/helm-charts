@@ -148,3 +148,28 @@ tests:
           path: spec.volumes
           content:
             name: root-volume
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    set:
+      DremioAdmin: true
+    asserts:
+      - notExists:
+          path: spec.priorityClassName
+  - it: coordinator.priorityClassName should set priorityClassName for admin pod
+    set:
+      DremioAdmin: true
+      coordinator:
+        priorityClassName: admin-high-priority
+    asserts:
+      - equal:
+          path: spec.priorityClassName
+          value: admin-high-priority
+  - it: should not include priorityClassName when coordinator.priorityClassName is empty
+    set:
+      DremioAdmin: true
+      coordinator:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.priorityClassName

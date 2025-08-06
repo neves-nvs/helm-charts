@@ -321,3 +321,24 @@ tests:
           content:
             name: JAVA_OPTS_APPEND
             value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: catalogservices.priorityClassName should set priorityClassName
+    set:
+      catalogservices:
+        priorityClassName: catalog-services-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: catalog-services-priority
+  - it: should not include priorityClassName when catalogservices.priorityClassName is empty
+    set:
+      catalogservices:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName

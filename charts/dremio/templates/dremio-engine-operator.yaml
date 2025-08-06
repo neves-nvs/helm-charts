@@ -40,6 +40,7 @@ spec:
         {{- include "dremio.engine.operator.podAnnotations" $ | nindent 8 }}
     spec:
       {{- include "dremio.engine.operator.serviceAccount" $ | nindent 6 }}
+      {{- include "dremio.engine.operator.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.engine.operator.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.engine.operator.tolerations" $ | nindent 6 }}
       {{- include "dremio.engine.operator.podSecurityContext" $ | nindent 6 }}
@@ -264,6 +265,9 @@ data:
             metrics.dremio.com/port: "9010"
             metrics.dremio.com/path: "/metrics"
         spec:
+          {{- if $.Values.engine.executor.priorityClassName }}
+          priorityClassName: {{ $.Values.engine.executor.priorityClassName }}
+          {{- end }}
           terminationGracePeriodSeconds: 10
           serviceAccountName: {{ .Values.engine.executor.serviceAccount }}
           {{- include "dremio.podSecurityContext" $ | nindent 10 }}

@@ -74,6 +74,7 @@ spec:
     spec:
       serviceAccountName: {{ .Release.Name }}-mongodb-pre-delete
       restartPolicy: Never
+      {{- include "dremio.mongodbHooks.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.mongodbHooks.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.mongodbHooks.tolerations" $ | nindent 6 }}
       securityContext:

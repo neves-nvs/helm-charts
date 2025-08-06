@@ -790,3 +790,39 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "CloudCache cannot be disabled globally"
+
+  # PriorityClassName tests
+  - it: should not include priorityClassName by default
+    template: dremio-executor.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+  - it: executor.priorityClassName should set priorityClassName
+    template: dremio-executor.yaml
+    set:
+      executor:
+        priorityClassName: executor-high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: executor-high-priority
+  - it: engine-specific priorityClassName should override executor.priorityClassName
+    template: dremio-executor.yaml
+    set:
+      executor:
+        priorityClassName: executor-default-priority
+        engineOverride:
+          default:
+            priorityClassName: engine-specific-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: engine-specific-priority
+  - it: should not include priorityClassName when executor.priorityClassName is empty
+    template: dremio-executor.yaml
+    set:
+      executor:
+        priorityClassName: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
