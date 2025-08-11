@@ -506,6 +506,11 @@ spec:
       #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
       action.auto_create_index: "security-auditlog-*"
 
+      # Disable creation of top queries indices.
+      search.insights.top_queries.latency.enabled: "false"
+      search.insights.top_queries.cpu.enabled: "false"
+      search.insights.top_queries.memory.enabled: "false"
+
       ######## Start OpenSearch Security Configuration ########
       # Enables watching changes to TLS cert files and reloading of them.
       plugins.security.ssl.certificates_hot_reload.enabled: "true"
