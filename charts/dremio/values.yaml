@@ -137,7 +137,13 @@ executor:
   volumeSize: 128Gi
   serviceAccount: dremio-executor
   cloudCache:
-    enabled: false
+    enabled: true
+    # CloudCache is enabled by default for all engines.
+    # To disable cloudCache for a specific engine, use:
+    # engineOverride:
+    #   <engineName>:
+    #     cloudCache:
+    #       enabled: false
     quota:
       fs_pct: 70
     volumes:

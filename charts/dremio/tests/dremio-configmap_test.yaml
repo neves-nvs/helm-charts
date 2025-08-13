@@ -197,6 +197,45 @@ tests:
           path: data["logback.xml"]
           pattern: level="DEBUG"
 
+  # CloudCache configuration tests
+  - it: should include cloudCache configuration by default (no explicit enabled setting)
+    template: dremio-configmap.yaml
+    asserts:
+      # Default configmap should include cloudCache config
+      - documentIndex: 0
+        matchRegex:
+          path: data["dremio.conf"]
+          pattern: "executor:\\s*\\{[\\s\\S]*cache:\\s*\\{"
+      - documentIndex: 0
+        matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'path\.db:\s*"/opt/dremio/cloudcache/c0"'
+      - documentIndex: 0
+        matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'path\.fs:\s*\["/opt/dremio/cloudcache/c0"\]'
+
+  - it: should allow disabling cloudCache per engine
+    template: dremio-configmap.yaml
+    set:
+      executor:
+        engines: ["default", "no-cache"]
+        engineOverride:
+          no-cache:
+            cloudCache:
+              enabled: false
+    asserts:
+      # Default engine config should have cloudCache
+      - documentIndex: 0
+        matchRegex:
+          path: data["dremio.conf"]
+          pattern: "executor:\\s*\\{[\\s\\S]*cache:\\s*\\{"
+      # No-cache engine config should not have cloudCache
+      - documentIndex: 2
+        notMatchRegex:
+          path: data["dremio.conf"]
+          pattern: "executor:\\s*\\{[\\s\\S]*cache:\\s*\\{"
+
   # Hive2 ConfigMap Tests
   - it: "should create a Hive2 config map by default"
     documentSelector:
