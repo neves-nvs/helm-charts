@@ -454,6 +454,104 @@ tests:
             seccompProfile:
               type: RuntimeDefault
 
+  - it: should not include extra init containers by default
+    documentIndex: 7
+    asserts:
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: extra-init-container"
+
+  - it: should include extra init containers from engine.executor level
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          extraInitContainers:
+            - name: extra-init-container
+              image: extra-init-container-image
+              command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: extra-init-container"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "image: extra-init-container-image"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "echo 'Hello RELEASE-NAME'"
+
+  - it: should include extra init containers from root level (as string)
+    documentIndex: 7
+    set:
+      extraInitContainers: >
+        - name: extra-init-container
+          image: extra-init-container-image
+          command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: extra-init-container"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "image: extra-init-container-image"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "echo 'Hello RELEASE-NAME'"
+
+  - it: should include extra init containers from engine.executor level when both are defined
+    documentIndex: 7
+    set:
+      extraInitContainers: >
+        - name: extra-init-container-root
+          image: extra-init-container-image-root
+          command: [ "sh", "-c", "echo 'Hello {{ .Release.Name }}' from root" ]
+      engine:
+        executor:
+          extraInitContainers:
+            - name: extra-init-container-executor
+              image: extra-init-container-image-executor
+              command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}' from executor"]
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: extra-init-container-executor"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "image: extra-init-container-image-executor"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "echo 'Hello RELEASE-NAME' from executor"
+      - notMatchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: extra-init-container-root"
+
+  - it: should include extra init containers as YAML array
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          extraInitContainers:
+            - name: init-container-1
+              image: init-image-1
+              command: ["echo", "first"]
+            - name: init-container-2
+              image: init-image-2
+              command: ["echo", "second"]
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: init-container-1"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "image: init-image-1"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: init-container-2"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "image: init-image-2"
+
   # OpenShift Security Context Tests
   - it: should set runAsUser, runAsGroup and fsGroup to null when using OpenShift overrides for podSecurityContext
     documentIndex: 1

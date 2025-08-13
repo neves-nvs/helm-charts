@@ -48,6 +48,20 @@ Engine Operator - Pod Extra Init Containers
 {{- end -}}
 
 {{/*
+Engine Executor - Pod Extra Init Containers
+*/}}
+{{- define "dremio.engine.executor.extraInitContainers" -}}
+{{- $executorExtraInitContainers := coalesce (($.Values.engine).executor).extraInitContainers $.Values.extraInitContainers -}}
+{{- if $executorExtraInitContainers -}}
+{{- if kindIs "string" $executorExtraInitContainers }}
+{{ tpl $executorExtraInitContainers $ }}
+{{- else -}}
+{{ tpl (toYaml $executorExtraInitContainers) $ }}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Engine Operator - Container Extra Environment Variables
 */}}
 {{- define "dremio.engine.operator.extraEnvs" -}}
