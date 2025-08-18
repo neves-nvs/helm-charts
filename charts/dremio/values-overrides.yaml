@@ -6,7 +6,7 @@
 dremio:
   license: ""
   image:
-    repository: quay.io/dremio/dremio-enterprise
+    repository: quay.io/dremio/dremio-enterprise-jdk21
   log:
     volume:
       size: 10Gi

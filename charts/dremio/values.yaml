@@ -25,7 +25,7 @@ dremio:
   trialImagePullCredentials: ""
   license: ""
   image:
-    repository: quay.io/dremio/dremio-enterprise
+    repository: quay.io/dremio/dremio-enterprise-jdk21
     tag: 26.1.0
     pullPolicy: IfNotPresent
   dremioConfExtraOptions: {}
