@@ -259,6 +259,7 @@ engine:
   executor:
     serviceAccount: dremio-engine-executor
     serviceAccountAnnotations: {}
+    extraInitContainers: []
     probes:
       startup:
         initialDelaySeconds: 10

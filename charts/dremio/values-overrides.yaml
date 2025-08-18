@@ -240,54 +240,80 @@ catalog:
 engine:
   executor:
     volumes:
-#   Example configurations:
-#
-#   1. Use PVC with specific storage classes:
-#     default:
-#       type: "pvc"
-#       pvc:
-#         storageClass: "fast-ssd"
-#     c3:
-#       type: "pvc"
-#       pvc:
-#         storageClass: "fast-nvme"
-#     log:
-#       size: 100Gi
-#       pvc:
-#         storageClass: "fast-nvme"
-#
-#   2. Use hostPath volumes:
-#   volumes:
-#     default:
-#       type: "hostPath"
-  #       hostPath:
-  #         path: "/mnt/dremio-data"
-  #         type: "DirectoryOrCreate"
-#     c3:
-#       type: "hostPath"
-#       hostPath:
-#         path: "/mnt/dremio-cache"
-#         type: "DirectoryOrCreate"
-#
-#   3. Use emptyDir volumes:
-#   volumes:
-#     default:
-#       type: "emptyDir"
-#       emptyDir:
-#         sizeLimit: "10Gi"
-#     c3:
-#       type: "emptyDir"
-#       emptyDir:
-#         sizeLimit: "50Gi"
-#         medium: "Memory"
-#
-#   4. Mixed configuration:
-#   volumes:
-#     default:
-#       type: "pvc"
-#       pvc:
-#         storageClass: "standard"
-#     c3:
-#       type: "emptyDir"
-#       emptyDir:
-#         sizeLimit: "50Gi"
+    # Example configurations:
+    #
+    # 1. Use PVC with specific storage classes:
+    #   default:
+    #     type: "pvc"
+    #     pvc:
+    #       storageClass: "fast-ssd"
+    #   c3:
+    #     type: "pvc"
+    #     pvc:
+    #       storageClass: "fast-nvme"
+    #   log:
+    #     size: 100Gi
+    #     pvc:
+    #       storageClass: "fast-nvme"
+    #
+    # 2. Use hostPath volumes:
+    # volumes:
+    #   default:
+    #     type: "hostPath"
+    #     hostPath:
+    #       path: "/mnt/dremio-data"
+    #       type: "DirectoryOrCreate"
+    #   c3:
+    #     type: "hostPath"
+    #     hostPath:
+    #       path: "/mnt/dremio-cache"
+    #       type: "DirectoryOrCreate"
+    #
+    # 3. Use emptyDir volumes:
+    # volumes:
+    #   default:
+    #     type: "emptyDir"
+    #     emptyDir:
+    #       sizeLimit: "10Gi"
+    #   c3:
+    #     type: "emptyDir"
+    #     emptyDir:
+    #       sizeLimit: "50Gi"
+    #       medium: "Memory"
+    #
+    # 4. Mixed configuration:
+    # volumes:
+    #   default:
+    #     type: "pvc"
+    #     pvc:
+    #       storageClass: "standard"
+    #   c3:
+    #     type: "emptyDir"
+    #     emptyDir:
+    #       sizeLimit: "50Gi"
+
+    # Extra init containers for engine executors
+    #
+    # These containers run before the main executor container starts
+    # Example configurations:
+    # extraInitContainers:
+    #   - name: setup-permissions
+    #     image: busybox:1.37.0
+    #     command: ["sh", "-c"]
+    #     args:
+    #       - |
+    #         echo "Setting up permissions for executor..."
+    #         chmod 755 /opt/dremio/data
+    #     volumeMounts:
+    #       - name: dremio-executor-volume
+    #         mountPath: /opt/dremio/data
+    #   - name: download-config
+    #     image: curlimages/curl:8.1.0
+    #     command: ["sh", "-c"]
+    #     args:
+    #       - |
+    #         echo "Downloading additional configuration..."
+    #         curl -o /tmp/config.json https://example.com/config.json
+    #     volumeMounts:
+    #       - name: config-volume
+    #         mountPath: /tmp

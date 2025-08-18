@@ -343,6 +343,7 @@ data:
                 failureThreshold: {{ $.Values.engine.executor.probes.liveness.failureThreshold }}
                 periodSeconds: {{ $.Values.engine.executor.probes.liveness.periodSeconds }}
           initContainers:
+          {{- include "dremio.engine.executor.extraInitContainers" $ | nindent 10 }}
           - name: wait-for-zookeeper
             {{- include "dremio.containerSecurityContext" $ | nindent 12 }}
             image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
