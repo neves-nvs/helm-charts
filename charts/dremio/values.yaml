@@ -324,6 +324,12 @@ distStorage:
     filesystem: ""
     path: "/"
 
+# Pod Identity Configuration for EKS
+# Uncomment when using EKS Pod Identity authentication
+#podIdentity:
+#  enabled: true
+#  autoDetect: true
+
 initResources:
   requests:
     cpu: 10m
