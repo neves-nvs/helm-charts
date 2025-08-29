@@ -62,8 +62,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: dremio-cluster-id
-          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
-          imagePullPolicy: {{ .Values.k8s.image.pullPolicy }}
+          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command: [ "bash", "-c" ]
           args:
             - |

@@ -227,7 +227,8 @@ spec:
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
       containers:
         - name: keystore-to-configmap
-          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
+          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           volumeMounts:
             - name: keystore-volume
               mountPath: /tmp/keystore
@@ -569,7 +570,8 @@ spec:
       {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
       containers:
         - name: delete-opensearchcluster
-          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
+          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command:
             - "/bin/sh"
             - "-c"

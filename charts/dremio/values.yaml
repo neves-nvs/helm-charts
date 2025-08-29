@@ -48,10 +48,10 @@ busyBox:
     tag: 1.37.0-glibc
     pullPolicy: IfNotPresent
 
-k8s:
+utils:
   image:
-    repository: quay.io/dremio/alpine/k8s
-    tag: "1.32.2"
+    repository: quay.io/dremio/dremio-ee-utils
+    tag: 26.1.0
     pullPolicy: IfNotPresent
 
 annotations: {}
