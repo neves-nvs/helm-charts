@@ -627,7 +627,7 @@ nats:
   container:
     image:
       repository: quay.io/dremio/nats
-      tag: 2.11.1-alpine
+      tag: 2.11.8-alpine
       pullPolicy: IfNotPresent
     merge:
       resources:
@@ -643,28 +643,8 @@ nats:
     enabled: true
     image:
       repository: quay.io/dremio/natsio/nats-server-config-reloader
-      tag: 0.17.1
-  natsBox:
-    enabled: true
-    podTemplate:
-      merge:
-        spec:
-          serviceAccountName: dremio-nats
-    serviceAccount:
-      name: dremio-nats
-      annotations: {}
-    container:
-      image:
-        repository: quay.io/dremio/natsio/nats-box
-        tag: 0.17.0
-      merge:
-        resources:
-          requests:
-            cpu: "500m"
-            memory: "1024Mi"
-          limits:
-            cpu: "750m"
-            memory: "1536Mi"
+      tag: 0.19.1
+
 
 telemetry:
   enabled: true
