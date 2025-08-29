@@ -537,9 +537,7 @@ opensearchOperator:
     name: dremio-opensearch-operator
     annotations: {}
   kubeRbacProxy:
-    image:
-      repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
-      tag: "v0.15.0"
+    enable: false
 
 opensearch:
   enabled: true
