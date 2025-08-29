@@ -81,7 +81,8 @@ spec:
         {{- toYaml .Values.mongodbHooks.podSecurityContext | nindent 8 }}
       containers:
         - name: delete-mongodbcluster
-          image: {{ .Values.k8s.image.repository }}:{{ .Values.k8s.image.tag }}
+          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command:
             - "/bin/sh"
             - "-c"
