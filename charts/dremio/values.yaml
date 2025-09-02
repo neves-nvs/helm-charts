@@ -670,7 +670,7 @@ telemetry:
 
   image:
     repository: quay.io/dremio/otel/opentelemetry-collector-contrib
-    tag: 0.117.0
+    tag: 0.133.0
     pullPolicy: IfNotPresent
   goMemLimit: "1638MiB"
   resources:
