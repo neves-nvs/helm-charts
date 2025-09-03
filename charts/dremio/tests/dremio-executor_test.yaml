@@ -637,7 +637,7 @@ tests:
     template: dremio-executor.yaml
     set:
       executor:
-        engines: ["default", "high-capacity"]
+        engines: ["default", "high-capacity", "low-capacity"]
         engineOverride:
           high-capacity:
             resources:
@@ -647,6 +647,14 @@ tests:
               limits:
                 cpu: "32"
                 memory: 128Gi
+          low-capacity:
+            resources:
+              requests:
+                cpu: "0.5"
+                memory: 32Gi
+              limits:
+                cpu: "0.5"
+                memory: 32Gi
         resources:
           requests:
             cpu: "16"
@@ -656,7 +664,7 @@ tests:
     asserts:
       # Check that we have two executor StatefulSet documents
       - hasDocuments:
-          count: 2
+          count: 3
           selector:
             kind: StatefulSet
       # Verify default engine gets default resources
@@ -672,6 +680,10 @@ tests:
         equal:
           path: spec.template.spec.containers[0].resources.requests.memory
           value: 64Gi
+      - documentIndex: 0
+        matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: -XX:ActiveProcessorCount=16\b
       
       # Verify high-capacity engine gets overridden resources
       - documentIndex: 1
@@ -690,6 +702,34 @@ tests:
         equal:
           path: spec.template.spec.containers[0].resources.limits.cpu
           value: "32"
+      # Verify that the active processor count is set
+      - documentIndex: 1
+        matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: -XX:ActiveProcessorCount=32\b
+
+      # Verify low-capacity engine gets overridden resources
+      - documentIndex: 2
+        equal:
+          path: metadata.name
+          value: dremio-executor-low-capacity
+      - documentIndex: 2
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: "0.5"
+      - documentIndex: 2
+        equal:
+          path: spec.template.spec.containers[0].resources.requests.memory
+          value: 32Gi
+      - documentIndex: 2
+        equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: "0.5"
+      # Verify that the active processor count is set to 1
+      - documentIndex: 2
+        matchRegex:
+          path: spec.template.spec.containers[0].env[2].value
+          pattern: -XX:ActiveProcessorCount=1\b
 
   # CloudCache tests
   - it: should enable cloudCache by default (no explicit enabled setting)
