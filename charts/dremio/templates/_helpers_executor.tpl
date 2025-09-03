@@ -424,7 +424,8 @@ Executor - Active Processor Count
 {{- $context := index . 0 -}}
 {{- $engineName := index . 1 -}}
 {{- $engineConfiguration := default (dict) (get (default (dict) $context.Values.executor.engineOverride) $engineName) -}}
-{{- $engineCpu := default ($context.Values.executor.cpu) $engineConfiguration.cpu -}}
+{{- $engineResourceRequests := deepCopy (default (dict) $context.Values.executor.resources.requests) | merge (default (dict) (default (dict) $engineConfiguration.resources).requests) -}}
+{{- $engineCpu := $engineResourceRequests.cpu -}}
 {{- $engineCpu = floor $engineCpu | int -}}
 {{- if gt 1 $engineCpu -}}
 1
