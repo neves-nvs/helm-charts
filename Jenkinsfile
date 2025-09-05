@@ -55,14 +55,29 @@ pipeline {
                 }
             }
         }
+
+        stage('Update Dependencies to use GAR Repositories') {
+            steps {
+                script {
+                   sh '''
+                       echo "Updating dependencies to use GAR repositories..."
+                       ./scripts/update_dependencies.sh
+                   '''
+                }
+            }
+        }
         
         stage('Update Dependencies') {
             steps {
                 script {
                     dir(env.CHART_PATH) {
+                        sh label: 'activate service account', script: 'gcloud auth activate-service-account --key-file "${GOOGLE_APPLICATION_CREDENTIALS}"'
                         sh '''
                             echo "Updating chart dependencies..."
                             export PATH=$HOME/bin:$PATH
+                            export HELM_EXPERIMENTAL_OCI=1
+                            echo "Logging into registry..."
+                            gcloud auth print-access-token | helm registry login -u oauth2accesstoken --password-stdin us-west1-docker.pkg.dev
                             helm dependency update
                         '''
                     }
