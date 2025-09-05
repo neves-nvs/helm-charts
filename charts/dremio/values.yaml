@@ -440,7 +440,7 @@ catalogservices:
 mongodb:
   image:
     repository: quay.io/dremio/percona/percona-server-mongodb
-    tag: 8.0.4-1-multi
+    tag: 8.0.12-4
     pullPolicy: IfNotPresent
   metrics:
     image:
@@ -493,7 +493,7 @@ mongodb:
 mongodbOperator:
   image:
     repository: quay.io/dremio/dremio-mongodb-operator
-    tag: 1.19.1-dremio-20250319164744-5670cbfe
+    tag: 1.20.1-dremio-20250903185516-13d2ecb3
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
     runAsNonRoot: true
