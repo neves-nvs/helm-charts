@@ -393,6 +393,7 @@ catalog:
   storage:
     location: ~
     type: ~
+    enableVendedCredentialRefresh: "true"
     s3:
       region: ~
       roleArn: ~
