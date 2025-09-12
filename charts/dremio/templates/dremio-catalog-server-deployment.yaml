@@ -83,7 +83,7 @@ spec:
                   name: "{{ include "dremio.mongodb.userSecret" $ }}"
                   key: "{{ include "dremio.mongodb.user" $ }}"
             - name: dremio.catalog.storage.enable-vended-credential-refresh
-              value: {{ $.Values.catalog.storage.enableVendedCredentialRefresh }}
+              value: "{{ $.Values.catalog.storage.enableVendedCredentialRefresh }}"
             {{- include "dremio.catalog.storage.env" $ | nindent 12 }}
             {{- include "dremio.catalog.extraStartParams" $ | nindent 12 }}
             {{- if .Values.catalog.extraEnvs }}
