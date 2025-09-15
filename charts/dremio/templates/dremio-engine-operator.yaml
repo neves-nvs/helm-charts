@@ -73,6 +73,10 @@ spec:
             secretKeyRef:
               name: "{{ include "dremio.mongodb.userSecret" $ }}"
               key: "{{ include "dremio.mongodb.user" $ }}"
+        - name: LOG_PVC_VOLUME_NAME
+          value: {{ .Values.engine.executor.volumes.log.pvc.name }}
+        - name: LOG_PVC_DELETE_GRACE_PERIOD
+          value: {{ .Values.engine.executor.volumes.log.pvc.deleteGracePeriod }}
         {{- include "dremio.engine.operator.extraEnvs" $ | nindent 8 }}
         ports:
         - containerPort: 8080
@@ -159,6 +163,8 @@ rules:
     verbs:
       - "get"
       - "list"
+      - "watch"
+      - "patch"
       - "delete"
       - "deletecollection"
   - apiGroups:
@@ -284,7 +290,7 @@ data:
                 {{- if $.Values.engine.extraVolumeMounts }}
                 {{- $.Values.engine.extraVolumeMounts | toYaml | nindent 16 }}
                 {{- end }}
-                - name: dremio-log-volume
+                - name: {{ .Values.engine.executor.volumes.log.pvc.name }}
                   mountPath: /opt/dremio/data/log
                 - name: dremio-config
                   mountPath: /opt/dremio/conf
@@ -391,7 +397,7 @@ data:
         {{- include "dremio.defaultVolumeClaimTemplate" . | nindent 8 }}
         {{- include "dremio.c3VolumeClaimTemplate" . | nindent 8 }}
         - metadata:
-            name: dremio-log-volume
+            name: {{ .Values.engine.executor.volumes.log.pvc.name }}
           spec:
             accessModes: [ "ReadWriteOnce" ]
             {{- include "dremio.engine.operator.log.storageClass" . | nindent 12 }}
