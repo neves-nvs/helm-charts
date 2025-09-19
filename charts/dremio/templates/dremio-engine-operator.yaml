@@ -153,7 +153,7 @@ rules:
       - "get"
       - "list"
       - "watch"
-      - "update"
+      - "patch"
       - "delete"
       - "deletecollection"
   - apiGroups:
