@@ -58,8 +58,6 @@ spec:
           value: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         - name: "KUBERNETES_NAMESPACE"
           value: {{ .Release.Namespace }}
-        - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_REPLICA_NAMESPACES"
-          value: JOSDK_WATCH_CURRENT
         - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_ENGINE_NAMESPACES"
           value: JOSDK_WATCH_CURRENT
         - name: "QUARKUS_MONGODB_DATABASE"
@@ -285,6 +283,8 @@ data:
               resources:
                 requests:
                   cpu: 0
+                  memory: "0Gi"
+                limits:
                   memory: "0Gi"
               volumeMounts:
                 {{- if $.Values.engine.extraVolumeMounts }}
