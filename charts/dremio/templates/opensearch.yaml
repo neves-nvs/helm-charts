@@ -153,7 +153,7 @@ spec:
               # Generate TLS certificate.
               TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
               # Include name of the opensearch service into cert domain names.
-              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}
               /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               {{- end }}
 
@@ -250,6 +250,69 @@ spec:
       restartPolicy: OnFailure
 {{- end }}
 ---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opensearch-post-init-delay
+  labels:
+    app: opensearch-post-init-delay
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: dremio-opensearch-aux
+      {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
+      {{- include "dremio.opensearch.oidcProxy.tolerations" $ | nindent 6 }}
+      containers:
+      - name: apply-delay
+        image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+        command: ["sh","-ceu"]
+        args:
+          - |
+            OS_HOST="{{ .Values.opensearch.serviceName }}"
+            PORT=9200
+            OS_URL="https://${OS_HOST}:${PORT}"
+            CURL="curl --fail --show-error --silent --connect-timeout 5 --max-time 10 --cert /tls/tls.crt --key /tls/tls.key --cacert /tls/ca.crt --insecure"
+            echo "Configuring OpenSearch delayed node-left timeout with retries..."
+            curl_with_retry() {
+              MAX=180; DELAY=10
+              for i in $(seq 1 $MAX); do
+                echo "Attempt $i/$MAX: $*"
+                if "$@"; then return 0; fi
+                echo "  -> failed (exit $?), retrying in ${DELAY}s..."
+                sleep $DELAY
+              done
+              echo "ERROR: command failed after ${MAX} attempts"
+              return 1
+            }
+            curl_with_retry $CURL -XPUT "${OS_URL}/_index_template/delayed-node-left" \
+              -H 'Content-Type: application/json' -d '{
+                "index_patterns": ["*"],
+                "template": { "settings": { "index.unassigned.node_left.delayed_timeout": "10m" } },
+                "priority": 1,
+                "version": 1
+              }'
+            curl_with_retry $CURL -XPUT "${OS_URL}/*/_settings?expand_wildcards=open,closed&allow_no_indices=true&ignore_unavailable=true" \
+              -H 'Content-Type: application/json' -d '{
+                "index.unassigned.node_left.delayed_timeout": "10m"
+              }'
+            # Verify (non-fatal)
+            $CURL "${OS_URL}/*/_settings?expand_wildcards=all&filter_path=**.index.unassigned.node_left.delayed_timeout&pretty" | tee /dev/stderr >/dev/null || true
+        volumeMounts:
+        - name: admin-certs
+          mountPath: /tls
+          readOnly: true
+      volumes:
+      - name: admin-certs
+        secret:
+          secretName: opensearch-tls-certs-admin   # contains ca.crt, tls.crt, tls.key
+---
 {{- if not $.Values.opensearch.disableTlsCertGeneration }}
 # OpenSearch TLS certificate rotation.
 apiVersion: batch/v1
@@ -302,7 +365,7 @@ spec:
                   # Generate TLS certificate.
                   TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
                   # Include name of the opensearch service into cert domain names.
-                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}
                   /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
           # Retry on failure.
           restartPolicy: OnFailure
@@ -462,7 +525,7 @@ spec:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
         adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
-        nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+        nodesDn: ['CN={{ .Values.opensearch.serviceName }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
   general:
     image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}

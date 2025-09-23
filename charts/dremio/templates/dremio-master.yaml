@@ -212,7 +212,7 @@ spec:
             find . -name "*.json" -exec cp --parents {} $DESTINATION_DIR \;
 
             # Wait for the opensearch service.
-            SVC_NAME={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+            SVC_NAME={{ .Values.opensearch.serviceName }}
             PORT=9200
             until nc $SVC_NAME $PORT -w1 > /dev/null
             do
