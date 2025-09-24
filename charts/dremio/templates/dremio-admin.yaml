@@ -43,6 +43,7 @@ spec:
           {{- include "dremio.coordinator.extraStartParams" $ | nindent 10 }}
           -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
     command: ["sleep", "infinity"]
+  {{- include "dremio.admin.extraInitContainers" $ | nindent 2 }}
   {{- include "dremio.admin.priorityClassName" $ | nindent 2 }}
   {{- include "dremio.admin.nodeSelector" $ | nindent 2 }}
   {{- include "dremio.admin.tolerations" $ | nindent 2 }}
