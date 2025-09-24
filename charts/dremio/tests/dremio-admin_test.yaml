@@ -173,3 +173,90 @@ tests:
     asserts:
       - notExists:
           path: spec.priorityClassName
+  # Init Containers tests
+  - it: should have empty initContainers by default
+    set:
+      DremioAdmin: true
+    asserts:
+      - isNull:
+          path: spec.initContainers
+
+  - it: should include coordinator-level extraInitContainers as string template
+    set:
+      DremioAdmin: true
+      coordinator:
+        extraInitContainers: |
+          - name: coordinator-init
+            image: busybox:latest
+            command: ["echo", "coordinator init"]
+    asserts:
+      - contains:
+          path: spec.initContainers
+          content:
+            name: coordinator-init
+            image: busybox:latest
+            command: ["echo", "coordinator init"]
+
+  - it: should include root-level extraInitContainers as string template when coordinator not set
+    set:
+      DremioAdmin: true
+      extraInitContainers: |
+        - name: root-init
+          image: busybox:latest
+          command: ["echo", "root init"]
+    asserts:
+      - contains:
+          path: spec.initContainers
+          content:
+            name: root-init
+            image: busybox:latest
+            command: ["echo", "root init"]
+
+  - it: should prioritize coordinator extraInitContainers over root level
+    set:
+      DremioAdmin: true
+      extraInitContainers: |
+        - name: root-init
+          image: busybox:latest
+          command: ["echo", "root init"]
+      coordinator:
+        extraInitContainers: |
+          - name: coordinator-init
+            image: busybox:latest
+            command: ["echo", "coordinator init"]
+    asserts:
+      - contains:
+          path: spec.initContainers
+          content:
+            name: coordinator-init
+            image: busybox:latest
+            command: ["echo", "coordinator init"]
+      - notContains:
+          path: spec.initContainers
+          content:
+            name: root-init
+
+  - it: should handle multiple extraInitContainers in string template
+    set:
+      DremioAdmin: true
+      coordinator:
+        extraInitContainers: |
+          - name: init-1
+            image: busybox:latest
+            command: ["echo", "first init"]
+          - name: init-2
+            image: alpine:latest
+            command: ["echo", "second init"]
+    asserts:
+      - contains:
+          path: spec.initContainers
+          content:
+            name: init-1
+            image: busybox:latest
+            command: ["echo", "first init"]
+      - contains:
+          path: spec.initContainers
+          content:
+            name: init-2
+            image: alpine:latest
+            command: ["echo", "second init"]

@@ -151,6 +151,16 @@ serviceAccount: {{ $adminServiceAccount }}
 {{- end -}}
 {{- end -}}
 
+{{/*
+Admin - Pod Extra Init Containers
+*/}}
+{{- define "dremio.admin.extraInitContainers" -}}
+{{- $adminExtraInitContainers := coalesce $.Values.coordinator.extraInitContainers $.Values.extraInitContainers -}}
+{{- if $adminExtraInitContainers -}}
+initContainers:
+{{ tpl $adminExtraInitContainers $ | nindent 2 }}
+{{- end -}}
+{{- end -}}
 
 {{/*
 Shared - Converts a Kubernetes quantity to a number (int64 or float64).
