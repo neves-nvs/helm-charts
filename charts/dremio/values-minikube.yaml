@@ -2,6 +2,20 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
+# You can use images from dev registry. Note that old images are auto-deleted after some time:
+# 2-3 weeks usually for master. So update to recent tags bellow. Alternatively you can use latest tags,
+# but minikube will cache them and not switch to new ones, leading to inconsistent and not obvious setup
+commonTags:
+  # you can set to "dremio-release-master-latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioSearchTag: &dremioSearchTag "dremio-release-releases-26.0.0-194"
+  # you can set to "latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioCatalogTag: &dremioCatalogTag "latest"
+  # you can set to "dremio-release-master-latest" for latest master
+  # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
+  dremioTag: &dremioTag "dremio-release-releases-26.0.0-194"
+
 # Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
 devMode: true
 
@@ -11,7 +25,14 @@ busyBox:
     tag: 1.37.0-glibc
     pullPolicy: IfNotPresent
 
-# To use in minikube:
+utils:
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-utils
+    tag: *dremioTag
+    pullPolicy: IfNotPresent
+
+
+# To use custom images or local ones in minikube:
 #   - Set up environment for using minikube docker daemon:
 #     eval $(minikube docker-env)
 #   - Configure docker credentials helper:
@@ -111,7 +132,7 @@ opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: 2.7.0-dremio-20250401092400-0f5e57b
+      tag: 2.7.0-dremio-20250924151814-aa53c11
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod
