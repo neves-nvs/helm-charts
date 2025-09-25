@@ -445,7 +445,7 @@ mongodb:
   metrics:
     image:
       repository: quay.io/dremio/percona/mongodb_exporter
-      tag: 0.44.0
+      tag: 0.47.1
       pullPolicy: IfNotPresent
   serviceAccount: dremio-mongodb
   serviceAccountAnnotations: {}
