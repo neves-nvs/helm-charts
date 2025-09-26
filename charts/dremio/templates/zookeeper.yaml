@@ -109,7 +109,7 @@ spec:
             zkServer.sh start-foreground
         env:
         - name: JVMFLAGS
-          value: "-Xmx{{ include "dremio.memoryMi" .Values.zookeeper.resources -}}m"
+          value: "-Xmx{{ include "dremio.memoryMi" .Values.zookeeper.resources -}}m -Dlogback.configurationFile=/conf/logback.xml"
         - name: ZOO_STANDALONE_ENABLED
           value: "false"
         - name: ZOO_4LW_COMMANDS_WHITELIST
@@ -145,6 +145,9 @@ spec:
           mountPath: /data
         - name: confdir
           mountPath: /conf
+        - name: zookeeper-config
+          mountPath: /conf/logback.xml
+          subPath: logback.xml
         - name: logdir
           mountPath: /logs
         - name: datalogdir
@@ -156,6 +159,9 @@ spec:
       volumes:
       - name: confdir
         emptyDir: {}
+      - name: zookeeper-config
+        configMap:
+          name: zookeeper-config
       - name: logdir
         emptyDir: {}
       - name: datalogdir

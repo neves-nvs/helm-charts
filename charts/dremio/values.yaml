@@ -298,6 +298,7 @@ zookeeper:
   volumeSize: 10Gi
   serviceAccount: zookeeper
   serviceAccountAnnotations: {}
+  logLevel: "INFO"
   podSecurityContext:
     runAsUser: 1000
     fsGroup: 1000
