@@ -285,6 +285,7 @@ data:
                   cpu: 0
                   memory: "0Gi"
                 limits:
+                  cpu: 0
                   memory: "0Gi"
               volumeMounts:
                 {{- if $.Values.engine.extraVolumeMounts }}
