@@ -448,6 +448,13 @@ mongodb:
       repository: quay.io/dremio/percona/mongodb_exporter
       tag: 0.47.1
       pullPolicy: IfNotPresent
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "200m"
+        memory: "256Mi"
   serviceAccount: dremio-mongodb
   serviceAccountAnnotations: {}
   replicaCount: 3

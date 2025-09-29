@@ -104,6 +104,8 @@ spec:
       - image: {{ tpl .Values.mongodb.metrics.image.repository . }}:{{ tpl .Values.mongodb.metrics.image.tag . }}
         name: {{ include "dremio.mongodb.cluster" . }}-metrics-exporter
         imagePullPolicy: {{ $.Values.mongodb.metrics.image.pullPolicy }}
+        resources:
+          {{- tpl (toYaml .Values.mongodb.metrics.resources) . | nindent 10 }}
         env:
         - name: MONGODB_USERNAME
           valueFrom:
