@@ -1,12 +1,12 @@
 dependencies:
 - name: dremio-mongodb-operator-helm
   repository: oci://quay.io/dremio
-  version: 1.19.1-dremio-20250319174037-b8594c2
+  version: 1.20.1-dremio-20250903225627-4d12f28
 - name: nats
   repository: https://nats-io.github.io/k8s/helm/charts/
   version: 1.3.1
 - name: dremio-opensearch-operator-helm
   repository: oci://quay.io/dremio
   version: 2.7.0-dremio-20250401092400-0f5e57b
-digest: sha256:205e96ba9a4ba414598272967fb73158fa87263fa7d237188fdf55e170de6c7b
-generated: "2025-06-02T10:23:20.49993+02:00"
+digest: sha256:cb9ad10bcc5ca5efb7373ecd1d8752445eacfd47dcbd73ca49a416a40022b011
+generated: "2025-09-29T15:55:01.837383+02:00"

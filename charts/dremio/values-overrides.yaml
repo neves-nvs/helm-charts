@@ -317,3 +317,30 @@ engine:
     #     volumeMounts:
     #       - name: config-volume
     #         mountPath: /tmp
+
+# MongoDB Backups
+# For more details of MongoDB backup configuration, see
+# https://docs.percona.com/percona-operator-for-mongodb/backups.html
+mongodb:
+  backup:
+    # Set this to false if you prefer to manage backups yourself.
+    enabled: true
+    storages:
+      dremio-mongodb-backups:
+        type: s3 # or "azure"
+#        # Configure one of the following, based on the "type" above.
+#        s3:
+#          # The name of the Kubernetes secret containing the AWS credentials.
+#          # Must contain the keys "AWS_ACCESS_KEY_ID" and "AWS_SECRET_ACCESS_KEY".
+#          # Must be created before installing the chart.
+#          credentialsSecret: dremio-mongodb-backups
+#          # The name of the S3 bucket to use for backups.
+#          bucket: dremio-mongodb-backups
+#          region: us-west-2
+#        azure:
+#          # The name of the Kubernetes secret containing the Azure credentials.
+#          # Must contain the keys "AZURE_STORAGE_ACCOUNT_NAME" and "AZURE_STORAGE_ACCOUNT_KEY".
+#          # Must be created before installing the chart.
+#          credentialsSecret: dremio-mongodb-backups
+#          # The name of the Azure blob container to use for backups.
+#          container: dremio-mongodb-backups

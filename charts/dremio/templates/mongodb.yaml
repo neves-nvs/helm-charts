@@ -13,6 +13,19 @@ metadata:
   {{- end }}
 {{- include "dremio.imagePullSecrets" $ }}
 ---
+{{- if and .Values.mongodb.backup.enabled (ne .Values.mongodb.backup.serviceAccount .Values.mongodb.serviceAccount) }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.mongodb.backup.serviceAccount }}
+  namespace: {{ .Release.Namespace }}
+  {{- with .Values.mongodb.backup.serviceAccountAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- include "dremio.imagePullSecrets" $ }}
+{{- end }}
+---
 {{- if not ( lookup "v1" "Secret" .Release.Namespace ( include "dremio.mongodb.userSecret" . ) ) }}
 apiVersion: v1
 kind: Secret
@@ -121,3 +134,21 @@ spec:
         ports:
           - containerPort: {{ include "dremio.mongodb.ports.metrics.internal" . }}
             name: metrics-mgmt
+  {{- if .Values.mongodb.backup.enabled }}
+  backup:
+    enabled: true
+    image: {{ .Values.mongodb.backup.image.repository }}:{{ .Values.mongodb.backup.image.tag }}
+    serviceAccountName: {{ .Values.mongodb.backup.serviceAccount }}
+    storages:
+      {{- tpl (toYaml .Values.mongodb.backup.storages) . | nindent 6 }}
+    tasks:
+      {{- tpl (toYaml .Values.mongodb.backup.tasks) . | nindent 6 }}
+    pitr:
+      {{- tpl (toYaml .Values.mongodb.backup.pitr) . | nindent 6 }}
+    configuration:
+      {{- tpl (toYaml .Values.mongodb.backup.configuration) . | nindent 6 }}
+    resources:
+      {{- tpl (toYaml .Values.mongodb.backup.resources) . | nindent 6 }}
+    containerSecurityContext:
+      {{- toYaml .Values.mongodb.backup.containerSecurityContext | nindent 6 }}
+  {{- end }}

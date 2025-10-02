@@ -16,8 +16,9 @@ tests:
   - it: should create custom service account
     set:
       mongodb.serviceAccount: custom-service-account
+      mongodb.backup.enabled: true
     asserts:
-      - hasDocuments: { count: 3 }
+      - hasDocuments: { count: 4 }
       - equal: { path: kind, value: ServiceAccount }
         documentIndex: 0
       - equal: { path: metadata.name, value: custom-service-account }
@@ -121,7 +122,8 @@ tests:
   - it: should set replicaset service account
     set:
       mongodb.serviceAccount: my-service-account
-    documentIndex: 2
+      mongodb.backup.enabled: true
+    documentIndex: 3
     asserts:
       - equal: { path: "spec.replsets[0].serviceAccountName", value: "my-service-account" }
 
@@ -454,3 +456,325 @@ tests:
       - equal:
           path: metadata.name
           value: custom-mongodb-service-account
+
+  # Backup Tests
+  - it: should not include backup configuration when backup is disabled
+    set:
+      mongodb.backup.enabled: false
+    documentIndex: 2
+    asserts: [ { notExists: { path: spec.backup } } ]
+  - it: should include backup configuration when backup is enabled
+    set:
+      mongodb.backup.enabled: true
+    documentIndex: 2
+    asserts: [ { exists: { path: spec.backup } }, { equal: { path: spec.backup.enabled, value: true } } ]
+  - it: should not create backup service account when backup is disabled
+    set:
+      mongodb.backup.enabled: false
+    asserts:
+      - hasDocuments: { count: 3 }
+  - it: should not create backup service account when using same service account as mongodb
+    set:
+      mongodb.backup.enabled: true
+      mongodb.serviceAccount: dremio-mongodb
+      mongodb.backup.serviceAccount: dremio-mongodb
+    asserts:
+      - hasDocuments: { count: 3 }
+  - it: should create backup service account when using different service account
+    set:
+      mongodb.backup.enabled: true
+      mongodb.serviceAccount: dremio-mongodb
+      mongodb.backup.serviceAccount: dremio-mongodb-backup
+    asserts:
+      - hasDocuments: { count: 4 }
+      - equal: { path: kind, value: ServiceAccount }
+        documentIndex: 1
+      - equal: { path: metadata.name, value: dremio-mongodb-backup }
+        documentIndex: 1
+  - it: should include backup service account annotations when configured
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: dremio-mongodb-backup
+      mongodb.backup.serviceAccountAnnotations:
+        eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/backup-role"
+        example.com/backup-annotation: "backup-value"
+    asserts:
+      - hasDocuments: { count: 4 }
+      - equal:
+          path: metadata.annotations["eks.amazonaws.com/role-arn"]
+          value: "arn:aws:iam::123456789012:role/backup-role"
+        documentIndex: 1
+      - equal:
+          path: metadata.annotations["example.com/backup-annotation"]
+          value: "backup-value"
+        documentIndex: 1
+  - it: should include backup service account imagePullSecrets
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: dremio-mongodb-backup
+      imagePullSecrets:
+        - test-secret
+    asserts:
+      - hasDocuments: { count: 4 }
+      - equal:
+          path: imagePullSecrets[0].name
+          value: test-secret
+        documentIndex: 1
+  - it: should set backup image
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.image:
+        repository: custom-backup-repo
+        tag: custom-tag
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.backup.image
+          value: custom-backup-repo:custom-tag
+  - it: should set backup service account name
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.serviceAccount: custom-backup-service-account
+    documentIndex: 3
+    asserts:
+      - equal:
+          path: spec.backup.serviceAccountName
+          value: custom-backup-service-account
+  - it: should set backup resources
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.resources:
+        requests:
+          cpu: 500m
+          memory: 2Gi
+        limits:
+          cpu: 1
+          memory: 4Gi
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.resources
+          content:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              cpu: 1
+              memory: 4Gi
+  - it: should set backup container security context
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.containerSecurityContext:
+        allowPrivilegeEscalation: true
+        privileged: true
+        readOnlyRootFilesystem: true
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.containerSecurityContext
+          content:
+            allowPrivilegeEscalation: true
+            privileged: true
+            readOnlyRootFilesystem: true
+  - it: should set S3 backup storage configuration
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.storages:
+        dremio-mongodb-backups:
+          type: s3
+          main: true
+          s3:
+            bucket: my-backup-bucket
+            prefix: mongodb-backups
+            region: us-west-2
+            endpointUrl: https://s3.us-west-2.amazonaws.com
+            credentialsSecret: s3-credentials
+            forcePathStyle: true
+            maxUploadParts: 1000
+            uploadPartSize: 10485760
+            storageClass: STANDARD
+            serverSideEncryption:
+              sseAlgorithm: AES256
+            retryer:
+              numMaxRetries: 3
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages.dremio-mongodb-backups
+          content:
+            type: s3
+            main: true
+          s3:
+            bucket: my-backup-bucket
+            prefix: mongodb-backups
+            region: us-west-2
+            endpointUrl: https://s3.us-west-2.amazonaws.com
+            credentialsSecret: s3-credentials
+            forcePathStyle: true
+            maxUploadParts: 1000
+            uploadPartSize: 10485760
+            storageClass: STANDARD
+            serverSideEncryption:
+              sseAlgorithm: AES256
+            retryer:
+              numMaxRetries: 3
+  - it: should set Azure backup storage configuration
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.storages:
+        dremio-mongodb-backups:
+          type: azure
+          main: true
+          azure:
+            container: mongodb-backups
+            prefix: backups
+            endpointUrl: https://myaccount.blob.core.windows.net
+            credentialsSecret: azure-credentials
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages.dremio-mongodb-backups
+          content:
+            type: azure
+            main: true
+            azure:
+              container: mongodb-backups
+              prefix: backups
+              endpointUrl: https://myaccount.blob.core.windows.net
+              credentialsSecret: azure-credentials
+  - it: should set default backup task configuration
+    set:
+      mongodb.backup.enabled: true
+    documentIndex: 2
+    asserts:
+      - lengthEqual:
+          path: spec.backup.tasks
+          count: 1
+      - isSubset:
+          path: spec.backup.tasks[0]
+          content:
+            name: dremio-mongodb-backup
+            enabled: true
+            storageName: dremio-mongodb-backups
+            type: physical
+            schedule: "0 0 * * *"
+            keep: 3
+            compressionType: gzip
+            compressionLevel: 1
+  - it: should set custom backup task configuration
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.tasks:
+        - name: daily-backup
+          enabled: true
+          storageName: s3-storage
+          type: logical
+          schedule: "0 2 * * *"
+          keep: 7
+          compressionType: lz4
+          compressionLevel: 9
+        - name: weekly-backup
+          enabled: false
+          storageName: azure-storage
+          type: physical
+          schedule: "0 0 * * 0"
+          keep: 4
+          compressionType: snappy
+          compressionLevel: 1
+    documentIndex: 2
+    asserts:
+      - lengthEqual:
+          path: spec.backup.tasks
+          count: 2
+      - isSubset:
+          path: spec.backup.tasks[0]
+          content:
+            name: daily-backup
+            enabled: true
+            storageName: s3-storage
+            type: logical
+            schedule: "0 2 * * *"
+            keep: 7
+            compressionType: lz4
+            compressionLevel: 9
+      - isSubset:
+          path: spec.backup.tasks[1]
+          content:
+            name: weekly-backup
+            enabled: false
+            storageName: azure-storage
+            type: physical
+            schedule: "0 0 * * 0"
+            keep: 4
+            compressionType: snappy
+            compressionLevel: 1
+  - it: should set empty backup task configuration
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.tasks: []
+    documentIndex: 2
+    asserts:
+      - lengthEqual:
+          path: spec.backup.tasks
+          count: 0
+  - it: should set default PITR configuration
+    set:
+      mongodb.backup.enabled: true
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.pitr
+          content:
+            enabled: true
+            oplogSpanMin: 10
+            oplogOnly: false
+  - it: should set custom PITR configuration
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.pitr:
+        enabled: false
+        oplogSpanMin: 30
+        oplogOnly: true
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.pitr
+          content:
+            enabled: false
+            oplogSpanMin: 30
+            oplogOnly: true
+  - it: should disable PITR when configured
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.pitr:
+        enabled: false
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.backup.pitr.enabled
+          value: false
+  - it: should set custom backup configuration options
+    set:
+      mongodb.backup.enabled: true
+      mongodb.backup.configuration:
+        backupOptions:
+          priority: 6
+          oplogSpanMin: 10
+          timeouts:
+            startingStatus: 300
+        restoreOptions:
+          batchSize: 500
+          numInsertionWorkers: 10
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.configuration
+          content:
+            backupOptions:
+              priority: 6
+              oplogSpanMin: 10
+              timeouts:
+                startingStatus: 300
+            restoreOptions:
+              batchSize: 500
+              numInsertionWorkers: 10
