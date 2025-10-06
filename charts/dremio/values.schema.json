@@ -498,7 +498,7 @@
               "properties": {
                 "bucketName": { "type": "string" },
                 "path": { "type": "string" },
-                "authentication": { "type": "string", "enum": ["metadata", "accessKeySecret", "awsProfile"] }
+                "authentication": { "type": "string", "enum": ["metadata", "accessKeySecret", "awsProfile", "podIdentity"] }
               }
             },
             "azureStorage": {
