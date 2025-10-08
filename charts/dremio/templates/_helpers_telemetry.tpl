@@ -75,6 +75,28 @@ priorityClassName: {{ $priority }}
 {{- end -}}
 
 {{/*
+Telemetry - Pod Security Context
+*/}}
+{{- define "dremio.telemetry.podSecurityContext" -}}
+{{- $context := coalesce .Values.telemetry.podSecurityContext (include "dremio.podSecurityContext" . | fromYaml).securityContext -}}
+{{- if $context }}
+securityContext:
+  {{- toYaml $context | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
+Telemetry - Container Security Context
+*/}}
+{{- define "dremio.telemetry.containerSecurityContext" -}}
+{{- $context := coalesce .Values.telemetry.containerSecurityContext (include "dremio.containerSecurityContext" . | fromYaml).securityContext -}}
+{{- if $context }}
+securityContext:
+  {{- toYaml $context | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
 Cluster Type
 */}}
 {{- define "dremio.cluster.type" -}}

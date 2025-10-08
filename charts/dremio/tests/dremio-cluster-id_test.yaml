@@ -178,3 +178,146 @@ tests:
       - equal:
           path: spec.template.spec.priorityClassName
           value: cluster-id-priority
+
+  # podSecurityContext Tests
+  - it: should have default podSecurityContext for cluster-id job
+    documentIndex: 4
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+  - it: should override podSecurityContext for cluster-id job
+    documentIndex: 4
+    set:
+      telemetry:
+        podSecurityContext:
+          fsGroup: 999
+          fsGroupChangePolicy: OnRootMismatch
+          runAsUser: 1001
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            runAsUser: 1001
+  - it: should use root podSecurityContext for cluster-id job when telemetry's is null
+    documentIndex: 4
+    set:
+      telemetry:
+        podSecurityContext: null
+      podSecurityContext:
+        runAsUser: 1002
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            runAsUser: 1002
+  - it: should have default podSecurityContext for cluster-id job when both are not set
+    documentIndex: 4
+    set:
+      telemetry:
+        podSecurityContext: null
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+
+  # containerSecurityContext Tests
+  - it: should have default containerSecurityContext for cluster-id job
+    documentIndex: 4
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault
+  - it: should override containerSecurityContext for cluster-id job
+    documentIndex: 4
+    set:
+      telemetry:
+        containerSecurityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          privileged: false
+          readOnlyRootFilesystem: false
+          runAsGroup: 999
+          runAsNonRoot: true
+          runAsUser: 2001
+          seccompProfile:
+            type: RuntimeDefault
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 2001
+            seccompProfile:
+              type: RuntimeDefault
+  - it: should use root containerSecurityContext for cluster-id job when telemetry's is null
+    documentIndex: 4
+    set:
+      telemetry:
+        containerSecurityContext: null
+      containerSecurityContext:
+        runAsUser: 2002
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 2002
+            seccompProfile:
+              type: RuntimeDefault
+  - it: should have default containerSecurityContext for cluster-id job when both are null
+    documentIndex: 4
+    set:
+      telemetry:
+        containerSecurityContext: null
+      containerSecurityContext: null
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault

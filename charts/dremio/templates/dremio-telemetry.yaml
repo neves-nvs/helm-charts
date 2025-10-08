@@ -125,6 +125,7 @@ spec:
     spec:
       containers:
         - name: otelcollector
+          {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
           image: {{ $.Values.telemetry.image.repository }}:{{ $.Values.telemetry.image.tag }}
           imagePullPolicy: {{ $.Values.telemetry.image.pullPolicy }}
           resources:
@@ -185,6 +186,7 @@ spec:
       {{- include "dremio.telemetry.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.telemetry.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.telemetry.tolerations" $ | nindent 6 }}
+      {{- include "dremio.telemetry.podSecurityContext" $ | nindent 6 }}
       volumes:
         - name: config
           configMap:
