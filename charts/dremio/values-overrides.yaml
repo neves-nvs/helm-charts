@@ -323,8 +323,8 @@ engine:
 # https://docs.percona.com/percona-operator-for-mongodb/backups.html
 mongodb:
   backup:
-    # Set this to false if you prefer to manage backups yourself.
-    enabled: true
+    # Set this to true to manage MongoDB backups.
+    enabled: false
     storages:
       dremio-mongodb-backups:
         type: s3 # or "azure"
