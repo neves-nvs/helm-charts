@@ -156,7 +156,7 @@ distStorage:
   #
   # bucketName: The name of the S3 bucket for distributed storage.
   # path: The path, relative to the bucket, to create Dremio's directories.
-  # authentication: Valid types are: accessKeySecret, instanceMetadata, or awsProfile.
+  # authentication: Valid types are: accessKeySecret, metadata, or awsProfile.
   #   - Note: Instance metadata is only supported in AWS EKS and requires that the
   #       EKS worker node IAM role is configured with sufficient access rights. At this time,
   #       Dremio does not support using an K8s service account based IAM role.
