@@ -56,10 +56,9 @@ spec:
   crVersion: 1.20.1
   image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
   imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
-  {{ if .Values.devMode -}}
-  unsafeFlags:
-    replsetSize: true
-  {{ end -}}
+  {{- include "dremio.mongodb.unsafeFlags" $ | nindent 2 }}
+  tls:
+    mode: {{ include "dremio.mongodb.tlsMode" . }}
   updateStrategy: SmartUpdate
   upgradeOptions:
     # No automatic upgrades

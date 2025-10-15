@@ -259,3 +259,31 @@ securityContext:
   {{- end }}
 {{- end -}}
 
+{{/*
+MongoDB - unsafe flags
+*/}}
+{{- define "dremio.mongodb.unsafeFlags" -}}
+{{- $isDevMode := $.Values.devMode | default false -}}
+{{- $disableTls := $.Values.mongodb.disableTls | default false -}}
+{{- if or $isDevMode $disableTls }}
+unsafeFlags:
+  {{- if $isDevMode }}
+  replsetSize: true
+  {{- end }}
+  {{- if $disableTls }}
+  tls: true
+  {{- end }}
+{{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - TLS Mode
+*/}}
+{{- define "dremio.mongodb.tlsMode" -}}
+{{- $disableTls := $.Values.mongodb.disableTls | default false -}}
+{{- if $disableTls -}}
+disabled
+{{- else -}}
+preferTLS
+{{- end -}}
+{{- end -}}
