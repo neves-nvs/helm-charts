@@ -645,6 +645,10 @@ nats:
           cpu: "750m"
           memory: "1536Mi"
           ephemeral-storage: "4Gi"
+  natsBox:
+    enabled: false
+  reloader:
+    enabled: false
 
 
 telemetry:
