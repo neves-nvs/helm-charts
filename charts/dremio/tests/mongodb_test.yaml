@@ -564,7 +564,7 @@ tests:
   - it: should set backup container security context
     set:
       mongodb.backup.enabled: true
-      mongodb.backup.containerSecurityContext:
+      mongodb.backupContainerSecurityContext:
         allowPrivilegeEscalation: true
         privileged: true
         readOnlyRootFilesystem: true

@@ -287,3 +287,73 @@ disabled
 preferTLS
 {{- end -}}
 {{- end -}}
+{{/*
+MongoDB - Pod Security Context
+  Falls back to global podSecurityContext.
+*/}}
+{{- define "dremio.mongodb.podSecurityContext" -}}
+podSecurityContext:
+{{- if $.Values.mongodb.podSecurityContext }}
+  {{- toYaml $.Values.mongodb.podSecurityContext | nindent 2 }}
+{{- else }}
+  {{- toYaml $.Values.podSecurityContext | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - Container Security Context
+  Falls back to global containerSecurityContext.
+*/}}
+{{- define "dremio.mongodb.containerSecurityContext" -}}
+containerSecurityContext:
+{{- if $.Values.mongodb.containerSecurityContext }}
+  {{- toYaml $.Values.mongodb.containerSecurityContext | nindent 2 }}
+{{- else }}
+  {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - Init Container Security Context
+  Falls back to global containerSecurityContext.
+*/}}
+{{- define "dremio.mongodb.initContainerSecurityContext" -}}
+initContainerSecurityContext:
+{{- if $.Values.mongodb.initContainerSecurityContext }}
+  {{- toYaml $.Values.mongodb.initContainerSecurityContext | nindent 2 }}
+{{- else if $.Values.mongodb.containerSecurityContext }}
+  {{- toYaml $.Values.mongodb.containerSecurityContext | nindent 2 }}
+{{- else }}
+  {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - Sidecar Container Security Context
+  Falls back to global containerSecurityContext.
+*/}}
+{{- define "dremio.mongodb.sidecarContainerSecurityContext" -}}
+securityContext:
+{{- if $.Values.mongodb.sidecarContainerSecurityContext }}
+  {{- toYaml $.Values.mongodb.sidecarContainerSecurityContext | nindent 2 }}
+{{- else if $.Values.mongodb.containerSecurityContext }}
+  {{- toYaml $.Values.mongodb.containerSecurityContext | nindent 2 }}
+{{- else }}
+  {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - Backup Container Security Context
+  Falls back to global containerSecurityContext.
+*/}}
+{{- define "dremio.mongodb.backupContainerSecurityContext" -}}
+containerSecurityContext:
+{{- if $.Values.mongodb.backupContainerSecurityContext }}
+  {{- toYaml $.Values.mongodb.backupContainerSecurityContext | nindent 2 }}
+{{- else if $.Values.mongodb.containerSecurityContext }}
+  {{- toYaml $.Values.mongodb.containerSecurityContext | nindent 2 }}
+{{- else }}
+  {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
+{{- end }}
+{{- end -}}

@@ -59,6 +59,7 @@ spec:
   {{- include "dremio.mongodb.unsafeFlags" $ | nindent 2 }}
   tls:
     mode: {{ include "dremio.mongodb.tlsMode" . }}
+  {{- include "dremio.mongodb.initContainerSecurityContext" $ | nindent 2 }}
   updateStrategy: SmartUpdate
   upgradeOptions:
     # No automatic upgrades
@@ -104,10 +105,8 @@ spec:
       podDisruptionBudget:
         {{- tpl (toYaml .Values.mongodb.podDisruptionBudget) . | nindent 8 }}
       {{- end }}
-      podSecurityContext:
-        {{- toYaml .Values.mongodb.podSecurityContext | nindent 8 }}
-      containerSecurityContext:
-        {{- toYaml .Values.mongodb.containerSecurityContext | nindent 8 }}
+      {{- include "dremio.mongodb.podSecurityContext" $ | nindent 6 }}
+      {{- include "dremio.mongodb.containerSecurityContext" $ | nindent 6 }}
       volumeSpec:
         persistentVolumeClaim:
           {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
@@ -118,6 +117,7 @@ spec:
         imagePullPolicy: {{ $.Values.mongodb.metrics.image.pullPolicy }}
         resources:
           {{- tpl (toYaml .Values.mongodb.metrics.resources) . | nindent 10 }}
+        {{- include "dremio.mongodb.sidecarContainerSecurityContext" $ | nindent 8 }}
         env:
         - name: MONGODB_USERNAME
           valueFrom:
@@ -148,6 +148,5 @@ spec:
       {{- tpl (toYaml .Values.mongodb.backup.configuration) . | nindent 6 }}
     resources:
       {{- tpl (toYaml .Values.mongodb.backup.resources) . | nindent 6 }}
-    containerSecurityContext:
-      {{- toYaml .Values.mongodb.backup.containerSecurityContext | nindent 6 }}
+    {{- include "dremio.mongodb.backupContainerSecurityContext" $ | nindent 4 }}
   {{- end }}
