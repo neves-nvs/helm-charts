@@ -8,13 +8,13 @@
 commonTags:
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioSearchTag: &dremioSearchTag "dremio-release-releases-26.0.0-194"
+  dremioSearchTag: &dremioSearchTag "dremio-release-releases-26.1.0-88"
   # you can set to "latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
   dremioCatalogTag: &dremioCatalogTag "latest"
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioTag: &dremioTag "dremio-release-releases-26.0.0-194"
+  dremioTag: &dremioTag "dremio-release-releases-26.1.0-88"
 
 # Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
 devMode: true
@@ -30,8 +30,6 @@ utils:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-utils
     tag: *dremioTag
     pullPolicy: IfNotPresent
-
-
 # To use custom images or local ones in minikube:
 #   - Set up environment for using minikube docker daemon:
 #     eval $(minikube docker-env)
@@ -42,9 +40,12 @@ utils:
 #     docker pull us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee:dremio-release-releases-26.0.0-194
 #   Now, the image is available for use in minikube.
 dremio:
+  # Alternatively just add --set dremio.license=<license> to the helm command:
+  # helm install dremio ... --set dremio.license=<license>
+  license: "<obtain your license here: https://jenkins.drem.io/job/licenses/>"
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
-    tag: dremio-release-releases-26.0.0-194
+    tag: *dremioTag
     pullPolicy: IfNotPresent
 
 coordinator:
@@ -71,9 +72,7 @@ engine:
   operator:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-engine-operator
-      #for recent master ones manually check, since old ones are autodeleted
-      #https://console.cloud.google.com/artifacts/docker/dremio-1093/us-west1/dremio/dremio-ee-engine-operator?project=dremio-1093
-      tag: dremio-release-master-12791
+      tag: *dremioTag
   options:
     sizes:
       - name: 2XSmall
@@ -101,12 +100,8 @@ zookeeper:
 
 distStorage:
   type: "gcp"
-  # Run with this command:
-  #   helm install dremio \
-  #     -n dremio \
-  #     -f values.yaml \
-  #     -f ../../../test/helm/dremio/values-minikube.yaml \
-  #     --set distStorage.gcp.bucketName=<bucket-name> .
+  # Alternatively just add --set distStorage.gcp.bucketName=<your-bucket-name> to the helm command:
+  # helm install dremio ... --set distStorage.gcp.bucketName=<your-bucket-name>
   gcp:
     bucketName: "<your-bucket-name>"
 
@@ -163,15 +158,14 @@ opensearchOperator:
 opensearch:
   enabled: true
 
-  image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
-    tag: dremio-release-master-12791
-
   preInstallJob:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-init
-      tag: dremio-release-master-12791
+      tag: *dremioSearchTag
 
+  image:
+    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-search-opensearch
+    tag: *dremioSearchTag
   enableHttpBasicAuth: true
   opensearchJavaOpts: "-Xms2048m -Xmx2048m"
   resources:
@@ -185,7 +179,7 @@ opensearch:
 catalog:
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server
-    tag: latest
+    tag: *dremioCatalogTag
   resources:
     requests:
       cpu: "0.5"
@@ -197,7 +191,7 @@ catalog:
     enabled: true
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server-external
-      tag: latest
+      tag: *dremioCatalogTag
     replicas: 1
     serviceType: ClusterIP
 
@@ -206,7 +200,7 @@ catalogservices:
   #logLevel: INFO
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-services-server
-    tag: latest
+    tag: *dremioCatalogTag
   resources:
     requests:
       cpu: "0.5"

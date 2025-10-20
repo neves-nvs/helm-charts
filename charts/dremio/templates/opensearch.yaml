@@ -130,6 +130,8 @@ spec:
                 path: generate_tls_cert.sh
         - name: workdir
           emptyDir: {}
+      securityContext:
+        {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: config-generator
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -206,6 +208,8 @@ spec:
           emptyDir: {}
         - name: config-volume
           emptyDir: {}
+      securityContext:
+        {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       initContainers:
         - name: keystore-creator
           image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
@@ -225,6 +229,8 @@ spec:
                 /usr/share/opensearch/bin/opensearch-keystore create
               fi
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
       containers:
         - name: keystore-to-configmap
           image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
@@ -247,6 +253,8 @@ spec:
               echo "Creating Secret"
               kubectl create secret generic opensearch-keystore-secret -n {{ .Release.Namespace }} --from-file=/tmp/keystore/opensearch.keystore
               echo "Secret created successfully"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
       restartPolicy: OnFailure
 {{- end }}
 ---
@@ -269,6 +277,8 @@ spec:
       serviceAccountName: dremio-opensearch-aux
       {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.oidcProxy.tolerations" $ | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
       - name: apply-delay
         image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -308,6 +318,8 @@ spec:
         - name: admin-certs
           mountPath: /tls
           readOnly: true
+        securityContext:
+          {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
       volumes:
       - name: admin-certs
         secret:
@@ -406,6 +418,8 @@ spec:
       {{- include "dremio.opensearch.oidcProxy.priorityClassName" $ | nindent 6 }}
       {{- include "dremio.opensearch.oidcProxy.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.oidcProxy.tolerations" $ | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: oidc-proxy
           image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -570,9 +584,15 @@ spec:
       #   https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#dynamic-cluster-level-index-settings
       action.auto_create_index: "security-auditlog-*"
 
+      # Disable creation of top queries indices.
+      search.insights.top_queries.latency.enabled: "false"
+      search.insights.top_queries.cpu.enabled: "false"
+      search.insights.top_queries.memory.enabled: "false"
+
       ######## Start OpenSearch Security Configuration ########
       # Enables watching changes to TLS cert files and reloading of them.
       plugins.security.ssl.certificates_hot_reload.enabled: "true"
+      plugins.security.audit.type: "noop"
       ######## End OpenSearch Security Configuration ########
 
   nodePools:
@@ -625,6 +645,8 @@ spec:
       {{- include "dremio.opensearch.preInstallJob.tolerations" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 6 }}
       {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: delete-opensearchcluster
           image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
@@ -657,5 +679,7 @@ spec:
                 kubectl patch opensearchcluster.opensearch.dremio.io $OBJECT -n {{ .Release.Namespace }} --type=json -p='[{"op": "remove", "path": "/metadata/finalizers"}]'
               done
               echo "delete opensearch cluster completed"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
 # End of opensearch.enabled if.
 {{- end }}
