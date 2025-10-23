@@ -6,7 +6,7 @@ dependencies:
   repository: https://nats-io.github.io/k8s/helm/charts/
   version: 1.3.1
 - name: dremio-opensearch-operator-helm
-  repository: oci://quay.io/dremio
-  version: 2.7.0-dremio-20250401092400-0f5e57b
-digest: sha256:cb9ad10bcc5ca5efb7373ecd1d8752445eacfd47dcbd73ca49a416a40022b011
-generated: "2025-09-29T15:55:01.837383+02:00"
+  repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio
+  version: 2.8.0-dremio-20251021174340-69b4c74
+digest: sha256:431af897d285e966daa7d415e38b8f43697a02ee205a5b945beeffcb0ea12bf1
+generated: "2025-10-21T11:58:08.579707573-06:00"
