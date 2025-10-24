@@ -8,13 +8,13 @@
 commonTags:
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioSearchTag: &dremioSearchTag "dremio-release-master-13828"
+  dremioSearchTag: &dremioSearchTag "dremio-release-master-13617"
   # you can set to "latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
   dremioCatalogTag: &dremioCatalogTag "latest"
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioTag: &dremioTag "dremio-release-master-13828"
+  dremioTag: &dremioTag "dremio-release-master-13617"
 
 # Flag to enable/disable dev mode. In dev mode, some sanity checks are disabled.
 devMode: true
@@ -105,7 +105,7 @@ opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: 2.8.0-dremio-20251021174340-69b4c74
+      tag: 2.7.0-dremio-20250924151814-aa53c11
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod

@@ -28,6 +28,6 @@ dependencies:
 
   - condition: opensearch.enabled
     name: dremio-opensearch-operator-helm
-    version: 2.8.0-dremio-20251021174340-69b4c74
+    version: 2.7.0-dremio-20250401092400-0f5e57b
     repository: oci://quay.io/dremio
     alias: opensearchOperator
