@@ -16,8 +16,8 @@
 # To add new dependencies, simply add new key-value pairs here
 declare -A DEPENDENCY_UPDATES=(
     ["dremio-mongodb-operator-helm"]="oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm"
-    ["dremio-opensearch-operator-helm"]="oci://us-west1-docker.pkg.dev/dremio-1093/dremio"
     # Add more dependencies here as needed:
+    # ["dremio-opensearch-operator-helm"]="oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator-helm"
     # ["another-dependency"]="oci://new-repository-url"
 )
 
