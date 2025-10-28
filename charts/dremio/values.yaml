@@ -603,6 +603,7 @@ opensearchOperator:
     annotations: {}
   kubeRbacProxy:
     enable: false
+  installCRDs: false
 
 opensearch:
   enabled: true
