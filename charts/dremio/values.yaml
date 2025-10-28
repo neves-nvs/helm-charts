@@ -485,7 +485,7 @@ mongodb:
 mongodbOperator:
   image:
     repository: quay.io/dremio/dremio-mongodb-operator
-    tag: 1.20.1-dremio-20250903185516-13d2ecb3
+    tag: 1.21.0-dremio-20251022183547-7720117d
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
     runAsNonRoot: true
@@ -523,15 +523,14 @@ opensearchOperator:
   manager:
     image:
       repository: quay.io/dremio/dremio-opensearch-operator
-      tag: "2.7.0-dremio-20250924151814-aa53c11"
+      tag: "2.8.0-dremio-20251025004440-1f5a2bd"
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
     annotations: {}
   kubeRbacProxy:
-    image:
-      repository: "quay.io/dremio/kubebuilder/kube-rbac-proxy"
-      tag: "v0.15.0"
+    enable: false
+  installCRDs: false
 
 opensearch:
   enabled: true
