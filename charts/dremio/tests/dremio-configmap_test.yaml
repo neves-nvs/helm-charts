@@ -10,6 +10,10 @@ set:
     type: gcp
     gcp:
       bucketName: test
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
 tests:
   - it: "trustStore should be disabled by default"
     documentSelector:

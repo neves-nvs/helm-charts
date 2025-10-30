@@ -98,7 +98,7 @@ pipeline {
                         sh '''
                             echo "Running helm lint..."
                             export PATH=$HOME/bin:$PATH
-                            helm lint . --strict --set distStorage.type=aws --set distStorage.aws.bucketName='test'
+                            helm lint . --strict --set distStorage.type=aws --set distStorage.aws.bucketName='test' --set distStorage.aws.region='test'
                         '''
                     }
                 }

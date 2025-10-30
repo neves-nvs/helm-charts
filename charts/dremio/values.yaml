@@ -319,16 +319,21 @@ distStorage:
     bucketName: ""
     path: "/"
     authentication: "auto"
+    credentials: {}
   aws:
     bucketName: ""
     path: "/"
+    region: ""
+    endpoint: ""
+    tls: true
     authentication: "metadata"
-
+    credentials: {}
   azureStorage:
     accountName: ""
     authentication: "accessKey"
     filesystem: ""
     path: "/"
+    credentials: {}
 
 initResources:
   requests:
@@ -500,12 +505,10 @@ mongodb:
     accessModes:
     - ReadWriteOnce
   backup:
-    enabled: false
+    enabled: true
     image:
       repository: quay.io/dremio/percona/percona-backup-mongodb
       tag: 2.11.0
-    serviceAccount: dremio-mongodb
-    serviceAccountAnnotations: {}
     resources:
       requests:
         cpu: 300m
@@ -513,40 +516,16 @@ mongodb:
       limits:
         cpu: 300m
         memory: 1Gi
+    containerSecurityContext: {}
     configuration: {}
-    # https://docs.percona.com/percona-operator-for-mongodb/backups-storage.html
-    storages:
-      dremio-mongodb-backups:
-        type: s3
-        main: true
-        s3:
-          credentialsSecret: dremio-mongodb-backups
-          bucket: dremio-mongodb-backups
-          region: us-west-2
-          prefix: ~
-          endpointUrl: ~
-          forcePathStyle: ~
-          maxUploadParts: ~
-          uploadPartSize: ~
-          storageClass: ~
-          serverSideEncryption: {}
-          retryer: {}
-        azure:
-          credentialsSecret: dremio-mongodb-backups
-          container: dremio-mongodb-backups
-          prefix: ~
-          endpointUrl: ~
-    # https://docs.percona.com/percona-operator-for-mongodb/backups-scheduled.html
-    tasks:
-      - name: dremio-mongodb-backup
-        enabled: true
-        storageName: dremio-mongodb-backups
-        type: physical
-        schedule: "0 0 * * *"
-        keep: 3
-        # https://docs.percona.com/percona-backup-mongodb/usage/compression.html
-        compressionType: gzip
-        compressionLevel: 1
+    storageSecretAnnotations: {}
+    # https://docs.percona.com/percona-operator-for-mongodb/backups.html#backup-types
+    type: physical
+    schedule: "0 0 * * *"
+    keep: 3
+    # https://docs.percona.com/percona-backup-mongodb/usage/compression.html
+    compressionType: gzip
+    compressionLevel: 1
     # https://docs.percona.com/percona-operator-for-mongodb/backups-pitr.html
     pitr:
       enabled: true

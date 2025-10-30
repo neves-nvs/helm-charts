@@ -344,16 +344,93 @@ securityContext:
 {{- end -}}
 
 {{/*
-MongoDB - Backup Container Security Context
+MongoDB - Backup - Container Security Context
   Falls back to global containerSecurityContext.
+Note: backups are done by a sidecar container running PBM.
+They do not use CronJobs anymore, so we don't need to define podSecurityContext for backups.
 */}}
-{{- define "dremio.mongodb.backupContainerSecurityContext" -}}
+{{- define "dremio.mongodb.backup.containerSecurityContext" -}}
 containerSecurityContext:
-{{- if $.Values.mongodb.backupContainerSecurityContext }}
-  {{- toYaml $.Values.mongodb.backupContainerSecurityContext | nindent 2 }}
+{{- if $.Values.mongodb.backup.containerSecurityContext }}
+  {{- toYaml $.Values.mongodb.backup.containerSecurityContext | nindent 2 }}
 {{- else if $.Values.mongodb.containerSecurityContext }}
   {{- toYaml $.Values.mongodb.containerSecurityContext | nindent 2 }}
 {{- else }}
   {{- toYaml $.Values.containerSecurityContext | nindent 2 }}
 {{- end }}
+{{- end -}}
+
+{{/*
+MongoDB - Backup - Storage Logical Name
+*/}}
+{{- define "dremio.mongodb.backup.storage.name" -}}
+{{ .Release.Name }}-catalog-backups
+{{- end }}
+
+{{/*
+MongoDB - Backup - Storage Prefix (path within bucket)
+*/}}
+{{- define "dremio.mongodb.backup.storage.prefix" -}}
+{{- $path := trimSuffix "/" . }}
+{{- $path = printf "%s/catalog-backups" $path }}
+{{- $path = trimPrefix "/" $path }}
+{{- $path }}
+{{- end }}
+
+{{/*
+MongoDB - Backup - Storage Secret Name
+*/}}
+{{- define "dremio.mongodb.backup.storage.secretName" -}}
+{{ .Release.Name }}-mongodb-backup
+{{- end }}
+
+{{/*
+MongoDB - Backup - Storage Secret Availability
+*/}}
+{{- define "dremio.mongodb.backup.storage.secretAvailable" }}
+{{- if or
+  (and (eq .Values.distStorage.type "aws") .Values.distStorage.aws.credentials.accessKey .Values.distStorage.aws.credentials.secret)
+  (and (eq .Values.distStorage.type "gcp") .Values.distStorage.gcp.credentials.clientEmail .Values.distStorage.gcp.credentials.privateKey)
+  (and (eq .Values.distStorage.type "azureStorage") .Values.distStorage.azureStorage.credentials.accessKey)
+}}1{{ end -}}
+{{- end }}
+
+{{/*
+MongoDB - Backup - MonrogDB CRD Storage Configuration
+*/}}
+{{- define "dremio.mongodb.backup.storage" }}
+{{- $distStorageType := $.Values.distStorage.type | default false }}
+{{- $mongoStorageType := "s3" }}
+{{- if eq $.Values.distStorage.type "gcp" }}
+{{- $mongoStorageType = "gcs" }}
+{{- else if eq $.Values.distStorage.type "azureStorage" }}
+{{- $mongoStorageType = "azure" }}
+{{- end }}
+{{- include "dremio.mongodb.backup.storage.name" $ }}:
+  type: {{ $mongoStorageType }}
+  main: true
+  {{- if eq $mongoStorageType "s3" }}
+  s3:
+    bucket: {{ $.Values.distStorage.aws.bucketName | quote }}
+    region: {{ $.Values.distStorage.aws.region | quote }}
+    {{- if $.Values.distStorage.aws.endpoint }}
+    endpointUrl: {{ $.Values.distStorage.aws.endpoint | quote }}
+    {{- end }}
+    {{- if not $.Values.distStorage.aws.tls }}
+    insecureSkipTLSVerify: true
+    {{- end }}
+    prefix: {{ include "dremio.mongodb.backup.storage.prefix" $.Values.distStorage.aws.path | quote }}
+  {{- else if eq $mongoStorageType "gcs" }}
+  gcs:
+    bucket: {{ $.Values.distStorage.gcp.bucketName | quote }}
+    prefix: {{ include "dremio.mongodb.backup.storage.prefix" $.Values.distStorage.gcp.path | quote }}
+  {{- else if eq $mongoStorageType "azure" }}
+  azure:
+    container: {{ $.Values.distStorage.azureStorage.filesystem | quote }}
+    prefix: {{ include "dremio.mongodb.backup.storage.prefix" $.Values.distStorage.azureStorage.path | quote }}
+  {{- end }}
+  {{- $secretAvailable := include "dremio.mongodb.backup.storage.secretAvailable" . }}
+  {{- if $secretAvailable }}
+    credentialsSecret: {{ include "dremio.mongodb.backup.storage.secretName" $ }}
+  {{- end }}
 {{- end -}}

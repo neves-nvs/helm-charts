@@ -13,19 +13,6 @@ metadata:
   {{- end }}
 {{- include "dremio.imagePullSecrets" $ }}
 ---
-{{- if and .Values.mongodb.backup.enabled (ne .Values.mongodb.backup.serviceAccount .Values.mongodb.serviceAccount) }}
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: {{ .Values.mongodb.backup.serviceAccount }}
-  namespace: {{ .Release.Namespace }}
-  {{- with .Values.mongodb.backup.serviceAccountAnnotations }}
-  annotations:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-{{- include "dremio.imagePullSecrets" $ }}
-{{- end }}
----
 {{- if not ( lookup "v1" "Secret" .Release.Namespace ( include "dremio.mongodb.userSecret" . ) ) }}
 apiVersion: v1
 kind: Secret
@@ -137,16 +124,22 @@ spec:
   backup:
     enabled: true
     image: {{ .Values.mongodb.backup.image.repository }}:{{ .Values.mongodb.backup.image.tag }}
-    serviceAccountName: {{ .Values.mongodb.backup.serviceAccount }}
     storages:
-      {{- tpl (toYaml .Values.mongodb.backup.storages) . | nindent 6 }}
+      {{- include "dremio.mongodb.backup.storage" . | nindent 6 }}
     tasks:
-      {{- tpl (toYaml .Values.mongodb.backup.tasks) . | nindent 6 }}
+      - name: {{ include "dremio.mongodb.backup.storage.name" $ }}
+        enabled: true
+        storageName: {{ include "dremio.mongodb.backup.storage.name" $ }}
+        type: {{ .Values.mongodb.backup.type }}
+        schedule: {{ .Values.mongodb.backup.schedule | quote }}
+        keep: {{ .Values.mongodb.backup.keep }}
+        compressionType: {{ .Values.mongodb.backup.compressionType | quote }}
+        compressionLevel: {{ .Values.mongodb.backup.compressionLevel }}
     pitr:
       {{- tpl (toYaml .Values.mongodb.backup.pitr) . | nindent 6 }}
     configuration:
       {{- tpl (toYaml .Values.mongodb.backup.configuration) . | nindent 6 }}
     resources:
       {{- tpl (toYaml .Values.mongodb.backup.resources) . | nindent 6 }}
-    {{- include "dremio.mongodb.backupContainerSecurityContext" $ | nindent 4 }}
+    {{- include "dremio.mongodb.backup.containerSecurityContext" $ | nindent 4 }}
   {{- end }}

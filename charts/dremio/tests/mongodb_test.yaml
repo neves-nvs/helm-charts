@@ -16,9 +16,8 @@ tests:
   - it: should create custom service account
     set:
       mongodb.serviceAccount: custom-service-account
-      mongodb.backup.enabled: true
     asserts:
-      - hasDocuments: { count: 4 }
+      - hasDocuments: { count: 3 }
       - equal: { path: kind, value: ServiceAccount }
         documentIndex: 0
       - equal: { path: metadata.name, value: custom-service-account }
@@ -123,7 +122,7 @@ tests:
     set:
       mongodb.serviceAccount: my-service-account
       mongodb.backup.enabled: true
-    documentIndex: 3
+    documentIndex: 2
     asserts:
       - equal: { path: "spec.replsets[0].serviceAccountName", value: "my-service-account" }
 
@@ -468,58 +467,6 @@ tests:
       mongodb.backup.enabled: true
     documentIndex: 2
     asserts: [ { exists: { path: spec.backup } }, { equal: { path: spec.backup.enabled, value: true } } ]
-  - it: should not create backup service account when backup is disabled
-    set:
-      mongodb.backup.enabled: false
-    asserts:
-      - hasDocuments: { count: 3 }
-  - it: should not create backup service account when using same service account as mongodb
-    set:
-      mongodb.backup.enabled: true
-      mongodb.serviceAccount: dremio-mongodb
-      mongodb.backup.serviceAccount: dremio-mongodb
-    asserts:
-      - hasDocuments: { count: 3 }
-  - it: should create backup service account when using different service account
-    set:
-      mongodb.backup.enabled: true
-      mongodb.serviceAccount: dremio-mongodb
-      mongodb.backup.serviceAccount: dremio-mongodb-backup
-    asserts:
-      - hasDocuments: { count: 4 }
-      - equal: { path: kind, value: ServiceAccount }
-        documentIndex: 1
-      - equal: { path: metadata.name, value: dremio-mongodb-backup }
-        documentIndex: 1
-  - it: should include backup service account annotations when configured
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.serviceAccount: dremio-mongodb-backup
-      mongodb.backup.serviceAccountAnnotations:
-        eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/backup-role"
-        example.com/backup-annotation: "backup-value"
-    asserts:
-      - hasDocuments: { count: 4 }
-      - equal:
-          path: metadata.annotations["eks.amazonaws.com/role-arn"]
-          value: "arn:aws:iam::123456789012:role/backup-role"
-        documentIndex: 1
-      - equal:
-          path: metadata.annotations["example.com/backup-annotation"]
-          value: "backup-value"
-        documentIndex: 1
-  - it: should include backup service account imagePullSecrets
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.serviceAccount: dremio-mongodb-backup
-      imagePullSecrets:
-        - test-secret
-    asserts:
-      - hasDocuments: { count: 4 }
-      - equal:
-          path: imagePullSecrets[0].name
-          value: test-secret
-        documentIndex: 1
   - it: should set backup image
     set:
       mongodb.backup.enabled: true
@@ -531,15 +478,6 @@ tests:
       - equal:
           path: spec.backup.image
           value: custom-backup-repo:custom-tag
-  - it: should set backup service account name
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.serviceAccount: custom-backup-service-account
-    documentIndex: 3
-    asserts:
-      - equal:
-          path: spec.backup.serviceAccountName
-          value: custom-backup-service-account
   - it: should set backup resources
     set:
       mongodb.backup.enabled: true
@@ -564,7 +502,7 @@ tests:
   - it: should set backup container security context
     set:
       mongodb.backup.enabled: true
-      mongodb.backupContainerSecurityContext:
+      mongodb.backup.containerSecurityContext:
         allowPrivilegeEscalation: true
         privileged: true
         readOnlyRootFilesystem: true
@@ -576,147 +514,6 @@ tests:
             allowPrivilegeEscalation: true
             privileged: true
             readOnlyRootFilesystem: true
-  - it: should set S3 backup storage configuration
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.storages:
-        dremio-mongodb-backups:
-          type: s3
-          main: true
-          s3:
-            bucket: my-backup-bucket
-            prefix: mongodb-backups
-            region: us-west-2
-            endpointUrl: https://s3.us-west-2.amazonaws.com
-            credentialsSecret: s3-credentials
-            forcePathStyle: true
-            maxUploadParts: 1000
-            uploadPartSize: 10485760
-            storageClass: STANDARD
-            serverSideEncryption:
-              sseAlgorithm: AES256
-            retryer:
-              numMaxRetries: 3
-    documentIndex: 2
-    asserts:
-      - isSubset:
-          path: spec.backup.storages.dremio-mongodb-backups
-          content:
-            type: s3
-            main: true
-          s3:
-            bucket: my-backup-bucket
-            prefix: mongodb-backups
-            region: us-west-2
-            endpointUrl: https://s3.us-west-2.amazonaws.com
-            credentialsSecret: s3-credentials
-            forcePathStyle: true
-            maxUploadParts: 1000
-            uploadPartSize: 10485760
-            storageClass: STANDARD
-            serverSideEncryption:
-              sseAlgorithm: AES256
-            retryer:
-              numMaxRetries: 3
-  - it: should set Azure backup storage configuration
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.storages:
-        dremio-mongodb-backups:
-          type: azure
-          main: true
-          azure:
-            container: mongodb-backups
-            prefix: backups
-            endpointUrl: https://myaccount.blob.core.windows.net
-            credentialsSecret: azure-credentials
-    documentIndex: 2
-    asserts:
-      - isSubset:
-          path: spec.backup.storages.dremio-mongodb-backups
-          content:
-            type: azure
-            main: true
-            azure:
-              container: mongodb-backups
-              prefix: backups
-              endpointUrl: https://myaccount.blob.core.windows.net
-              credentialsSecret: azure-credentials
-  - it: should set default backup task configuration
-    set:
-      mongodb.backup.enabled: true
-    documentIndex: 2
-    asserts:
-      - lengthEqual:
-          path: spec.backup.tasks
-          count: 1
-      - isSubset:
-          path: spec.backup.tasks[0]
-          content:
-            name: dremio-mongodb-backup
-            enabled: true
-            storageName: dremio-mongodb-backups
-            type: physical
-            schedule: "0 0 * * *"
-            keep: 3
-            compressionType: gzip
-            compressionLevel: 1
-  - it: should set custom backup task configuration
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.tasks:
-        - name: daily-backup
-          enabled: true
-          storageName: s3-storage
-          type: logical
-          schedule: "0 2 * * *"
-          keep: 7
-          compressionType: lz4
-          compressionLevel: 9
-        - name: weekly-backup
-          enabled: false
-          storageName: azure-storage
-          type: physical
-          schedule: "0 0 * * 0"
-          keep: 4
-          compressionType: snappy
-          compressionLevel: 1
-    documentIndex: 2
-    asserts:
-      - lengthEqual:
-          path: spec.backup.tasks
-          count: 2
-      - isSubset:
-          path: spec.backup.tasks[0]
-          content:
-            name: daily-backup
-            enabled: true
-            storageName: s3-storage
-            type: logical
-            schedule: "0 2 * * *"
-            keep: 7
-            compressionType: lz4
-            compressionLevel: 9
-      - isSubset:
-          path: spec.backup.tasks[1]
-          content:
-            name: weekly-backup
-            enabled: false
-            storageName: azure-storage
-            type: physical
-            schedule: "0 0 * * 0"
-            keep: 4
-            compressionType: snappy
-            compressionLevel: 1
-  - it: should set empty backup task configuration
-    set:
-      mongodb.backup.enabled: true
-      mongodb.backup.tasks: []
-    documentIndex: 2
-    asserts:
-      - lengthEqual:
-          path: spec.backup.tasks
-          count: 0
   - it: should set default PITR configuration
     set:
       mongodb.backup.enabled: true
@@ -778,3 +575,276 @@ tests:
             restoreOptions:
               batchSize: 500
               numInsertionWorkers: 10
+
+  # Prefix Tests
+  - it: should configure prefix correctly when path is root
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.backup.storages.my-release-catalog-backups.s3.prefix
+          value: catalog-backups
+
+  - it: should configure prefix correctly when path is not root
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: dremio/data
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.backup.storages.my-release-catalog-backups.s3.prefix
+          value: dremio/data/catalog-backups
+
+  - it: should configure prefix correctly when path has leading and trailing slash
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.backup.storages.my-release-catalog-backups.s3.prefix
+          value: dremio/data/catalog-backups
+
+  # Backup Storage Tests
+  - it: should configure S3 backup storage with AWS metadata authentication (no secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data
+          authentication: metadata
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3 backup storage with AWS podIdentity authentication (no secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data
+          authentication: podIdentity
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3 backup storage with AWS accessKeySecret authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data
+          authentication: accessKeySecret
+          credentials:
+            accessKey: test-access-key
+            secret: test-secret
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup
+
+  - it: should configure S3 backup storage with AWS awsProfile authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data
+          authentication: awsProfile
+          credentials:
+            accessKey: test-access-key
+            secret: test-secret
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup
+
+  - it: should configure S3-compatible backup storage
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          endpoint: https://example.com
+          tls: false
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                endpointUrl: https://example.com
+                insecureSkipTLSVerify: true
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure GCS backup storage with auto authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: gcp
+        gcp:
+          bucketName: my-gcs-bucket
+          path: /dremio/data
+          authentication: auto
+          credentials:
+            clientEmail: test@example.com
+            privateKey: test-private-key
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: gcs
+              main: true
+              gcs:
+                bucket: my-gcs-bucket
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup
+
+  - it: should configure GCS backup storage with serviceAccountKeys authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: gcp
+        gcp:
+          bucketName: my-gcs-bucket
+          path: /dremio/data
+          authentication: serviceAccountKeys
+          credentials:
+            clientEmail: test@example.com
+            privateKey: test-private-key
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: gcs
+              main: true
+              gcs:
+                bucket: my-gcs-bucket
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup
+
+  - it: should configure Azure backup storage with accessKey authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: azureStorage
+        azureStorage:
+          accountName: mystorageaccount
+          filesystem: my-container
+          path: /dremio/data
+          authentication: accessKey
+          credentials:
+            accessKey: test-access-key
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: azure
+              main: true
+              azure:
+                container: my-container
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup
+
+  - it: should configure Azure backup storage with entraID authentication (with secret)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: azureStorage
+        azureStorage:
+          accountName: mystorageaccount
+          filesystem: my-container
+          path: /dremio/data
+          authentication: entraID
+          credentials:
+            accessKey: test-access-key
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: azure
+              main: true
+              azure:
+                container: my-container
+                prefix: dremio/data/catalog-backups
+                credentialsSecret: my-release-mongodb-backup

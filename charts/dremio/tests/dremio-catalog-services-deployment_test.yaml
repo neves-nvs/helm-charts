@@ -13,11 +13,18 @@ set:
     type: gcp
     gcp:
       bucketName: test-bucket
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
 tests:
   - it: catalogservices.podAnnotations should append pod annotations
     set:
       podAnnotations:
         root: test
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         podAnnotations:
           catalogservices: test
@@ -29,6 +36,9 @@ tests:
     set:
       podAnnotations:
         root: test
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.metadata.annotations.root
@@ -42,6 +52,9 @@ tests:
       catalogservices:
         nodeSelector:
           catalogservicesSelector: catalogservicesSelector
+      mongodb:
+        backup:
+          enabled: false
       nodeSelector:
         testSelector: testSelector
     asserts:
@@ -53,6 +66,9 @@ tests:
     set:
       nodeSelector:
         testSelector: testSelector
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.spec.nodeSelector
@@ -61,6 +77,9 @@ tests:
   - it: catalogservices.tolerations should apply tolerations
     set:
       tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         tolerations: [{key: "catalogservices", operator: "Equal", value: "value1", effect: "NoSchedule" }]
     asserts:
@@ -70,6 +89,9 @@ tests:
   - it: tolerations should be applied when set at root level
     set:
       tolerations: [{key: "root", operator: "Equal", value: "value1", effect: "NoSchedule" }]
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.spec.tolerations
@@ -82,6 +104,9 @@ tests:
     set:
       annotations:
         rootAnnotation: test
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         annotations:
           catalogservicesAnnotation: test
@@ -94,6 +119,9 @@ tests:
     set:
       annotations:
         rootAnnotation: test
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: metadata.annotations
@@ -103,6 +131,9 @@ tests:
     set:
       podLabels:
         root: test
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         podLabels:
           catalogservices: test
@@ -114,6 +145,9 @@ tests:
     set:
       podLabels:
         root: test
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.metadata.labels.root
@@ -157,6 +191,9 @@ tests:
           repository: custom-catalog-repo
           tag: custom-tag
           pullPolicy: Always
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].name
@@ -201,6 +238,9 @@ tests:
           - name: extra-volume
             mountPath: /extra
             readOnly: false
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.containers[0].volumeMounts
@@ -219,6 +259,9 @@ tests:
         extraEnvs:
           - name: foo
             value: bar
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -233,6 +276,9 @@ tests:
           - name: extra-init-container
             image: extra-init-container-image
             command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.initContainers
@@ -246,6 +292,9 @@ tests:
         - name: extra-init-container
           image: extra-init-container-image
           command: ["sh", "-c", "echo 'Hello {{ .Release.Name }}'"]
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.initContainers
@@ -259,6 +308,9 @@ tests:
         - name: extra-init-container-root
           image: extra-init-container-image-root
           command: [ "sh", "-c", "echo 'Hello {{ .Release.Name }}' from root" ]
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         extraInitContainers:
           - name: extra-init-container-catalog
@@ -284,6 +336,9 @@ tests:
         extraStartParams: >-
           -Dtest.release={{ .Release.Name }}
           -Dtest.namespace={{ .Release.Namespace }}
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -295,6 +350,9 @@ tests:
       extraStartParams: >-
         -Dtest.release={{ .Release.Name }}
         -Dtest.namespace={{ .Release.Namespace }}
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -306,6 +364,9 @@ tests:
       extraStartParams: >-
         -Dtest.release={{ .Release.Name }}
         -Dtest.namespace={{ .Release.Namespace }}
+      mongodb:
+        backup:
+          enabled: false
       catalogservices:
         extraStartParams: >-
           -Dtest.catalog.release={{ .Release.Name }}
@@ -331,6 +392,9 @@ tests:
     set:
       catalogservices:
         priorityClassName: catalog-services-priority
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - equal:
           path: spec.template.spec.priorityClassName
@@ -339,6 +403,9 @@ tests:
     set:
       catalogservices:
         priorityClassName: ""
+      mongodb:
+        backup:
+          enabled: false
     asserts:
       - notExists:
           path: spec.template.spec.priorityClassName
