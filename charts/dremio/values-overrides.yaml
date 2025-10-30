@@ -27,11 +27,23 @@ dremio:
   #      <!-- custom logback.xml content -->
   #    </configuration>
 
-  # configBinaries: Use this to provide binary configuration files (encoded as base64)
-  # These files will also be mounted in /opt/dremio/conf/
+  # configBinaries: Use this to provide binary configuration files (must be base64-encoded)
+  # These files will be mounted in /opt/dremio/conf/
+  # Note: The template expects base64-encoded content. Kubernetes will automatically decode
+  # the base64 content when mounting the ConfigMap.
   # Example:
   #configBinaries:
-  #  custom-truststore.jks: "base64EncodedBinaryContent"
+  #  custom-binary.conf: "base64EncodedBinaryContent"
+
+  # advancedConfigs: Advanced configuration options for Dremio
+  #advancedConfigs:
+  #  # TrustStore configuration for Java SSL/TLS trust management
+  #  trustStore:
+  #    enabled: false
+  #    password: "changeit"
+  #    # Base64-encoded truststore file (JKS, PKCS12, etc.)
+  #    # To encode: cat truststore.jks | base64
+  #    binaryData: "/u3+7QAAAAIAAAABAAAAAQAKbXlrZXlzdG9yZQ..."
 
   # dremioConfExtraOptions: Use this to add settings in dremio.conf
   # Example:
