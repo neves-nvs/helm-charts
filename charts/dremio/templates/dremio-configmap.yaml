@@ -27,7 +27,7 @@ data:
     {{- /* trap the return value https://helm.sh/docs/chart_template_guide/function_list/#set */ -}}
     {{- $_ := set $mergedConfig "sso.json" (((($.Values.coordinator).web).auth).ssoFile) }}
   {{- end }}
-  
+
   {{- /* Output merged config, checking for conflicts with configBinaries */ -}}
   {{- range $key, $val := $mergedConfig }}
     {{- if hasKey $.Values.dremio.configBinaries $key }}
@@ -37,16 +37,29 @@ data:
 {{ $val | indent 4 }}
     {{- end }}
   {{- end }}
-  
-  {{- /* Add binary config files with base64 encoding */ -}}
-  {{- if (($.Values.dremio).configBinaries) }}
-    {{- range $key, $val := .Values.dremio.configBinaries }}
-      {{- if eq $key "sso.json" }}
-        {{- fail "sso.json found in dremio.configBinaries. This will conflict with coordinator.web.auth.ssoFile setting." }}
-      {{- end }}
-  {{ $key }}: {{ $val | b64enc }}
-    {{- end }}
+{{- /* Add binary config files (user provides base64-encoded content) */ -}}
+{{- $configBinaries := $.Values.dremio.configBinaries | default dict -}}
+
+{{- /* Add truststore from advancedConfigs if enabled */ -}}
+{{- if (($.Values.dremio.advancedConfigs).trustStore).enabled }}
+  {{- $trustStoreData := (($.Values.dremio.advancedConfigs).trustStore).binaryData -}}
+  {{- if hasKey $configBinaries "truststore.jks" }}
+    {{- fail "Conflict detected: truststore.jks already exists in dremio.configBinaries" }}
   {{- end }}
+  {{- /* Add truststore to configBinaries */ -}}
+  {{- $_ := set $configBinaries "truststore.jks" $trustStoreData }}
+{{- end }}
+
+{{- /* Output binary config files in binaryData section */ -}}
+{{- if $configBinaries }}
+binaryData:
+  {{- range $key, $val := $configBinaries }}
+    {{- if eq $key "sso.json" }}
+      {{- fail "sso.json found in dremio.configBinaries. This will conflict with coordinator.web.auth.ssoFile setting." }}
+    {{- end }}
+  {{ $key }}: {{ $val }}
+  {{- end }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -86,8 +99,11 @@ data:
 {{- end }}
 {{- $mergedConfig := $temp }}
 {{- $_ := mergeOverwrite $mergedConfig (($.Values.dremio).configFiles) }}
-{{- range $key, $val := (($.Values.dremio).configBinaries) }}
-{{- $_ := set $mergedConfig $key (b64enc $val $) }}
+{{- /* Prepare binary configs (including truststore if enabled) */ -}}
+{{- $engineConfigBinaries := $.Values.dremio.configBinaries | default dict -}}
+{{- if (($.Values.dremio.advancedConfigs).trustStore).enabled }}
+  {{- $trustStoreData := (($.Values.dremio.advancedConfigs).trustStore).binaryData -}}
+  {{- $_ := set $engineConfigBinaries "truststore.jks" $trustStoreData }}
 {{- end }}
 apiVersion: v1
 kind: ConfigMap
@@ -98,6 +114,12 @@ data:
   {{ $key }}: |
 {{ $val | indent 4 }}
   {{- end }}
+{{- if $engineConfigBinaries }}
+binaryData:
+  {{- range $key, $val := $engineConfigBinaries }}
+  {{ $key }}: {{ $val }}
+  {{- end }}
+{{- end }}
 ---
 {{- $_ := mustMergeOverwrite $.Values $originalValues -}}
 {{- end -}}

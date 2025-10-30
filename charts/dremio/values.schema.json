@@ -30,7 +30,19 @@
               }
             },
             "dremioConfExtraOptions": { "type": "object" },
-            "advancedConfigs": { "type": "object" },
+            "advancedConfigs": {
+              "type": "object",
+              "properties": {
+                "trustStore": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": { "type": "boolean" },
+                    "password": { "type": "string" },
+                    "binaryData": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            },
             "hive2ConfigFiles": { "type": "object" },
             "hive3ConfigFiles": { "type": "object" },
             "configFiles": { "type": "object" },
@@ -1126,6 +1138,40 @@
           },
           "uniqueItems": true,
           "description": "Array of image pull secret names. Must be defined at root level only."
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dremio": {
+            "properties": {
+              "advancedConfigs": {
+                "properties": {
+                  "trustStore": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dremio": {
+            "properties": {
+              "advancedConfigs": {
+                "properties": {
+                  "trustStore": {
+                    "required": ["password", "binaryData"]
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
