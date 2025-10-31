@@ -11,6 +11,10 @@ set:
     type: gcp
     gcp:
       bucketName: test-bucket
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
 tests:
   - it: should use default init container image
     template: dremio-master.yaml

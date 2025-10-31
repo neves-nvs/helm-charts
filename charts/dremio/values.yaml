@@ -309,16 +309,21 @@ distStorage:
     bucketName: ""
     path: "/"
     authentication: "auto"
+    credentials: {}
   aws:
     bucketName: ""
     path: "/"
+    region: ""
+    endpoint: ""
+    tls: true
     authentication: "metadata"
-
+    credentials: {}
   azureStorage:
     accountName: ""
     authentication: "accessKey"
     filesystem: ""
     path: "/"
+    credentials: {}
 
 initResources:
   requests:
@@ -481,6 +486,35 @@ mongodb:
         storage: 512Gi
     accessModes:
     - ReadWriteOnce
+  backup:
+    enabled: true
+    image:
+      repository: quay.io/dremio/percona/percona-backup-mongodb
+      tag: 2.11.0
+    resources:
+      requests:
+        cpu: 300m
+        memory: 1Gi
+      limits:
+        cpu: 300m
+        memory: 1Gi
+    containerSecurityContext: {}
+    configuration: {}
+    storageSecretAnnotations: {}
+    # https://docs.percona.com/percona-operator-for-mongodb/backups.html#backup-types
+    type: physical
+    schedule: "0 0 * * *"
+    keep: 3
+    # https://docs.percona.com/percona-backup-mongodb/usage/compression.html
+    compressionType: gzip
+    compressionLevel: 1
+    # https://docs.percona.com/percona-operator-for-mongodb/backups-pitr.html
+    pitr:
+      enabled: true
+      oplogSpanMin: 10
+      oplogOnly: false
+      compressionType: gzip
+      compressionLevel: 1
 
 mongodbOperator:
   image:

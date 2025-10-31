@@ -164,7 +164,7 @@ distStorage:
     #  </property>
 
   # AWS S3
-  # For more details of S3 configuration, see https://docs.dremio.com/deployment/dist-store-config.html#amazon-s3
+  # For more details of S3 configuration, see https://docs.dremio.com/current/deploy-dremio/configuring-kubernetes/#configuring-the-distributed-storage
   #
   # bucketName: The name of the S3 bucket for distributed storage.
   # path: The path, relative to the bucket, to create Dremio's directories.
@@ -179,6 +179,15 @@ distStorage:
   aws:
     bucketName: "AWS Bucket Name"
     path: "/"
+    # region: The AWS region for the S3 bucket. Required for MongoDB backups.
+    region: "AWS Region"
+    # The S3 endpoint to use. Required for MongoDB backups when using an S3-compatible storage solution.
+    # (You must also specify the endpoint in the extraProperties section below.)
+    #endpoint: "https://example.com"
+    # Enable or disable verification of the storage server TLS certificate. Disabling it may be
+    # useful e.g. to skip TLS verification for S3-compatible storages with a self-issued certificate.
+    # (You must also specify this in the extraProperties section below.)
+    #tls: true
     authentication: "metadata"
     # If using accessKeySecret for authentication against S3, uncomment the lines below and use the values
     # to configure the appropriate credentials.
@@ -208,7 +217,7 @@ distStorage:
 
   # Azure Storage Gen2
   # For more details of Azure Storage Gen2 storage configuration, see
-  # https://docs.dremio.com/deployment/dist-store-config.html#azure-storage
+  # https://docs.dremio.com/current/deploy-dremio/configuring-kubernetes/#configuring-the-distributed-storage
   #
   # accountName: The name of the storage account.
   # authentication: Valid types are: accessKey or entraID
@@ -220,7 +229,7 @@ distStorage:
     authentication: "accessKey"
     filesystem: "Azure Storage Account Blob Container"
     path: "/"
-    credentials:
+    #credentials:
     # If using accessKey for authentication against Azure Storage, uncomment the lines below and use the values
     # to configure the appropriate credentials.
     #accessKey: "Azure Storage Account Access Key"
@@ -337,3 +346,10 @@ engine:
     #     volumeMounts:
     #       - name: config-volume
     #         mountPath: /tmp
+
+# MongoDB
+mongodb:
+  backup:
+    # Set this to false if you want to manage MongoDB backups manually,
+    # or if automated backups are not compatible with your distStorage settings.
+    enabled: true

@@ -7,3 +7,8 @@ distStorage:
   type: gcp
   gcp:
     bucketName: "test"
+    authentication: auto
+    credentials:
+      clientEmail: test@example.com
+      privateKey: test-private-key
+

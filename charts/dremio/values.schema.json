@@ -669,7 +669,8 @@
             "containerSecurityContext": { "type": "object" },
             "resources": { "type": "object" },
             "enableVolumeExpansion": { "type": "boolean" },
-            "storage": { "type": "object" }
+            "storage": { "type": "object" },
+            "backup": { "type": "object" }
           }
         },
         "mongodbOperator": {
@@ -1169,6 +1170,232 @@
                     "required": ["password", "binaryData"]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "mongodb": {
+                "properties": {
+                  "backup": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    },
+                    "required": ["enabled"]
+                  }
+                },
+                "required": ["backup"]
+              }
+            },
+            "required": ["mongodb"]
+          },
+          {
+            "properties": {
+              "distStorage": {
+                "properties": {
+                  "type": { "const": "aws" }
+                },
+                "required": ["type"]
+              }
+            },
+            "required": ["distStorage"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "distStorage": {
+            "properties": {
+              "aws": {
+                "properties": {
+                  "region": { "type": "string", "minLength": 1 }
+                },
+                "required": ["region"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "mongodb": {
+                "properties": {
+                  "backup": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    },
+                    "required": ["enabled"]
+                  }
+                },
+                "required": ["backup"]
+              }
+            },
+            "required": ["mongodb"]
+          },
+          {
+            "properties": {
+              "distStorage": {
+                "properties": {
+                  "type": { "const": "aws" },
+                  "aws": {
+                    "properties": {
+                      "authentication": { "const": "awsProfile" }
+                    },
+                    "required": ["authentication"]
+                  }
+                },
+                "required": ["type", "aws"]
+              }
+            },
+            "required": ["distStorage"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "distStorage": {
+            "properties": {
+              "aws": {
+                "properties": {
+                  "credentials": {
+                    "type": "object",
+                    "properties": {
+                      "accessKey": { "type": "string", "minLength": 1 },
+                      "secret": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["accessKey", "secret"]
+                  }
+                },
+                "required": ["credentials"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "mongodb": {
+                "properties": {
+                  "backup": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    },
+                    "required": ["enabled"]
+                  }
+                },
+                "required": ["backup"]
+              }
+            },
+            "required": ["mongodb"]
+          },
+          {
+            "properties": {
+              "distStorage": {
+                "properties": {
+                  "type": { "const": "gcp" },
+                  "gcp": {
+                    "properties": {
+                      "authentication": { "const": "auto" }
+                    },
+                    "required": ["authentication"]
+                  }
+                },
+                "required": ["type", "gcp"]
+              }
+            },
+            "required": ["distStorage"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "distStorage": {
+            "properties": {
+              "gcp": {
+                "properties": {
+                  "credentials": {
+                    "type": "object",
+                    "properties": {
+                      "clientEmail": { "type": "string", "minLength": 1 },
+                      "privateKey": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["clientEmail", "privateKey"]
+                  }
+                },
+                "required": ["credentials"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "mongodb": {
+                "properties": {
+                  "backup": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    },
+                    "required": ["enabled"]
+                  }
+                },
+                "required": ["backup"]
+              }
+            },
+            "required": ["mongodb"]
+          },
+          {
+            "properties": {
+              "distStorage": {
+                "properties": {
+                  "type": { "const": "azureStorage" },
+                  "azureStorage": {
+                    "properties": {
+                      "authentication": { "const": "entraID" }
+                    },
+                    "required": ["authentication"]
+                  }
+                },
+                "required": ["type", "azureStorage"]
+              }
+            },
+            "required": ["distStorage"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "distStorage": {
+            "properties": {
+              "azureStorage": {
+                "properties": {
+                  "credentials": {
+                    "type": "object",
+                    "properties": {
+                      "accessKey": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["accessKey"]
+                  }
+                },
+                "required": ["credentials"]
               }
             }
           }
