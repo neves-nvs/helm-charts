@@ -40,7 +40,7 @@ metadata:
     {{- end }}
   {{- include "dremio.mongodb.annotations" $ | nindent 2 }}
 spec:
-  crVersion: 1.21.0
+  crVersion: 1.21.1
   image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
   imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   {{- include "dremio.mongodb.unsafeFlags" $ | nindent 2 }}
