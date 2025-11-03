@@ -444,8 +444,25 @@ mongodb:
       repository: quay.io/dremio/percona/mongodb_exporter
       tag: 0.47.1
       pullPolicy: IfNotPresent
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "200m"
+        memory: "256Mi"
   serviceAccount: dremio-mongodb
   serviceAccountAnnotations: {}
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    privileged: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
   replicaCount: 3
   labels: {}
   annotations: {}
@@ -462,14 +479,6 @@ mongodb:
     fsGroup: 0
     seccompProfile:
       type: RuntimeDefault
-  containerSecurityContext:
-    allowPrivilegeEscalation: false
-    privileged: false
-    readOnlyRootFilesystem: false
-    runAsNonRoot: true
-    capabilities:
-      drop:
-        - ALL
   resources:
     requests:
       cpu: 2
@@ -491,6 +500,8 @@ mongodb:
     image:
       repository: quay.io/dremio/percona/percona-backup-mongodb
       tag: 2.11.0
+    serviceAccount: dremio-mongodb
+    serviceAccountAnnotations: {}
     resources:
       requests:
         cpu: 300m
