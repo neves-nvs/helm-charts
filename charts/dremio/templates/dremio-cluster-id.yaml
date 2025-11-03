@@ -59,9 +59,11 @@ spec:
     spec:
       serviceAccountName: dremio-cluster-id
       {{- include "dremio.telemetry.clusterId.priorityClassName" $ | nindent 6 }}
+      {{- include "dremio.telemetry.podSecurityContext" $ | nindent 6 }}
       restartPolicy: Never
       containers:
         - name: dremio-cluster-id
+          {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
           image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command: [ "bash", "-c" ]
