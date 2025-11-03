@@ -519,7 +519,7 @@ mongodb:
 mongodbOperator:
   image:
     repository: quay.io/dremio/dremio-mongodb-operator
-    tag: 1.21.0-dremio-20251022183547-7720117d
+    tag: 1.21.1-dremio-20251103171954-1edf5999
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
     runAsNonRoot: true
