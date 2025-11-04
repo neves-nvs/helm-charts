@@ -37,6 +37,7 @@ EXCLUDE_PATTERNS=(
     ".helmignore"
     "README.md"
     "NOTES.txt"
+    "jenkins-agent.yaml"
 )
 
 # Colors for output
