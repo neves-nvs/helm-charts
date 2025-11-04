@@ -141,5 +141,5 @@ spec:
       {{- tpl (toYaml .Values.mongodb.backup.configuration) . | nindent 6 }}
     resources:
       {{- tpl (toYaml .Values.mongodb.backup.resources) . | nindent 6 }}
-    {{- include "dremio.mongodb.backupContainerSecurityContext" $ | nindent 4 }}
+    {{- include "dremio.mongodb.backup.containerSecurityContext" $ | nindent 4 }}
   {{- end }}
