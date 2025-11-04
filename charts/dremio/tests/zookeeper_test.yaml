@@ -442,18 +442,19 @@ tests:
       - notExists:
           path: spec.template.spec.serviceAccountName
 
-  # Resource tests
-  - it: should set JVMFLAGS based on default memory resources
+  # Memory allocation tests
+  - it: should set JVMFLAGS with default memory allocation
     documentSelector:
       path: metadata.name
       value: zk
     asserts:
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content:
-            name: JVMFLAGS
-            value: "-Xmx1024m"
-  - it: should set JVMFLAGS based on custom memory resources
+      - isNotEmpty:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")]
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")].value
+          pattern: "-Xmx1024m"
+
+  - it: should set JVMFLAGS with custom memory allocation
     set:
       zookeeper:
         resources:
@@ -465,11 +466,22 @@ tests:
       path: metadata.name
       value: zk
     asserts:
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content:
-            name: JVMFLAGS
-            value: "-Xmx2048m"
+      - isNotEmpty:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")]
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")].value
+          pattern: "-Xmx2048m"
+
+  - it: should include logback configuration in JVMFLAGS
+    documentSelector:
+      path: metadata.name
+      value: zk
+    asserts:
+      - isNotEmpty:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")]
+      - matchRegex:
+          path: spec.template.spec.containers[0].env[?(@.name=="JVMFLAGS")].value
+          pattern: "-Dlogback.configurationFile=/conf/logback.xml"
 
   # Environment variables tests
   - it: should include required ZooKeeper environment variables
