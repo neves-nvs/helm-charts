@@ -254,8 +254,13 @@ distStorage:
 catalog:
   storage:
 #    s3:
-#      For EKS Pod Identity, set roleArn and ensure the Kubernetes service account is associated with the IAM role.
-#      Pod Identity is required for EKS Auto Mode environments where IMDSv2 is blocked.
+#      For EKS with Pod Identity (required for EKS Auto Mode environments where IMDSv2 is blocked):
+#        - Set `userArn` to the IAM role assumed by the catalog pod.
+#        - Set `roleArn` to the IAM role that grants S3 access for the catalog.
+#        - Ensure the catalog pod’s Kubernetes ServiceAccount (dremio-catalog-server, by default) is associated with `userArn` via EKS Pod Identity.
+#        - `userArn` must have sts:AssumeRole permission for `roleArn`.
+#        - `roleArn` must include S3 permissions for the catalog bucket/prefix (and KMS if applicable),
+#          and trust `userArn`.
 #      If not set the default name "catalog-server-s3-storage-creds" will be used.
 #      secretName: "Optional name of the secret containing the AWS credentials"
 #    azure:
