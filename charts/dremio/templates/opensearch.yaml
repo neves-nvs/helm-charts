@@ -229,8 +229,6 @@ spec:
                 /usr/share/opensearch/bin/opensearch-keystore create
               fi
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
-          securityContext:
-            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
       containers:
         - name: keystore-to-configmap
           image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
@@ -253,8 +251,6 @@ spec:
               echo "Creating Secret"
               kubectl create secret generic opensearch-keystore-secret -n {{ .Release.Namespace }} --from-file=/tmp/keystore/opensearch.keystore
               echo "Secret created successfully"
-          securityContext:
-            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
       restartPolicy: OnFailure
 {{- end }}
 ---
