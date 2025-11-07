@@ -60,10 +60,6 @@ spec:
           value: {{ .Release.Namespace }}
         - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_ENGINE_NAMESPACES"
           value: JOSDK_WATCH_CURRENT
-        - name: LOG_PVC_VOLUME_NAME
-          value: {{ .Values.engine.executor.volumes.log.pvc.name }}
-        - name: LOG_PVC_DELETE_GRACE_PERIOD
-          value: {{ .Values.engine.executor.volumes.log.pvc.deleteGracePeriod }}
         - name: "QUARKUS_MONGODB_DATABASE"
           value: "{{ include "dremio.mongodb.db" $ }}"
         - name: "QUARKUS_MONGODB_CONNECTION_STRING"
@@ -75,6 +71,10 @@ spec:
             secretKeyRef:
               name: "{{ include "dremio.mongodb.userSecret" $ }}"
               key: "{{ include "dremio.mongodb.user" $ }}"
+        - name: LOG_PVC_VOLUME_NAME
+          value: {{ .Values.engine.executor.volumes.log.pvc.name }}
+        - name: LOG_PVC_DELETE_GRACE_PERIOD
+          value: {{ .Values.engine.executor.volumes.log.pvc.deleteGracePeriod }}
         {{- include "dremio.engine.operator.extraEnvs" $ | nindent 8 }}
         ports:
         - containerPort: 8080

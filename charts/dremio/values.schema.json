@@ -1144,40 +1144,6 @@
     },
     {
       "if": {
-        "properties": {
-          "dremio": {
-            "properties": {
-              "advancedConfigs": {
-                "properties": {
-                  "trustStore": {
-                    "properties": {
-                      "enabled": { "const": true }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "dremio": {
-            "properties": {
-              "advancedConfigs": {
-                "properties": {
-                  "trustStore": {
-                    "required": ["password", "binaryData"]
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
         "allOf": [
           {
             "properties": {
@@ -1396,6 +1362,40 @@
                   }
                 },
                 "required": ["credentials"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dremio": {
+            "properties": {
+              "advancedConfigs": {
+                "properties": {
+                  "trustStore": {
+                    "properties": {
+                      "enabled": { "const": true }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dremio": {
+            "properties": {
+              "advancedConfigs": {
+                "properties": {
+                  "trustStore": {
+                    "required": ["password", "binaryData"]
+                  }
+                }
               }
             }
           }
