@@ -684,6 +684,6 @@ spec:
               done
               echo "delete opensearch cluster completed"
           securityContext:
-            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
 # End of opensearch.enabled if.
 {{- end }}
