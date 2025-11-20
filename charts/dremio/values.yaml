@@ -652,6 +652,14 @@ opensearch:
       tag: 26.1.0
     nodeSelector: {}
     serviceAccountAnnotations: {}
+    keystoreCreator:
+      resources:
+        requests:
+          cpu: "10m"
+          memory: "64Mi"
+        limits:
+          cpu: "100m"
+          memory: "128Mi"
   enableHttpBasicAuth: true
   bootstrap:
     nodeSelector: {}
