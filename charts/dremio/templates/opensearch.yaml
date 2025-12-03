@@ -538,12 +538,17 @@ spec:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
+        adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
       transport:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
         adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
         nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+  dashboards:
+    enable: {{ .Values.opensearch.dashboards.enable }}
+    version: {{ .Values.opensearch.dashboards.version }}
+    replicas: {{ .Values.opensearch.dashboards.replicas }}
   general:
     image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}

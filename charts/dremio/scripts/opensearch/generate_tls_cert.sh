@@ -105,7 +105,7 @@ openssl x509 -req \
     -extensions req_ext
 
 # Sign the admin CSR with the root CA
-CSR_CONFIG="${CSR_CONFIG_TEMPLATE//<COMMON_NAME>/$AMIN_CN}"
+CSR_CONFIG="${CSR_CONFIG_TEMPLATE//<COMMON_NAME>/$ADMIN_CN}"
 CSR_CONFIG="${CSR_CONFIG//<ALT_NAMES>/DNS.1=admin$'\n'}"
 echo "$CSR_CONFIG" | cat > ${ADMIN_CERT_FILE_NAME}-ext.cnf
 cat ${ADMIN_CERT_FILE_NAME}-ext.cnf
