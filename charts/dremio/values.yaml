@@ -571,16 +571,11 @@ mongodbOperator:
   affinity: {}
 
 opensearchOperator:
-  webhook:
-    enabled: false
-    certManager:
-      enabled: false
   useRoleBindings: true
   manager:
-    watchNamespace: ""
     image:
       repository: quay.io/dremio/dremio-opensearch-operator
-      tag: "2.8.0-dremio-20251127103729-281a7cb"
+      tag: "2.8.0-dremio-20251025004440-1f5a2bd"
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
@@ -648,11 +643,6 @@ opensearch:
   tlsCertsSecretName: opensearch-tls-certs
   disableTlsCertGeneration: false
   initialAdminPassword: admin
-
-  dashboards:
-    enable: false
-    replicas: 1
-    version: "3.3.0"
 
   oidcProxy:
     nodeSelector: {}
