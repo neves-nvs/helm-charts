@@ -438,7 +438,7 @@ catalogservices:
 mongodb:
   image:
     repository: quay.io/dremio/percona/percona-server-mongodb
-    tag: 8.0.12-4
+    tag: 8.0.16-5
     pullPolicy: IfNotPresent
   metrics:
     image:
