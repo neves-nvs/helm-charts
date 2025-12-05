@@ -181,6 +181,8 @@ spec:
                 "$NAMESPACE" \
                 "$COORDINATOR_SERVICE_ACCOUNT" \
                 "$ROLES_MAPPING_TEMPLATE_PATH"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
       restartPolicy: OnFailure
 ---
 {{- $keystoreSecret  := lookup "v1" "Secret" .Release.Namespace "opensearch-keystore-secret" }}
@@ -229,6 +231,8 @@ spec:
                 /usr/share/opensearch/bin/opensearch-keystore create
               fi
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           {{- if .Values.opensearch.preInstallJob.keystoreCreator.resources }}
           resources:
             {{- toYaml .Values.opensearch.preInstallJob.keystoreCreator.resources | nindent 12 }}
@@ -255,6 +259,8 @@ spec:
               echo "Creating Secret"
               kubectl create secret generic opensearch-keystore-secret -n {{ .Release.Namespace }} --from-file=/tmp/keystore/opensearch.keystore
               echo "Secret created successfully"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           {{- if .Values.opensearch.preInstallJob.keystoreCreator.resources }}
           resources:
             {{- toYaml .Values.opensearch.preInstallJob.keystoreCreator.resources | nindent 12 }}
@@ -359,6 +365,8 @@ spec:
                     path: generate_tls_cert.sh
             - name: workdir
               emptyDir: {}
+          securityContext:
+            {{- toYaml .Values.opensearch.podSecurityContext | nindent 12 }}
           containers:
             - name: config-generator
               image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -383,6 +391,8 @@ spec:
                   # Include name of the opensearch service into cert domain names.
                   DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
                   /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
+              securityContext:
+                {{- toYaml .Values.opensearch.containerSecurityContext | nindent 16 }}
           # Retry on failure.
           restartPolicy: OnFailure
 ---
@@ -490,6 +500,8 @@ spec:
               # Start socat to listen on port 8080, fork a new process for each connection.
               export USE_TOKEN JWKS_URI
               socat TCP-LISTEN:8080,reuseaddr,fork SYSTEM:"/tmp/jwks-responder.sh"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           ports:
             - containerPort: 8080
           {{- if ((($.Values.opensearch).oidcProxy).resources) }}
@@ -550,7 +562,8 @@ spec:
     serviceName: {{ .Values.opensearch.serviceName }}
     serviceAccount: {{ .Values.opensearch.serviceAccount }}
     setVMMaxMapCount: {{ .Values.opensearch.setVMMaxMapCount }}
-    {{- include "dremio.opensearch.securityContext" $ | nindent 4 }}
+    {{- include "dremio.opensearchcluster.podSecurityContext" $ | nindent 4 }}
+    {{- include "dremio.opensearchcluster.securityContext" $ | nindent 4 }}
     additionalVolumes:
     - name: temp
       path: /tmp

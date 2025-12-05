@@ -608,11 +608,8 @@ opensearch:
         - ALL
     seccompProfile:
       type: RuntimeDefault
-  securityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-        - ALL
+  clusterPodSecurityContext:
+    fsGroup: 1001
     seccompProfile:
       type: RuntimeDefault
   image:
