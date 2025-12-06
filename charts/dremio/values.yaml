@@ -646,6 +646,12 @@ opensearch:
   disableTlsCertGeneration: false
   initialAdminPassword: admin
 
+  routing:
+    nodeConcurrentIncomingRecoveries: 4
+    nodeConcurrentOutgoingRecoveries: 4
+    nodeConcurrentRecoveries: 4
+    clusterConcurrentRebalance: 4
+
   dashboards:
     enable: false
     replicas: 1

@@ -722,6 +722,15 @@
             "tlsCertsSecretName": { "type": "string" },
             "disableTlsCertGeneration": { "type": "boolean" },
             "initialAdminPassword": { "type": "string" },
+            "routing": {
+              "type": "object",
+              "properties": {
+                "nodeConcurrentIncomingRecoveries": { "type": "integer", "minimum": 1 },
+                "nodeConcurrentOutgoingRecoveries": { "type": "integer", "minimum": 1 },
+                "nodeConcurrentRecoveries": { "type": "integer", "minimum": 1 },
+                "clusterConcurrentRebalance": { "type": "integer", "minimum": 1 }
+              }
+            },
             "oidcProxy": { "type": "object" },
             "preInstallJob": { "type": "object" },
             "enableHttpBasicAuth": { "type": "boolean" }

@@ -616,6 +616,20 @@ spec:
       plugins.security.ssl.certificates_hot_reload.enabled: "true"
       plugins.security.audit.type: "noop"
       ######## End OpenSearch Security Configuration ########
+      {{- with .Values.opensearch.routing }}
+      {{- if .nodeConcurrentIncomingRecoveries }}
+      cluster.routing.allocation.node_concurrent_incoming_recoveries: "{{ .nodeConcurrentIncomingRecoveries }}"
+      {{- end }}
+      {{- if .nodeConcurrentOutgoingRecoveries }}
+      cluster.routing.allocation.node_concurrent_outgoing_recoveries: "{{ .nodeConcurrentOutgoingRecoveries }}"
+      {{- end }}
+      {{- if .nodeConcurrentRecoveries }}
+      cluster.routing.allocation.node_concurrent_recoveries: "{{ .nodeConcurrentRecoveries }}"
+      {{- end }}
+      {{- if .clusterConcurrentRebalance }}
+      cluster.routing.allocation.cluster_concurrent_rebalance: "{{ .clusterConcurrentRebalance }}"
+      {{- end }}
+      {{- end }}
 
   nodePools:
     - component: nodes
