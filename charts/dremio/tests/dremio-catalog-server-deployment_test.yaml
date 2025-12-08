@@ -431,3 +431,51 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.priorityClassName
+  - it: should fail to set location with trailing slash
+    set:
+      catalog:
+        storage:
+          location: "invalid/loc/"
+    asserts:
+      - failedTemplate:
+          errorMessage: "Invalid value for catalog.storage.location: must not end with a slash (/)"
+  - it: should fail to set location with trailing slash from array
+    set:
+      catalog:
+        storage:
+          location: ["valid/path", "invalid/loc/"]
+    asserts:
+      - failedTemplate:
+          errorMessage: "Invalid value for catalog.storage.location: must not end with a slash (/)"
+  - it: should set base-location catalog config when location is simple string
+    set:
+      catalog:
+        storage:
+          location: "test-loc"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: dremio.catalog.storage.base-location
+            value: test-loc
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: dremio.catalog.storage.locations
+            value: test-loc
+  - it: should set locations catalog config from array
+    set:
+      catalog:
+        storage:
+          location: [ "s3://bucket2", "s3://bucket1/loc" ]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: dremio.catalog.storage.base-location
+            value: "s3://bucket2"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: dremio.catalog.storage.locations
+            value: "s3://bucket2,s3://bucket1/loc"

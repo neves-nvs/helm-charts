@@ -618,7 +618,7 @@
             "storage": {
               "type": "object",
               "properties": {
-                "location": { "type": ["string", "null"] },
+                "location": { "type": ["string", "array","null"] },
                 "type": { "type": ["string", "null"], "enum": [null, "s3", "azure", "gcs"] },
                 "s3": { "type": "object" },
                 "azure": { "type": "object" },
