@@ -61,11 +61,32 @@ Catalog Server - Dremio Catalog - Server JVM Options
 {{- end -}}
 
 {{/*
-Catalog Server - Dremio Catalog - Storage - Location Validation
+Catalog Server - Dremio Catalog - Storage - Locations list
 */}}
-{{- define "dremio.catalog.storage.location.validate" -}}
-{{- if and .Values.catalog.storage.location (hasSuffix "/" .Values.catalog.storage.location) }}
+{{- define "dremio.catalog.storage.locations" -}}
+{{- if (kindIs "string" .Values.catalog.storage.location) }}
+{{- if and .Values.catalog.storage.location  (hasSuffix "/" .Values.catalog.storage.location) }}
 {{- fail "Invalid value for catalog.storage.location: must not end with a slash (/)" -}}
+{{- end }}
+{{- .Values.catalog.storage.location }}
+{{- else if (kindIs "slice" .Values.catalog.storage.location) }}
+{{- range .Values.catalog.storage.location }}
+{{- if (hasSuffix "/" .) }}
+{{- fail "Invalid value for catalog.storage.location: must not end with a slash (/)" -}}
+{{- end }}
+{{- end }}
+{{- join "," .Values.catalog.storage.location }}
+{{- end }}
+{{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - Storage - Base Location
+*/}}
+{{- define "dremio.catalog.storage.base-location" -}}
+{{- if (kindIs "string" .Values.catalog.storage.location) }}
+{{- .Values.catalog.storage.location }}
+{{- else if (kindIs "slice" .Values.catalog.storage.location) }}
+{{- first .Values.catalog.storage.location }}
 {{- end }}
 {{- end -}}
 
@@ -106,9 +127,10 @@ catalog-server-gcs-storage-creds
 Catalog Server - Dremio Catalog - Storage - Environment variables
 */}}
 {{- define "dremio.catalog.storage.env" -}}
-{{- include "dremio.catalog.storage.location.validate" $ }}
 - name: dremio.catalog.storage.base-location
-  value: "{{ .Values.catalog.storage.location }}"
+  value: "{{- include "dremio.catalog.storage.base-location" $ }}"
+- name: dremio.catalog.storage.locations
+  value: "{{- include "dremio.catalog.storage.locations" $ }}"
 {{- if eq (upper (.Values.catalog.storage.type | default "" )) "S3" }}
 - name: dremio.catalog.storage.type
   value: "S3"
