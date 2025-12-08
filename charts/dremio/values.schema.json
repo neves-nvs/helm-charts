@@ -1007,7 +1007,7 @@
             "properties": {
               "storage": {
                 "properties": {
-                  "location": { "type": "string", "minLength": 1 }
+                  "location": { "type": ["string", "array"], "minLength": 1 }
                 },
                 "required": ["location"]
               }
@@ -1039,7 +1039,7 @@
             "properties": {
               "storage": {
                 "properties": {
-                  "location": { "type": "string", "minLength": 1 }
+                  "location": { "type": ["string", "array"], "minLength": 1 }
                 },
                 "required": ["location"]
               }
@@ -1071,7 +1071,7 @@
             "properties": {
               "storage": {
                 "properties": {
-                  "location": { "type": "string", "minLength": 1 }
+                  "location": { "type": ["string", "array"], "minLength": 1 }
                 },
                 "required": ["location"]
               }
