@@ -52,6 +52,9 @@ spec:
           imagePullPolicy: {{ $.Values.catalog.externalAccess.image.pullPolicy }}
           {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           env:
+            - name: polaris.persistence.nosql.backend
+              value: "MongoDb"
+            # polaris.backend.name is kept for compatibility with older catalog images
             - name: polaris.persistence.backend.type
               value: "MongoDb"
             # polaris.backend.name is kept for compatibility with older catalog images

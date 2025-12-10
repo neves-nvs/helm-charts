@@ -46,28 +46,28 @@ tests:
       coordinator.masterless.enabled: false
     asserts:
       - equal:
-          path: spec.template.spec.containers[0].env[6].value
+          path: spec.template.spec.containers[0].env[7].value
           value: dremio-master-0.dremio-cluster-pod
       - equal:
-          path: spec.template.spec.containers[0].env[8].value
+          path: spec.template.spec.containers[0].env[9].value
           value: dremio-master-0.dremio-cluster-pod
   - it: should use conduit service hostname when masterless is enabled
     set:
       coordinator.masterless.enabled: true
     asserts:
       - equal:
-          path: spec.template.spec.containers[0].env[6].value
+          path: spec.template.spec.containers[0].env[7].value
           value: dremio-masterless-conduit
       - equal:
-          path: spec.template.spec.containers[0].env[8].value
+          path: spec.template.spec.containers[0].env[9].value
           value: dremio-masterless-conduit
   - it: should maintain correct environment variable names for grpc clients in external deployment
     asserts:
       - equal:
-          path: spec.template.spec.containers[0].env[6].name
+          path: spec.template.spec.containers[0].env[7].name
           value: quarkus.grpc.clients.roles.host
       - equal:
-          path: spec.template.spec.containers[0].env[8].name
+          path: spec.template.spec.containers[0].env[9].name
           value: quarkus.grpc.clients.fgac.host
   - it: should use master pod hostname when masterless is disabled in external deployment
     set:
