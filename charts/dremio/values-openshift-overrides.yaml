@@ -91,9 +91,10 @@ mongodb:
       readOnlyRootFilesystem: true
       runAsNonRoot: true
   podSecurityContext:
-    runAsUser: null
-    runAsGroup: null
-    fsGroup: null
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
     runAsNonRoot: true
     seccompProfile:
       type: RuntimeDefault
@@ -102,6 +103,8 @@ mongodb:
     privileged: false
     readOnlyRootFilesystem: false
     runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
     capabilities:
       drop:
         - ALL
@@ -137,6 +140,8 @@ mongodbOperator:
     runAsUser: null
     runAsGroup: null
     fsGroup: null
+    seccompProfile:
+      type: RuntimeDefault
 
 opensearch:
   setVMMaxMapCount: false
