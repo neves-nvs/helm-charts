@@ -517,7 +517,7 @@
               "type": "object",
               "properties": {
                 "accountName": { "type": "string" },
-                "authentication": { "type": "string", "enum": ["accessKey", "entraID"] },
+                "authentication": { "type": "string", "enum": ["accessKey", "entraID", "managedIdentity"] },
                 "filesystem": { "type": "string" },
                 "path": { "type": "string" }
               }

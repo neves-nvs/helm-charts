@@ -180,6 +180,19 @@
     <description>The Application (client) secret of the Azure application used to secure access to Azure Storage</description>
     <value>{{ required "Azure Application client secret required" $.Values.distStorage.azureStorage.credentials.clientSecret }}</value>
   </property>
+  {{- else if eq $.Values.distStorage.azureStorage.authentication "managedIdentity" -}}
+  <property>
+    <name>dremio.azure.credentialsType</name>
+    <description>The credentials used for authentication.</description>
+    <value>AZURE_MANAGED_IDENTITY</value>
+  </property>
+  {{- if $.Values.distStorage.azureStorage.credentials.userAssignedManagedIdentityId -}}
+  <property>
+    <name>dremio.azure.managedIdentityClientId</name>
+    <description>The client ID of the user-assigned managed identity. Required only for user-assigned managed identities; omit for system-assigned.</description>
+    <value>{{ $.Values.distStorage.azureStorage.credentials.userAssignedManagedIdentityId }}</value>
+  </property>
+  {{- end -}}
   {{- else -}}
   {{ fail "Unrecognized Azure authentication mode." }}
   {{- end -}}
