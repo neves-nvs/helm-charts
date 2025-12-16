@@ -18,6 +18,36 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 
+# Global configuration
+global:
+  # Global registry for all Docker images
+  # When set, this registry will be prepended to all image repositories that use the default quay.io/dremio registry
+  # Example: "us-west1-docker.pkg.dev/dremio-1093" or "my-registry.example.com"
+  # Leave empty to use the default registries specified in each image.repository
+  #
+  # The 4 Scenarios:
+  # 1. global.registry=YES + repository=DEFAULT (quay.io/dremio/*) → Uses global.registry
+  #    Example: global.registry="my-registry.io" + repository="quay.io/dremio/dremio-enterprise"
+  #    Result: "my-registry.io/dremio-enterprise:TAG"
+  #
+  # 2. global.registry=NO + repository=CUSTOM (not quay.io/dremio/*) → Uses custom repository
+  #    Example: global.registry="" + repository="custom-registry.io/my-image"
+  #    Result: "custom-registry.io/my-image:TAG"
+  #    (CURRENT BEHAVIOR - backward compatible)
+  #
+  # 3. global.registry=NO + repository=DEFAULT (quay.io/dremio/*) → Uses default repository
+  #    Example: global.registry="" + repository="quay.io/dremio/dremio-enterprise"
+  #    Result: "quay.io/dremio/dremio-enterprise:TAG"
+  #    (CURRENT BEHAVIOR - standard deployment)
+  #
+  # 4. global.registry=YES + repository=CUSTOM (not quay.io/dremio/*) → Uses custom repository
+  #    Example: global.registry="my-registry.io" + repository="custom-registry.io/my-image"
+  #    Result: "custom-registry.io/my-image:TAG"
+  #    (BACKWARD COMPATIBLE - custom repository takes precedence)
+  #
+  # This ensures backward compatibility - existing custom repository configurations are not affected by global.registry
+  registry: ""
+
 imagePullSecrets: []
 useOpenShiftRoles: false
 

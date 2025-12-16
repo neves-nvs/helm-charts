@@ -118,7 +118,7 @@ spec:
           value: "false"
         - name: ZOO_AUTOPURGE_PURGEINTERVAL
           value: "12"
-        image: {{ $.Values.zookeeper.image.repository }}:{{ $.Values.zookeeper.image.tag }}
+        image: {{ include "dremio.image" (dict "repository" $.Values.zookeeper.image.repository "tag" $.Values.zookeeper.image.tag "context" $) }}
         resources:
           {{- .Values.zookeeper.resources | toYaml | nindent 10 }}
         ports:

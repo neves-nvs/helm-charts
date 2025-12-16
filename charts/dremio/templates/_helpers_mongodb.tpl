@@ -71,7 +71,7 @@ Note: a Volume named "temp-dir" must be declared in the parent Pod template.
 */}}
 {{- define "dremio.mongodb.waitForMongoInitContainer" -}}
 - name: wait-for-mongo
-  image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
+  image: {{ include "dremio.image" (dict "repository" $.Values.mongodb.image.repository "tag" $.Values.mongodb.image.tag "context" $) }}
   imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   env:
     - name: MONGODB_USERNAME

@@ -47,7 +47,7 @@ spec:
       containers:
       - name: engine-operator
         {{- include "dremio.engine.operator.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.engine.operator.image.repository }}:{{ $.Values.engine.operator.image.tag }}
+        image: {{ include "dremio.image" (dict "repository" $.Values.engine.operator.image.repository "tag" $.Values.engine.operator.image.tag "context" $) }}
         imagePullPolicy: {{ $.Values.engine.operator.image.pullPolicy }}
         resources:
           requests:
@@ -55,7 +55,7 @@ spec:
             memory: {{ ((.Values.engine).operator).memory | default "1024Mi" }}
         env:
         - name: "EXECUTOR_IMAGE"
-          value: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
+          value: {{ include "dremio.image" (dict "repository" $.Values.dremio.image.repository "tag" $.Values.dremio.image.tag "context" $) }}
         - name: "KUBERNETES_NAMESPACE"
           value: {{ .Release.Namespace }}
         - name: "QUARKUS_OPERATOR_SDK_CONTROLLERS_ENGINE_NAMESPACES"
@@ -365,7 +365,7 @@ data:
           {{- include "dremio.engine.executor.extraInitContainers" $ | nindent 10 }}
           - name: wait-for-zookeeper
             {{- include "dremio.containerSecurityContext" $ | nindent 12 }}
-            image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
+            image: {{ include "dremio.image" (dict "repository" $.Values.busyBox.image.repository "tag" $.Values.busyBox.image.tag "context" $) }}
             imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
             command: [ "sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;" ]
             resources:

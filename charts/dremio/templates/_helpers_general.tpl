@@ -3,6 +3,45 @@ Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and privat
 **/}}
 
 {{/*
+Shared - Image Repository
+Constructs the full image repository path using global.registry if set.
+Only applies global.registry if the repository is using a default Dremio registry (quay.io/dremio).
+If a custom repository is already set, it takes precedence over global.registry.
+Usage: {{ include "dremio.image.repository" (dict "repository" .Values.dremio.image.repository "context" $) }}
+*/}}
+{{- define "dremio.image.repository" -}}
+{{- $repository := .repository -}}
+{{- $context := .context -}}
+{{- $globalRegistry := $context.Values.global.registry | default "" -}}
+{{- if and $globalRegistry (hasPrefix "quay.io/dremio/" $repository) -}}
+{{- /* Only apply global registry if using default quay.io/dremio registry */ -}}
+{{- $imagePath := $repository | trimPrefix "quay.io/dremio/" -}}
+{{- printf "%s/%s" $globalRegistry $imagePath -}}
+{{- else -}}
+{{- $repository -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Shared - Full Image Path
+Constructs the full image path including tag using global.registry if set.
+Handles backward compatibility:
+- If tag is provided, append it to repository
+- If tag is empty, use repository as-is (without appending tag)
+Usage: {{ include "dremio.image" (dict "repository" .Values.dremio.image.repository "tag" .Values.dremio.image.tag "context" $) }}
+*/}}
+{{- define "dremio.image" -}}
+{{- $repo := include "dremio.image.repository" (dict "repository" .repository "context" .context) -}}
+{{- if .tag -}}
+{{- /* Append tag to repository */ -}}
+{{- printf "%s:%s" $repo .tag -}}
+{{- else -}}
+{{- /* No tag provided, use repository as-is */ -}}
+{{- $repo -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Shared - Image Pull Secrets
 */}}
 {{- define "dremio.imagePullSecrets" -}}

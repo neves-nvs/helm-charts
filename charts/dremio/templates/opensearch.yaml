@@ -134,7 +134,7 @@ spec:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: config-generator
-          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" $.Values.opensearch.preInstallJob.image.repository "tag" $.Values.opensearch.preInstallJob.image.tag "context" $) }}
           imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
           volumeMounts:
             - name: opensearch-config-scripts
@@ -214,7 +214,7 @@ spec:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       initContainers:
         - name: keystore-creator
-          image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" .Values.opensearch.image.repository "tag" .Values.opensearch.image.tag "context" $) }}
           volumeMounts:
             - name: keystore-volume
               mountPath: /tmp/keystore
@@ -239,7 +239,7 @@ spec:
           {{- end }}
       containers:
         - name: keystore-to-configmap
-          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" .Values.utils.image.repository "tag" .Values.utils.image.tag "context" $) }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           volumeMounts:
             - name: keystore-volume
@@ -291,7 +291,7 @@ spec:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
       - name: apply-delay
-        image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+        image: {{ include "dremio.image" (dict "repository" $.Values.opensearch.preInstallJob.image.repository "tag" $.Values.opensearch.preInstallJob.image.tag "context" $) }}
         command: ["sh","-ceu"]
         args:
           - |
@@ -369,7 +369,7 @@ spec:
             {{- toYaml .Values.opensearch.podSecurityContext | nindent 12 }}
           containers:
             - name: config-generator
-              image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+              image: {{ include "dremio.image" (dict "repository" $.Values.opensearch.preInstallJob.image.repository "tag" $.Values.opensearch.preInstallJob.image.tag "context" $) }}
               imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
               volumeMounts:
                 - name: opensearch-config-scripts
@@ -436,7 +436,7 @@ spec:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: oidc-proxy
-          image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" $.Values.opensearch.preInstallJob.image.repository "tag" $.Values.opensearch.preInstallJob.image.tag "context" $) }}
           imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
           command: ["/bin/bash", "-c"]
           args:
@@ -527,7 +527,7 @@ metadata:
   name: {{ .Values.opensearch.clusterName }}
 spec:
   initHelper:
-    image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
+    image: {{ include "dremio.image" (dict "repository" $.Values.busyBox.image.repository "tag" $.Values.busyBox.image.tag "context" $) }}
     imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
     resources:
       {{- $.Values.initResources | toYaml | nindent 6 }}
@@ -562,7 +562,7 @@ spec:
     version: {{ .Values.opensearch.dashboards.version }}
     replicas: {{ .Values.opensearch.dashboards.replicas }}
   general:
-    image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
+    image: {{ include "dremio.image" (dict "repository" .Values.opensearch.image.repository "tag" .Values.opensearch.image.tag "context" $) }}
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}
     serviceName: {{ .Values.opensearch.serviceName }}
     serviceAccount: {{ .Values.opensearch.serviceAccount }}
@@ -685,7 +685,7 @@ spec:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
         - name: delete-opensearchcluster
-          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" .Values.utils.image.repository "tag" .Values.utils.image.tag "context" $) }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command:
             - "/bin/sh"

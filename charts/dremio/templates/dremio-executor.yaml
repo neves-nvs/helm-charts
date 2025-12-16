@@ -47,7 +47,7 @@ spec:
       containers:
       - name: dremio-executor
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
+        image: {{ include "dremio.image" (dict "repository" $.Values.dremio.image.repository "tag" $.Values.dremio.image.tag "context" $) }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
         resources:
           {{- include "dremio.executor.resources" (list $ $engineName) | nindent 10 }}
@@ -108,7 +108,7 @@ spec:
       {{- include "dremio.executor.extraInitContainers" (list $ $engineName) | nindent 6 }}
       - name: wait-for-zookeeper
         {{- include "dremio.containerSecurityContext" $ | nindent 8 }}
-        image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
+        image: {{ include "dremio.image" (dict "repository" $.Values.busyBox.image.repository "tag" $.Values.busyBox.image.tag "context" $) }}
         imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
         command:  ["sh", "-c", "until nc zk-hs 2181 -w1 > /dev/null; do echo Waiting for Zookeeper to be ready.; sleep 2; done;"]
         resources:

@@ -340,7 +340,7 @@ Catalog - Copy Run Scripts Init Container
 {{- define "dremio.catalog.copyRunScriptsInitContainer" -}}
 - name: copy-run-scripts
   {{- include "dremio.catalog.containerSecurityContext" $ | nindent 2 }}
-  image: {{ $.Values.catalog.image.repository }}:{{ $.Values.catalog.image.tag }}
+  image: {{ include "dremio.image" (dict "repository" $.Values.catalog.image.repository "tag" $.Values.catalog.image.tag "context" $) }}
   imagePullPolicy: {{ $.Values.catalog.image.pullPolicy }}
   command: [ "sh", "-c", "cp /opt/jboss/container/java/run/* /mnt/rundir" ]
   resources:

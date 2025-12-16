@@ -64,7 +64,7 @@ spec:
       containers:
         - name: dremio-cluster-id
           {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
-          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" .Values.utils.image.repository "tag" .Values.utils.image.tag "context" $) }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command: [ "bash", "-c" ]
           args:

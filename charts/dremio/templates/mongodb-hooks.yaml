@@ -81,7 +81,7 @@ spec:
         {{- toYaml .Values.mongodbHooks.podSecurityContext | nindent 8 }}
       containers:
         - name: delete-mongodbcluster
-          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" .Values.utils.image.repository "tag" .Values.utils.image.tag "context" $) }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
           command:
             - "/bin/sh"

@@ -1,0 +1,441 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.Global Registry Tests
+
+# ============================================================================
+# GLOBAL REGISTRY FEATURE OVERVIEW
+# ============================================================================
+#
+# This feature allows users to override the Docker registry for all Dremio images
+# by setting a single global.registry parameter, instead of overriding each
+# individual image.repository value.
+#
+# CURRENT BEHAVIOR (Before global.registry):
+# - Users set image.repository to the full image path: "quay.io/dremio/dremio-enterprise"
+# - To use a custom registry, users override each image.repository individually
+#   Example: dremio.image.repository = "my-registry.io/dremio-enterprise"
+#
+# NEW BEHAVIOR (With global.registry):
+# - Users can set global.registry = "my-registry.io" once
+# - All images using default quay.io/dremio/* repositories automatically use the global registry
+# - Custom image.repository values continue to work as before (backward compatible)
+#
+# ============================================================================
+# THE 4 SCENARIOS
+# ============================================================================
+#
+# SCENARIO 1: global.registry=YES, local repository=DEFAULT (quay.io/dremio/*)
+#   Input:  global.registry = "my-registry.io"
+#           image.repository = "quay.io/dremio/dremio-enterprise"
+#   Result: "my-registry.io/dremio-enterprise:TAG"
+#   Logic:  Strip "quay.io/dremio/" from repository, prepend global.registry
+#   Use case: Use custom registry for all default images
+#
+# SCENARIO 2: global.registry=NO, local repository=CUSTOM (not quay.io/dremio/*)
+#   Input:  global.registry = ""
+#           image.repository = "custom-registry.io/my-image"
+#   Result: "custom-registry.io/my-image:TAG"
+#   Logic:  Use repository as-is, append tag
+#   Use case: CURRENT BEHAVIOR - custom repository override (backward compatible)
+#
+# SCENARIO 3: global.registry=NO, local repository=DEFAULT (quay.io/dremio/*)
+#   Input:  global.registry = ""
+#           image.repository = "quay.io/dremio/dremio-enterprise"
+#   Result: "quay.io/dremio/dremio-enterprise:TAG"
+#   Logic:  Use repository as-is, append tag
+#   Use case: CURRENT BEHAVIOR - standard deployment with default registry
+#
+# SCENARIO 4: global.registry=YES, local repository=CUSTOM (not quay.io/dremio/*)
+#   Input:  global.registry = "my-registry.io"
+#           image.repository = "custom-registry.io/my-image"
+#   Result: "custom-registry.io/my-image:TAG"
+#   Logic:  Custom repository takes precedence, ignore global.registry
+#   Use case: BACKWARD COMPATIBLE - custom repository overrides global setting
+#
+# ============================================================================
+# PRIORITY ORDER (Higher number = Higher priority)
+# ============================================================================
+#
+# PRIORITY 3 (HIGHEST): Custom repository (not quay.io/dremio/*)
+#   - Scenarios: 2 & 4
+#   - Custom repository always takes precedence over global.registry
+#   - Ensures backward compatibility
+#
+# PRIORITY 2: Global registry with default repository
+#   - Scenario: 1
+#   - global.registry applies only to default quay.io/dremio/* repositories
+#   - New feature for easy registry override
+#
+# PRIORITY 1 (LOWEST): Default repository
+#   - Scenario: 3
+#   - Standard behavior when no customization is applied
+#
+# ============================================================================
+# BACKWARD COMPATIBILITY GUARANTEE
+# ============================================================================
+#
+# The reason for this logic is to maintain backward compatibility:
+# - Current Helm chart users do NOT pass global.registry
+# - Each image.repository points to the full image path (e.g., "quay.io/dremio/dremio-enterprise")
+# - We want to keep that behavior working exactly as before (Scenarios 2 & 3)
+# - The new global.registry feature is opt-in and only affects default repositories (Scenario 1)
+# - Custom repositories always take precedence to ensure existing configurations don't break (Scenario 4)
+
+templates:
+  - dremio-master.yaml
+  - dremio-coordinator.yaml
+  - dremio-executor.yaml
+  - dremio-catalog-server-deployment.yaml
+  - dremio-engine-operator.yaml
+  - mongodb.yaml
+  - opensearch.yaml
+  - zookeeper.yaml
+set:
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
+tests:
+  # ============================================================================
+  # SCENARIO 3 TESTS: global.registry=NO + repository=DEFAULT
+  # ============================================================================
+  # These tests verify that when global.registry is empty/not set,
+  # the default repository values from values.yaml are used as-is.
+  # This is the CURRENT BEHAVIOR - standard deployment with default registry.
+
+  - it: should use default quay.io/dremio registry for dremio master when global.registry is empty
+    template: dremio-master.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/dremio-enterprise:26.1.0
+
+  - it: should use default quay.io/dremio registry for busybox when global.registry is empty
+    template: dremio-master.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: quay.io/dremio/busybox:1.37.0-glibc
+
+  - it: should use default quay.io/dremio registry for coordinator when global.registry is empty
+    template: dremio-coordinator.yaml
+    set:
+      coordinator.count: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/dremio-enterprise:26.1.0
+
+  - it: should use default quay.io/dremio registry for executor when global.registry is empty
+    template: dremio-executor.yaml
+    set:
+      executor.count: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/dremio-enterprise:26.1.0
+
+  - it: should use default quay.io/dremio registry for catalog when global.registry is empty
+    template: dremio-catalog-server-deployment.yaml
+    set:
+      catalog.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/dremio-catalog-server:26.1.0
+
+  - it: should use default quay.io/dremio registry for engine operator when global.registry is empty
+    template: dremio-engine-operator.yaml
+    set:
+      engine.operator.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/dremio-engine-operator:26.1.0
+
+  - it: should use default quay.io/dremio registry for mongodb when global.registry is empty
+    template: mongodb.yaml
+    set:
+      mongodb.enabled: true
+    asserts:
+      - equal:
+          path: spec.image
+          value: quay.io/dremio/percona/percona-server-mongodb:8.0.16-5
+
+  - it: should use default quay.io/dremio registry for opensearch when global.registry is empty
+    template: opensearch.yaml
+    set:
+      opensearch.enabled: true
+    asserts:
+      - equal:
+          path: spec.general.image
+          value: quay.io/dremio/dremio-search-opensearch:2.18.0
+
+  - it: should use default quay.io/dremio registry for zookeeper when global.registry is empty
+    template: zookeeper.yaml
+    set:
+      zookeeper.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/dremio/zookeeper:3.8.4-jre-17
+
+  # ============================================================================
+  # SCENARIO 1 TESTS: global.registry=YES + repository=DEFAULT
+  # ============================================================================
+  # These tests verify that when global.registry is set AND the repository
+  # uses the default quay.io/dremio/* prefix, the global registry is applied.
+  # The quay.io/dremio/ prefix is stripped and replaced with global.registry.
+  # This is the NEW FEATURE - use custom registry for all default images.
+
+  - it: should use custom registry when global.registry is set for dremio master
+    template: dremio-master.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/dremio-enterprise:26.1.0
+
+  - it: should use custom registry when global.registry is set for busybox
+    template: dremio-master.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: my-registry.example.com/busybox:1.37.0-glibc
+
+  - it: should use custom registry when global.registry is set for coordinator
+    template: dremio-coordinator.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      coordinator:
+        count: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/dremio-enterprise:26.1.0
+
+  - it: should use custom registry when global.registry is set for executor
+    template: dremio-executor.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      executor:
+        count: 1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/dremio-enterprise:26.1.0
+
+  - it: should use custom registry when global.registry is set for catalog
+    template: dremio-catalog-server-deployment.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      catalog:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/dremio-catalog-server:26.1.0
+
+  - it: should use custom registry when global.registry is set for engine operator
+    template: dremio-engine-operator.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      engine:
+        operator:
+          enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/dremio-engine-operator:26.1.0
+
+  - it: should use custom registry when global.registry is set for mongodb
+    template: mongodb.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      mongodb:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.image
+          value: my-registry.example.com/percona/percona-server-mongodb:8.0.16-5
+
+  - it: should use custom registry when global.registry is set for opensearch
+    template: opensearch.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      opensearch:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.general.image
+          value: my-registry.example.com/dremio-search-opensearch:2.18.0
+
+  - it: should use custom registry when global.registry is set for zookeeper
+    template: zookeeper.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      zookeeper:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry.example.com/zookeeper:3.8.4-jre-17
+
+  # ============================================================================
+  # PRIORITY 3 TESTS (continued): Registry with path
+  # ============================================================================
+  # Verifies that global.registry works with complex paths like GCP Artifact Registry.
+
+  - it: should handle custom registry with path for dremio master
+    template: dremio-master.yaml
+    set:
+      global:
+        registry: "us-west1-docker.pkg.dev/my-project"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: us-west1-docker.pkg.dev/my-project/dremio-enterprise:26.1.0
+
+  # ============================================================================
+  # SCENARIO 2 TESTS: global.registry=NO + repository=CUSTOM
+  # ============================================================================
+  # These tests verify CURRENT BEHAVIOR - custom repository override.
+  # When users set a custom repository and global.registry is empty,
+  # the custom repository is used as-is.
+  # This is how users currently customize registries (backward compatible).
+
+  - it: should use custom repository when global.registry is empty (scenario 2)
+    template: dremio-master.yaml
+    set:
+      dremio:
+        image:
+          repository: "custom-registry.io/my-org/dremio"
+          tag: "26.1.0"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: custom-registry.io/my-org/dremio:26.1.0
+
+  - it: should use custom busybox repository when global.registry is empty (scenario 2)
+    template: dremio-master.yaml
+    set:
+      busyBox:
+        image:
+          repository: "custom-registry.io/my-busybox"
+          tag: "1.37.0-glibc"
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-registry.io/my-busybox:1.37.0-glibc
+
+  - it: should use custom mongodb repository when global.registry is empty (scenario 2)
+    template: mongodb.yaml
+    set:
+      mongodb:
+        enabled: true
+        image:
+          repository: "custom-registry.io/mongodb/percona"
+          tag: "8.0.16-5"
+    asserts:
+      - equal:
+          path: spec.image
+          value: custom-registry.io/mongodb/percona:8.0.16-5
+
+  # ============================================================================
+  # SCENARIO 4 TESTS: global.registry=YES + repository=CUSTOM
+  # ============================================================================
+  # These tests verify BACKWARD COMPATIBILITY - custom repository takes precedence.
+  # When users set BOTH global.registry AND a custom repository,
+  # the custom repository wins (ignores global.registry).
+  # This ensures existing custom configurations don't break when global.registry is added.
+
+  - it: should use custom repository when set locally even if global.registry is set (scenario 4)
+    template: dremio-master.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      dremio:
+        image:
+          repository: "custom-registry.io/my-org/dremio"
+          tag: "26.1.0"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: custom-registry.io/my-org/dremio:26.1.0
+
+  - it: should use custom busybox repository when set locally even if global.registry is set (scenario 4)
+    template: dremio-master.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      busyBox:
+        image:
+          repository: "custom-registry.io/my-busybox"
+          tag: "1.37.0-glibc"
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-registry.io/my-busybox:1.37.0-glibc
+
+  - it: should use custom mongodb repository when set locally even if global.registry is set (scenario 4)
+    template: mongodb.yaml
+    set:
+      global:
+        registry: "my-registry.example.com"
+      mongodb:
+        enabled: true
+        image:
+          repository: "custom-registry.io/mongodb/percona"
+          tag: "8.0.16-5"
+    asserts:
+      - equal:
+          path: spec.image
+          value: custom-registry.io/mongodb/percona:8.0.16-5
+
+  # ============================================================================
+  # PRIORITY DEMONSTRATION: Mixed configurations
+  # ============================================================================
+  # This test demonstrates multiple priority levels in a single configuration:
+  # - Some images use global.registry (Priority 3)
+  # - Some images use custom repository (Priority 4)
+  # Shows that both can coexist in the same deployment.
+
+  - it: should demonstrate priority order with mixed configurations
+    template: dremio-coordinator.yaml
+    set:
+      global:
+        registry: "global-registry.example.com"
+      coordinator:
+        count: 1
+      # dremio.image.repository not set, should use global registry with default path
+      busyBox:
+        image:
+          repository: "custom-busybox-registry.io/busybox"
+    asserts:
+      # Main container uses global registry (default quay.io/dremio path)
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: global-registry.example.com/dremio-enterprise:26.1.0
+      # Init container uses custom repository (local override)
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: custom-busybox-registry.io/busybox:1.37.0-glibc
+

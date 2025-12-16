@@ -48,7 +48,7 @@ spec:
         {{- include "dremio.catalog.extraInitContainers" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalog.app.name" $ }}-external
-          image: {{ $.Values.catalog.externalAccess.image.repository }}:{{ $.Values.catalog.externalAccess.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" $.Values.catalog.externalAccess.image.repository "tag" $.Values.catalog.externalAccess.image.tag "context" $) }}
           imagePullPolicy: {{ $.Values.catalog.externalAccess.image.pullPolicy }}
           {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           env:

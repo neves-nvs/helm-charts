@@ -126,7 +126,7 @@ spec:
       containers:
         - name: otelcollector
           {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
-          image: {{ $.Values.telemetry.image.repository }}:{{ $.Values.telemetry.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" $.Values.telemetry.image.repository "tag" $.Values.telemetry.image.tag "context" $) }}
           imagePullPolicy: {{ $.Values.telemetry.image.pullPolicy }}
           resources:
             limits:

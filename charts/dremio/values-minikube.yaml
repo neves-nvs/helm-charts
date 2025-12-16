@@ -2,6 +2,10 @@
 # Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
 #
 
+# Global configuration - use dev registry for all images
+global:
+  registry: "us-west1-docker.pkg.dev/dremio-1093"
+
 # You can use images from dev registry. Note that old images are auto-deleted after some time:
 # 2-3 weeks usually for master. So update to recent tags bellow. Alternatively you can use latest tags,
 # but minikube will cache them and not switch to new ones, leading to inconsistent and not obvious setup
@@ -21,13 +25,13 @@ devMode: true
 
 busyBox:
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio-extra/busybox
+    repository: dremio-extra/busybox
     tag: 1.37.0-glibc
     pullPolicy: IfNotPresent
 
 utils:
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-utils
+    repository: dremio/dremio-ee-utils
     tag: *dremioTag
     pullPolicy: IfNotPresent
 
@@ -46,7 +50,7 @@ dremio:
   # helm install dremio ... --set dremio.license=<license>
   license: "<obtain your license here: https://jenkins.drem.io/job/licenses/>"
   image:
-    repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee
+    repository: dremio/dremio-ee
     tag: *dremioTag
     pullPolicy: IfNotPresent
   log:
@@ -104,7 +108,7 @@ distStorage:
 opensearchOperator:
   manager:
     image:
-      repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
+      repository: dremio/dremio-opensearch-operator
       tag: "2.8.0-dremio-20251025004440-1f5a2bd"
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.

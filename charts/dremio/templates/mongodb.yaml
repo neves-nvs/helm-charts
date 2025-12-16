@@ -41,7 +41,7 @@ metadata:
   {{- include "dremio.mongodb.annotations" $ | nindent 2 }}
 spec:
   crVersion: 1.21.1
-  image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
+  image: {{ include "dremio.image" (dict "repository" $.Values.mongodb.image.repository "tag" $.Values.mongodb.image.tag "context" $) }}
   imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   {{- include "dremio.mongodb.unsafeFlags" $ | nindent 2 }}
   tls:
@@ -99,7 +99,7 @@ spec:
           {{- tpl (toYaml .Values.mongodb.storage) . | nindent 10 }}
           {{- include "dremio.mongodb.storageClass" $ | nindent 10 }}
       sidecars:
-      - image: {{ tpl .Values.mongodb.metrics.image.repository . }}:{{ tpl .Values.mongodb.metrics.image.tag . }}
+      - image: {{ include "dremio.image" (dict "repository" (tpl .Values.mongodb.metrics.image.repository .) "tag" (tpl .Values.mongodb.metrics.image.tag .) "context" $) }}
         name: {{ include "dremio.mongodb.cluster" . }}-metrics-exporter
         imagePullPolicy: {{ $.Values.mongodb.metrics.image.pullPolicy }}
         resources:
@@ -123,7 +123,7 @@ spec:
   {{- if .Values.mongodb.backup.enabled }}
   backup:
     enabled: true
-    image: {{ .Values.mongodb.backup.image.repository }}:{{ .Values.mongodb.backup.image.tag }}
+    image: {{ include "dremio.image" (dict "repository" .Values.mongodb.backup.image.repository "tag" .Values.mongodb.backup.image.tag "context" $) }}
     storages:
       {{- include "dremio.mongodb.backup.storage" . | nindent 6 }}
     tasks:

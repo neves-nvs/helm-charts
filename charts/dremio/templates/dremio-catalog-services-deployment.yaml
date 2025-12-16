@@ -37,7 +37,7 @@ spec:
         {{- include "dremio.catalogservices.extraInitContainers" . | nindent 8 }}
       containers:
         - name: {{ include "dremio.catalogservices.app.name" $ }}
-          image: {{ $.Values.catalogservices.image.repository }}:{{ $.Values.catalogservices.image.tag }}
+          image: {{ include "dremio.image" (dict "repository" $.Values.catalogservices.image.repository "tag" $.Values.catalogservices.image.tag "context" $) }}
           imagePullPolicy: {{ $.Values.catalogservices.image.pullPolicy }}
           {{- include "dremio.catalog.containerSecurityContext" $ | nindent 10 }}
           resources:
