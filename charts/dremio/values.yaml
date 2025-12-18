@@ -26,7 +26,7 @@ dremio:
   license: ""
   image:
     repository: quay.io/dremio/dremio-enterprise
-    tag: 26.1.0
+    tag: 26.1.2
     pullPolicy: IfNotPresent
   dremioConfExtraOptions: {}
   advancedConfigs: {}
@@ -51,7 +51,7 @@ busyBox:
 utils:
   image:
     repository: quay.io/dremio/dremio-ee-utils
-    tag: 26.1.0
+    tag: 26.1.2
     pullPolicy: IfNotPresent
 
 annotations: {}
@@ -237,7 +237,7 @@ engine:
   operator:
     image:
       repository: quay.io/dremio/dremio-engine-operator
-      tag: 26.1.0
+      tag: 26.1.2
       pullPolicy: IfNotPresent
     serviceAccount: dremio-engine-operator
     serviceAccountAnnotations: {}
@@ -355,7 +355,7 @@ ddc:
 catalog:
   image:
     repository: quay.io/dremio/dremio-catalog-server
-    tag: 26.1.0
+    tag: 26.1.2
     pullPolicy: IfNotPresent
   replicas: 1
   serviceAccount: dremio-catalog-server
@@ -377,7 +377,7 @@ catalog:
     enabled: true
     image:
       repository: quay.io/dremio/dremio-catalog-server-external
-      tag: 26.1.0
+      tag: 26.1.2
       pullPolicy: IfNotPresent
     replicas: 1
     authentication:
@@ -417,7 +417,7 @@ catalogservices:
   nodeSelector: {}
   image:
     repository: quay.io/dremio/dremio-catalog-services-server
-    tag: 26.1.0
+    tag: 26.1.2
     pullPolicy: IfNotPresent
   serviceAccount: dremio-catalog-services
   serviceAccountAnnotations: {}
@@ -609,7 +609,7 @@ opensearch:
       type: RuntimeDefault
   image:
     repository: quay.io/dremio/dremio-search-opensearch
-    tag: 26.1.0
+    tag: 26.1.2
   version: "3.3.0"
   replicas: 3
   affinity:
@@ -649,7 +649,7 @@ opensearch:
   preInstallJob:
     image:
       repository: quay.io/dremio/dremio-search-init
-      tag: 26.1.0
+      tag: 26.1.2
     nodeSelector: {}
     serviceAccountAnnotations: {}
     keystoreCreator:
