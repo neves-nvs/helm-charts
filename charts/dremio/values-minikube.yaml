@@ -11,7 +11,7 @@ commonTags:
   dremioSearchTag: &dremioSearchTag "dremio-release-releases-26.1.0-88"
   # you can set to "latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
-  dremioCatalogTag: &dremioCatalogTag "latest"
+  dremioCatalogTag: &dremioCatalogTag "final-26.0.1"
   # you can set to "dremio-release-master-latest" for latest master
   # you can set to "dremio-release-releases-XX.X.X-latest" for latest particular release
   dremioTag: &dremioTag "dremio-release-releases-26.1.0-88"
@@ -127,7 +127,7 @@ opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: "2.8.0-dremio-20251025004440-1f5a2bd"
+      tag: "2.8.0-dremio-20251224222641-ee3f1ce"
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod
@@ -188,7 +188,7 @@ catalog:
       cpu: "0.5"
       memory: "400Mi"
   externalAccess:
-    enabled: true
+    enabled: false
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-ee-catalog-server-external
       tag: *dremioCatalogTag
@@ -230,6 +230,7 @@ mongodb:
 mongodbOperator:
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator
+    tag: "1.21.1-dremio-20251103171954-1edf5999"
 
 nats:
   enabled: true

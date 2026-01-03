@@ -130,13 +130,24 @@ labels:
 
 
 {{/*
-Opensearch - SecurityContexts for opensearch pods.
+Opensearch - SecurityContexts for OpenSearchCluster pods.
 */}}
-{{- define "dremio.opensearch.securityContext" -}}
-{{- $opensearchSecurityContext := $.Values.opensearch.securityContext -}}
-{{- if $opensearchSecurityContext -}}
+{{- define "dremio.opensearchcluster.podSecurityContext" -}}
+{{- $opensearchClusterPodSecurityContext := $.Values.opensearch.clusterPodSecurityContext -}}
+{{- if $opensearchClusterPodSecurityContext -}}
+podSecurityContext:
+  {{- toYaml $opensearchClusterPodSecurityContext | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - SecurityContexts for OpenSearchCluster containers.
+*/}}
+{{- define "dremio.opensearchcluster.securityContext" -}}
+{{- $opensearchClusterSecurityContext := $.Values.opensearch.containerSecurityContext -}}
+{{- if $opensearchClusterSecurityContext -}}
 securityContext:
-  {{- toYaml $opensearchSecurityContext | nindent 2 }}
+  {{- toYaml $opensearchClusterSecurityContext | nindent 2 }}
 {{- end -}}
 {{- end -}}
 

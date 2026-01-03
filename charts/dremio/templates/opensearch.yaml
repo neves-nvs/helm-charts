@@ -181,6 +181,8 @@ spec:
                 "$NAMESPACE" \
                 "$COORDINATOR_SERVICE_ACCOUNT" \
                 "$ROLES_MAPPING_TEMPLATE_PATH"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
       restartPolicy: OnFailure
 ---
 {{- $keystoreSecret  := lookup "v1" "Secret" .Release.Namespace "opensearch-keystore-secret" }}
@@ -229,6 +231,8 @@ spec:
                 /usr/share/opensearch/bin/opensearch-keystore create
               fi
               cp -a /usr/share/opensearch/config/opensearch.keystore /tmp/keystore/
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           {{- if .Values.opensearch.preInstallJob.keystoreCreator.resources }}
           resources:
             {{- toYaml .Values.opensearch.preInstallJob.keystoreCreator.resources | nindent 12 }}
@@ -255,6 +259,8 @@ spec:
               echo "Creating Secret"
               kubectl create secret generic opensearch-keystore-secret -n {{ .Release.Namespace }} --from-file=/tmp/keystore/opensearch.keystore
               echo "Secret created successfully"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           {{- if .Values.opensearch.preInstallJob.keystoreCreator.resources }}
           resources:
             {{- toYaml .Values.opensearch.preInstallJob.keystoreCreator.resources | nindent 12 }}
@@ -359,6 +365,8 @@ spec:
                     path: generate_tls_cert.sh
             - name: workdir
               emptyDir: {}
+          securityContext:
+            {{- toYaml .Values.opensearch.podSecurityContext | nindent 12 }}
           containers:
             - name: config-generator
               image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
@@ -383,6 +391,8 @@ spec:
                   # Include name of the opensearch service into cert domain names.
                   DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
                   /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
+              securityContext:
+                {{- toYaml .Values.opensearch.containerSecurityContext | nindent 16 }}
           # Retry on failure.
           restartPolicy: OnFailure
 ---
@@ -490,12 +500,24 @@ spec:
               # Start socat to listen on port 8080, fork a new process for each connection.
               export USE_TOKEN JWKS_URI
               socat TCP-LISTEN:8080,reuseaddr,fork SYSTEM:"/tmp/jwks-responder.sh"
+          securityContext:
+            {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           ports:
             - containerPort: 8080
+          {{- if .Values.opensearch.containerSecurityContext.readOnlyRootFilesystem }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          {{- end }}
           {{- if ((($.Values.opensearch).oidcProxy).resources) }}
           resources:
             {{- $.Values.opensearch.oidcProxy.resources | toYaml | nindent 12 }}
           {{- end }}
+      {{- if .Values.opensearch.containerSecurityContext.readOnlyRootFilesystem }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -538,19 +560,25 @@ spec:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
+        adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
       transport:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
         adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
         nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+  dashboards:
+    enable: {{ .Values.opensearch.dashboards.enable }}
+    version: {{ .Values.opensearch.dashboards.version }}
+    replicas: {{ .Values.opensearch.dashboards.replicas }}
   general:
     image: {{ .Values.opensearch.image.repository }}:{{ .Values.opensearch.image.tag }}
     version: {{ .Values.opensearch.version | default .Values.opensearch.image.tag }}
     serviceName: {{ .Values.opensearch.serviceName }}
     serviceAccount: {{ .Values.opensearch.serviceAccount }}
     setVMMaxMapCount: {{ .Values.opensearch.setVMMaxMapCount }}
-    {{- include "dremio.opensearch.securityContext" $ | nindent 4 }}
+    {{- include "dremio.opensearchcluster.podSecurityContext" $ | nindent 4 }}
+    {{- include "dremio.opensearchcluster.securityContext" $ | nindent 4 }}
     additionalVolumes:
     - name: temp
       path: /tmp
@@ -563,11 +591,10 @@ spec:
       subPath: opensearch.keystore
       secret:
         secretName: opensearch-keystore-secret
+    {{- with .Values.opensearch.extraVolumes }}
+    {{ toYaml . | nindent 4 }}
+    {{- end }}
     additionalConfig:
-      # Change this manually, to trigger rolling restart on changes.
-      # This value does not exist in the opensearch config.
-      change_timestamp: "2006-01-02T15:04:05Z07:00"
-
       # Disable running models only on dedicated 'ml' nodes.
       plugins.ml_commons.only_run_on_ml_node: "false"
 
@@ -598,6 +625,20 @@ spec:
       plugins.security.ssl.certificates_hot_reload.enabled: "true"
       plugins.security.audit.type: "noop"
       ######## End OpenSearch Security Configuration ########
+      {{- with .Values.opensearch.routing }}
+      {{- if .nodeConcurrentIncomingRecoveries }}
+      cluster.routing.allocation.node_concurrent_incoming_recoveries: "{{ .nodeConcurrentIncomingRecoveries }}"
+      {{- end }}
+      {{- if .nodeConcurrentOutgoingRecoveries }}
+      cluster.routing.allocation.node_concurrent_outgoing_recoveries: "{{ .nodeConcurrentOutgoingRecoveries }}"
+      {{- end }}
+      {{- if .nodeConcurrentRecoveries }}
+      cluster.routing.allocation.node_concurrent_recoveries: "{{ .nodeConcurrentRecoveries }}"
+      {{- end }}
+      {{- if .clusterConcurrentRebalance }}
+      cluster.routing.allocation.cluster_concurrent_rebalance: "{{ .clusterConcurrentRebalance }}"
+      {{- end }}
+      {{- end }}
 
   nodePools:
     - component: nodes
@@ -614,6 +655,10 @@ spec:
             - ReadWriteOnce
       {{- if .Values.opensearch.affinity }}
       affinity: {{ toYaml .Values.opensearch.affinity | nindent 8 }}
+      {{- end }}
+      {{- if .Values.opensearch.extraVolumes }}
+      additionalVolumes:
+      {{- toYaml .Values.opensearch.extraVolumes | nindent 8 }}
       {{- end }}
       env:
         # Disable demo security config.

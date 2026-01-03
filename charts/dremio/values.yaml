@@ -563,11 +563,16 @@ mongodbOperator:
   affinity: {}
 
 opensearchOperator:
+  webhook:
+    enabled: false
+    certManager:
+      enabled: false
   useRoleBindings: true
   manager:
+    watchNamespace: ""
     image:
       repository: quay.io/dremio/dremio-opensearch-operator
-      tag: "2.8.0-dremio-20251025004440-1f5a2bd"
+      tag: "2.8.0-dremio-20251224222641-ee3f1ce"
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
@@ -600,16 +605,13 @@ opensearch:
         - ALL
     seccompProfile:
       type: RuntimeDefault
-  securityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-        - ALL
+  clusterPodSecurityContext:
+    fsGroup: 1001
     seccompProfile:
       type: RuntimeDefault
   image:
     repository: quay.io/dremio/dremio-search-opensearch
-    tag: 26.1.2
+    tag: 26.1.3
   version: "3.3.0"
   replicas: 3
   affinity:
@@ -621,6 +623,7 @@ opensearch:
           topologyKey: "kubernetes.io/hostname"
   volumeSize: "100Gi"
   opensearchJavaOpts: "-Xms10g -Xmx10g"
+  extraVolumes: []
   # This can be disabled to prevent privileged container, in that
   # case vm.max_map_count must be set on the host: https://opensearch.org/docs/1.0/opensearch/install/important-settings
   setVMMaxMapCount: true
@@ -635,6 +638,17 @@ opensearch:
   tlsCertsSecretName: opensearch-tls-certs
   disableTlsCertGeneration: false
   initialAdminPassword: admin
+
+  routing:
+    nodeConcurrentIncomingRecoveries: 4
+    nodeConcurrentOutgoingRecoveries: 4
+    nodeConcurrentRecoveries: 4
+    clusterConcurrentRebalance: 4
+
+  dashboards:
+    enable: false
+    replicas: 1
+    version: "3.3.0"
 
   oidcProxy:
     nodeSelector: {}
