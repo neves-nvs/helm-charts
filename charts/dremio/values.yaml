@@ -85,6 +85,7 @@ coordinator:
       cpu: "32"
       memory: "64Gi"
     limits:
+      cpu: "32"
       memory: "64Gi"
   log:
     volume:
@@ -284,6 +285,7 @@ zookeeper:
       cpu: "500m"
       memory: "1Gi"
     limits:
+      cpu: "500m"
       memory: "1Gi"
   count: 3
   volumeSize: 10Gi

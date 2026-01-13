@@ -183,6 +183,13 @@ spec:
                 "$ROLES_MAPPING_TEMPLATE_PATH"
           securityContext:
             {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
+          resources:
+            limits:
+              cpu: 100m
+              memory: 100Mi
+            requests:
+              cpu: 100m
+              memory: 100Mi
       restartPolicy: OnFailure
 ---
 {{- $keystoreSecret  := lookup "v1" "Secret" .Release.Namespace "opensearch-keystore-secret" }}
@@ -330,6 +337,13 @@ spec:
           readOnly: true
         securityContext:
           {{- toYaml .Values.opensearch.containerSecurityContext | nindent 10 }}
+        resources:
+          limits:
+            cpu: 100m
+            memory: 100Mi
+          requests:
+            cpu: 100m
+            memory: 100Mi
       volumes:
       - name: admin-certs
         secret:
@@ -393,6 +407,13 @@ spec:
                   /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               securityContext:
                 {{- toYaml .Values.opensearch.containerSecurityContext | nindent 16 }}
+              resources:
+                limits:
+                  cpu: 100m
+                  memory: 100Mi
+                requests:
+                  cpu: 100m
+                  memory: 100Mi
           # Retry on failure.
           restartPolicy: OnFailure
 ---
@@ -730,5 +751,12 @@ spec:
               echo "delete opensearch cluster completed"
           securityContext:
             {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
+          resources:
+            limits:
+              cpu: 100m
+              memory: 100Mi
+            requests:
+              cpu: 100m
+              memory: 100Mi
 # End of opensearch.enabled if.
 {{- end }}

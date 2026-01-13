@@ -53,6 +53,9 @@ spec:
           requests:
             cpu: {{ ((.Values.engine).operator).cpu | default "0.5"}}
             memory: {{ ((.Values.engine).operator).memory | default "1024Mi" }}
+          limits:
+            cpu: {{ ((.Values.engine).operator).cpu | default "0.5"}}
+            memory: {{ ((.Values.engine).operator).memory | default "1024Mi" }}
         env:
         - name: "EXECUTOR_IMAGE"
           value: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}

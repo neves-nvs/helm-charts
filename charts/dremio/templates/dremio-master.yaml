@@ -169,6 +169,8 @@ spec:
         command: ["sh",
                   "-c",
                   "INDEX=${HOSTNAME##*-}; if [ $INDEX -ne 0 ]; then echo Only one master should be running.; exit 1; fi; "]
+        resources:
+          {{- $.Values.initResources | toYaml | nindent 10 }}
       - name: wait-for-zookeeper-and-nats
         image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
         imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}

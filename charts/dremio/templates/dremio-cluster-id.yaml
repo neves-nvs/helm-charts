@@ -66,6 +66,13 @@ spec:
           {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
           image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
           imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
+          resources:
+            limits:
+              cpu: 100m
+              memory: 100Mi
+            requests:
+              cpu: 100m
+              memory: 100Mi
           command: [ "bash", "-c" ]
           args:
             - |
