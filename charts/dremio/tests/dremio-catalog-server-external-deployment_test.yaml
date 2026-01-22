@@ -41,6 +41,7 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.nodeSelector
+
   - it: catalog.externalAccess should take priority
     set:
       catalog:
@@ -349,3 +350,4 @@ tests:
           content:
             name: JAVA_OPTS_APPEND
             value: -Dtest.release=my-release -Dtest.namespace=my-namespace
+

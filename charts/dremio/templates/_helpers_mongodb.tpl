@@ -52,17 +52,24 @@ MongoDB - Monitor User secret
 {{- end -}}
 
 {{/*
+MongoDB - Host FQDN
+*/}}
+{{- define "dremio.mongodb.host" -}}
+{{ printf "%s-rs0.%s.svc.%s" (include "dremio.mongodb.cluster" .) .Release.Namespace .Values.cluster.domain }}
+{{- end -}}
+
+{{/*
 MongoDB - Connection String
 */}}
 {{- define "dremio.mongodb.connectionString" -}}
-mongodb+srv://{{ include "dremio.mongodb.cluster" . }}-rs0.{{ .Release.Namespace }}.svc.cluster.local/{{ include "dremio.mongodb.db" . }}?ssl=false
+mongodb://{{ include "dremio.mongodb.host" . }}:27017/{{ include "dremio.mongodb.db" . }}?ssl=false&replicaSet=rs0
 {{- end -}}
 
 {{/*
 MongoDB - Connection String for Coordinators
 */}}
 {{- define "dremio.mongodb.coordinator.connectionString" -}}
-mongodb+srv://{{ include "dremio.mongodb.cluster" . }}-rs0.{{ .Release.Namespace }}.svc.cluster.local/?ssl=false
+mongodb://{{ include "dremio.mongodb.host" . }}:27017/?ssl=false&replicaSet=rs0
 {{- end -}}
 
 {{/*

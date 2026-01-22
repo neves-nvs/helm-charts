@@ -155,7 +155,7 @@ spec:
               # Generate TLS certificate.
               TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
               # Include name of the opensearch service into cert domain names.
-              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}
               /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               {{- end }}
 
@@ -174,13 +174,15 @@ spec:
               NAMESPACE={{ .Release.Namespace }}
               COORDINATOR_SERVICE_ACCOUNT={{ .Values.coordinator.serviceAccount }}
               ROLES_MAPPING_TEMPLATE_PATH="/opensearch/roles_mapping.yml"
+              CLUSTER_DOMAIN={{ .Values.cluster.domain }}
               /opensearch/generate_security_config.sh \
                 "$CONFIG_SECRET_NAME" \
                 "$CONFIG_TEMPLATE_PATH" \
                 "$ENABLE_HTTP_BASIC_AUTH" \
                 "$NAMESPACE" \
                 "$COORDINATOR_SERVICE_ACCOUNT" \
-                "$ROLES_MAPPING_TEMPLATE_PATH"
+                "$ROLES_MAPPING_TEMPLATE_PATH" \
+                "$CLUSTER_DOMAIN"
           securityContext:
             {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           resources:
@@ -403,7 +405,7 @@ spec:
                   # Generate TLS certificate.
                   TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
                   # Include name of the opensearch service into cert domain names.
-                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local
+                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}
                   /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
               securityContext:
                 {{- toYaml .Values.opensearch.containerSecurityContext | nindent 16 }}
@@ -587,7 +589,7 @@ spec:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
         adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
-        nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+        nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
   dashboards:
     enable: {{ .Values.opensearch.dashboards.enable }}
     version: {{ .Values.opensearch.dashboards.version }}

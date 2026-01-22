@@ -41,6 +41,7 @@ metadata:
   {{- include "dremio.mongodb.annotations" $ | nindent 2 }}
 spec:
   crVersion: 1.21.1
+  clusterServiceDNSSuffix: {{ printf "svc.%s" $.Values.cluster.domain }}
   image: {{ $.Values.mongodb.image.repository }}:{{ $.Values.mongodb.image.tag }}
   imagePullPolicy: {{ $.Values.mongodb.image.pullPolicy }}
   {{- include "dremio.mongodb.unsafeFlags" $ | nindent 2 }}

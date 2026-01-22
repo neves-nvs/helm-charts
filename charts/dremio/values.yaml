@@ -41,6 +41,11 @@ dremio:
 
 cluster:
   type: prod
+  # Kubernetes cluster domain suffix. This controls DNS resolution for all inter-pod communication.
+  # Default: cluster.local
+  # For custom DNS configurations, set this to your cluster's domain.
+  # Example: custom.domain for a cluster with DNS pattern: [pod].[service].[namespace].svc.custom.domain
+  domain: cluster.local
 
 busyBox:
   image:
@@ -383,7 +388,7 @@ catalog:
       pullPolicy: IfNotPresent
     replicas: 1
     authentication:
-      authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.cluster.local
+      authServerHostname: dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}
       disableHostnameVerification: false
     tls:
       enabled: false

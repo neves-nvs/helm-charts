@@ -530,3 +530,4 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.tolerations
+

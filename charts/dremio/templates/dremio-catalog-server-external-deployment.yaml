@@ -81,11 +81,11 @@ spec:
             - name: quarkus.grpc.server.port
               value: "{{ include "dremio.catalog.ports.grpc" $ }}"
             - name: quarkus.grpc.clients.roles.host
-              value: "dremio-master-0.dremio-cluster-pod"
+              value: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}"
             - name: quarkus.grpc.clients.roles.port
               value: "45679"
             - name: quarkus.grpc.clients.fgac.host
-              value: "dremio-master-0.dremio-cluster-pod"
+              value: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}"
             - name: quarkus.grpc.clients.fgac.port
               value: "45679"
             {{- if $.Values.coordinator.web.tls.enabled }}

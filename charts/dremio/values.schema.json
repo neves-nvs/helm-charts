@@ -61,6 +61,21 @@
             }
           }
         },
+        "cluster": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["prod", "non-prod"]
+            },
+            "domain": {
+              "type": "string",
+              "description": "Kubernetes cluster domain suffix for DNS resolution. Controls FQDN construction for inter-pod communication.",
+              "default": "cluster.local",
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$"
+            }
+          }
+        },
         "busyBox": {
           "type": "object",
           "properties": {

@@ -847,3 +847,20 @@ tests:
                 container: my-container
                 prefix: dremio/data/catalog-backups
                 credentialsSecret: my-release-mongodb-backup
+
+  # Cluster Domain Tests
+  - it: should use default cluster domain for clusterServiceDNSSuffix
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.clusterServiceDNSSuffix
+          value: svc.cluster.local
+
+  - it: should use custom cluster domain for clusterServiceDNSSuffix
+    set:
+      cluster.domain: custom.domain
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.clusterServiceDNSSuffix
+          value: svc.custom.domain

@@ -41,6 +41,7 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.nodeSelector
+
   - it: catalog.nodeSelector should take priority over nodeSelector
     set:
       catalog:

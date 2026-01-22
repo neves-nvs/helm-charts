@@ -11,11 +11,11 @@ ENABLE_HTTP_BASIC_AUTH=$3
 NAMESPACE=$4
 COORDINATOR_SERVICE_ACCOUNT=$5
 ROLES_MAPPING_TEMPLATE_PATH=$6
+CLUSTER_DOMAIN=$7
 
 # Use proxy to add auth header, the proxy parses issuer from service account
 # token and uses to get public signing keys.
-JWKS_URI="http://oidc-proxy.$NAMESPACE.svc.cluster.local"
-
+JWKS_URI="http://oidc-proxy.$NAMESPACE.svc.$CLUSTER_DOMAIN"
 # Read config and replace PEM in it.
 CONFIG=$(cat "$CONFIG_TEMPLATE_PATH")
 CONFIG="${CONFIG//<ENABLE_HTTP_BASIC_AUTH>/$ENABLE_HTTP_BASIC_AUTH}"
