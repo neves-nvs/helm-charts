@@ -575,6 +575,82 @@ tests:
               batchSize: 500
               numInsertionWorkers: 10
 
+  # Probe Tests
+  - it: should set default liveness probe configuration
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: "spec.replsets[0].livenessProbe"
+          content:
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+
+  - it: should set default readiness probe configuration
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: "spec.replsets[0].readinessProbe"
+          content:
+            initialDelaySeconds: 10
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 8
+            successThreshold: 1
+
+  - it: should allow custom liveness probe configuration
+    documentIndex: 2
+    set:
+      mongodb.livenessProbe:
+        initialDelaySeconds: 180
+        periodSeconds: 60
+        timeoutSeconds: 15
+        failureThreshold: 3
+    asserts:
+      - isSubset:
+          path: "spec.replsets[0].livenessProbe"
+          content:
+            initialDelaySeconds: 180
+            periodSeconds: 60
+            timeoutSeconds: 15
+            failureThreshold: 3
+
+  - it: should allow custom readiness probe configuration
+    documentIndex: 2
+    set:
+      mongodb.readinessProbe:
+        initialDelaySeconds: 20
+        periodSeconds: 5
+        timeoutSeconds: 3
+        failureThreshold: 5
+        successThreshold: 2
+    asserts:
+      - isSubset:
+          path: "spec.replsets[0].readinessProbe"
+          content:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 5
+            successThreshold: 2
+
+  - it: should not set liveness probe when explicitly set to null
+    documentIndex: 2
+    set:
+      mongodb.livenessProbe: null
+    asserts:
+      - notExists:
+          path: "spec.replsets[0].livenessProbe"
+
+  - it: should not set readiness probe when explicitly set to null
+    documentIndex: 2
+    set:
+      mongodb.readinessProbe: null
+    asserts:
+      - notExists:
+          path: "spec.replsets[0].readinessProbe"
+
   # Prefix Tests
   - it: should configure prefix correctly when path is root
     set:

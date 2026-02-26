@@ -494,6 +494,17 @@ mongodb:
     limits:
       cpu: 4
       memory: 2Gi
+  livenessProbe:
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 5
+  readinessProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 3
+    timeoutSeconds: 2
+    failureThreshold: 8
+    successThreshold: 1
   enableVolumeExpansion: false
   storage:
     annotations: {}
