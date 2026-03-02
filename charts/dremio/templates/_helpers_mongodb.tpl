@@ -235,6 +235,19 @@ tolerations:
 {{- end -}}
 
 {{/*
+MongoDB Hooks - Job Annotations
+*/}}
+{{- define "dremio.mongodbHooks.annotations" -}}
+{{- $annotations := coalesce $.Values.mongodbHooks.annotations $.Values.mongodb.annotations $.Values.annotations }}
+annotations:
+  "helm.sh/hook": pre-delete
+  "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  {{- if $annotations }}
+  {{- toYaml $annotations | nindent 2 }}
+  {{- end -}}
+{{- end -}}
+
+{{/*
 MongoDB - Wait Container Security Context
 */}}
 {{- define "dremio.mongodb.waitContainerSecurityContext" -}}

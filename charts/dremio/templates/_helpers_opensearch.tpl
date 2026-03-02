@@ -191,3 +191,124 @@ tolerations:
   {{- toYaml $bootstrapTolerations | nindent 2 }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Opensearch - PreInstall Job Annotations
+*/}}
+{{- define "dremio.opensearch.preInstallJob.annotations" -}}
+{{- $annotations := coalesce $.Values.opensearch.preInstallJob.annotations $.Values.opensearch.annotations $.Values.annotations }}
+annotations:
+  "helm.sh/hook": pre-install,pre-upgrade
+  "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+  "helm.sh/hook-weight": "0"
+  {{- if $annotations }}
+  {{- toYaml $annotations | nindent 2 }}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PreInstall Job Pod Annotations
+*/}}
+{{- define "dremio.opensearch.preInstallJob.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.opensearch.preInstallJob.podAnnotations $.Values.opensearch.podAnnotations $.Values.podAnnotations }}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Keystore Job Annotations
+*/}}
+{{- define "dremio.opensearch.keystoreJob.annotations" -}}
+{{- $annotations := coalesce $.Values.opensearch.keystoreJob.annotations $.Values.opensearch.annotations $.Values.annotations }}
+annotations:
+  "helm.sh/hook": pre-install,pre-upgrade
+  "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+  "helm.sh/hook-weight": "-4"
+  {{- if $annotations }}
+  {{- toYaml $annotations | nindent 2 }}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Keystore Job Pod Annotations
+*/}}
+{{- define "dremio.opensearch.keystoreJob.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.opensearch.keystoreJob.podAnnotations $.Values.opensearch.podAnnotations $.Values.podAnnotations }}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PostInstall Job Annotations
+*/}}
+{{- define "dremio.opensearch.postInstallJob.annotations" -}}
+{{- $annotations := coalesce $.Values.opensearch.postInstallJob.annotations $.Values.opensearch.annotations $.Values.annotations }}
+annotations:
+  "helm.sh/hook": post-install,post-upgrade
+  "helm.sh/hook-weight": "10"
+  "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+  {{- if $annotations }}
+  {{- toYaml $annotations | nindent 2 }}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PostInstall Job Pod Annotations
+*/}}
+{{- define "dremio.opensearch.postInstallJob.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.opensearch.postInstallJob.podAnnotations $.Values.opensearch.podAnnotations $.Values.podAnnotations }}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Cert Rotation CronJob Annotations
+*/}}
+{{- define "dremio.opensearch.certRotationCronJob.annotations" -}}
+{{- $annotations := coalesce $.Values.opensearch.certRotationCronJob.annotations $.Values.opensearch.annotations $.Values.annotations }}
+{{- if $annotations }}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - Cert Rotation CronJob Pod Annotations
+*/}}
+{{- define "dremio.opensearch.certRotationCronJob.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.opensearch.certRotationCronJob.podAnnotations $.Values.opensearch.podAnnotations $.Values.podAnnotations }}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PreDelete Job Annotations
+*/}}
+{{- define "dremio.opensearch.preDeleteJob.annotations" -}}
+{{- $annotations := coalesce $.Values.opensearch.preDeleteJob.annotations $.Values.opensearch.annotations $.Values.annotations }}
+annotations:
+  "helm.sh/hook": pre-delete
+  "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  {{- if $annotations }}
+  {{- toYaml $annotations | nindent 2 }}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Opensearch - PreDelete Job Pod Annotations
+*/}}
+{{- define "dremio.opensearch.preDeleteJob.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.opensearch.preDeleteJob.podAnnotations $.Values.opensearch.podAnnotations $.Values.podAnnotations }}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

@@ -747,7 +747,45 @@
               }
             },
             "oidcProxy": { "type": "object" },
-            "preInstallJob": { "type": "object" },
+            "preInstallJob": {
+              "type": "object",
+              "properties": {
+                "image": { "type": "object" },
+                "nodeSelector": { "type": "object" },
+                "serviceAccountAnnotations": { "type": "object" },
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" },
+                "keystoreCreator": { "type": "object" }
+              }
+            },
+            "keystoreJob": {
+              "type": "object",
+              "properties": {
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" }
+              }
+            },
+            "postInstallJob": {
+              "type": "object",
+              "properties": {
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" }
+              }
+            },
+            "certRotationCronJob": {
+              "type": "object",
+              "properties": {
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" }
+              }
+            },
+            "preDeleteJob": {
+              "type": "object",
+              "properties": {
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" }
+              }
+            },
             "enableHttpBasicAuth": { "type": "boolean" }
           }
         },
@@ -777,13 +815,21 @@
             "extraEnvs": { "type": "array" },
             "nodeSelector": { "type": "object" },
             "serviceAccountAnnotations": { "type": "object" },
-            "clusterId": { "type": "object" }
+            "clusterId": {
+              "type": "object",
+              "properties": {
+                "serviceAccountAnnotations": { "type": "object" },
+                "annotations": { "type": "object" },
+                "podAnnotations": { "type": "object" }
+              }
+            }
           }
         },
         "mongodbHooks": {
           "type": "object",
           "properties": {
             "serviceAccountAnnotations": { "type": "object" },
+            "annotations": { "type": "object" },
             "podSecurityContext": { "type": "object" },
             "containerSecurityContext": { "type": "object" }
           }

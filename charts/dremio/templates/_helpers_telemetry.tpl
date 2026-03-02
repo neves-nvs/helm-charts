@@ -108,3 +108,25 @@ Cluster Type
 {{- fail "cluster.type must be 'prod' or 'non-prod'" -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Telemetry Cluster ID - Job Annotations
+*/}}
+{{- define "dremio.telemetry.clusterId.annotations" -}}
+{{- $annotations := coalesce $.Values.telemetry.clusterId.annotations $.Values.telemetry.annotations $.Values.annotations -}}
+{{- if $annotations }}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Telemetry Cluster ID - Pod Annotations
+*/}}
+{{- define "dremio.telemetry.clusterId.podAnnotations" -}}
+{{- $podAnnotations := coalesce $.Values.telemetry.clusterId.podAnnotations $.Values.telemetry.podAnnotations $.Values.podAnnotations -}}
+{{- if $podAnnotations }}
+annotations:
+  {{- toYaml $podAnnotations | nindent 2 }}
+{{- end -}}
+{{- end -}}

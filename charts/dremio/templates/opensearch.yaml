@@ -103,13 +103,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: opensearch-pre-install
-  annotations:
-    "helm.sh/hook": pre-install,pre-upgrade
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
-    "helm.sh/hook-weight": "0"
+  {{- include "dremio.opensearch.preInstallJob.annotations" . | nindent 2 }}
 spec:
   backoffLimit: 2
   template:
+    metadata:
+      {{- include "dremio.opensearch.preInstallJob.podAnnotations" . | nindent 6 }}
     spec:
       serviceAccountName: dremio-opensearch-aux
       {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
@@ -202,13 +201,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: opensearch-keystore-creator
-  annotations:
-    "helm.sh/hook": pre-install,pre-upgrade
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
-    "helm.sh/hook-weight": "-4"
+  {{- include "dremio.opensearch.keystoreJob.annotations" . | nindent 2 }}
 spec:
   backoffLimit: 2
   template:
+    metadata:
+      {{- include "dremio.opensearch.keystoreJob.podAnnotations" . | nindent 6 }}
     spec:
       serviceAccountName: dremio-opensearch-aux
       {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 6 }}
@@ -283,14 +281,13 @@ metadata:
   name: opensearch-post-init-delay
   labels:
     app: opensearch-post-init-delay
-  annotations:
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "10"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded,hook-failed
+  {{- include "dremio.opensearch.postInstallJob.annotations" . | nindent 2 }}
 spec:
   backoffLimit: 3
   ttlSecondsAfterFinished: 300
   template:
+    metadata:
+      {{- include "dremio.opensearch.postInstallJob.podAnnotations" . | nindent 6 }}
     spec:
       restartPolicy: OnFailure
       serviceAccountName: dremio-opensearch-aux
@@ -357,6 +354,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: opensearch-cert-rotation
+  {{- include "dremio.opensearch.certRotationCronJob.annotations" . | nindent 2 }}
 spec:
   # On the first of every month at midnight UTC.
   schedule: "0 0 1 * *"
@@ -368,6 +366,8 @@ spec:
       # At most two retries.
       backoffLimit: 2
       template:
+        metadata:
+          {{- include "dremio.opensearch.certRotationCronJob.podAnnotations" . | nindent 10 }}
         spec:
           serviceAccountName: dremio-opensearch-aux
           {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 10 }}
@@ -704,13 +704,13 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: delete-opensearchcluster
-  annotations:
-    "helm.sh/hook": pre-delete
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  {{- include "dremio.opensearch.preDeleteJob.annotations" . | nindent 2 }}
 spec:
   backoffLimit: 2
   activeDeadlineSeconds: 120
   template:
+    metadata:
+      {{- include "dremio.opensearch.preDeleteJob.podAnnotations" . | nindent 6 }}
     spec:
       serviceAccountName: dremio-opensearch-aux
       restartPolicy: Never

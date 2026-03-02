@@ -11,6 +11,16 @@ release:
   name: my-release
   namespace: my-namespace
 
+set:
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
+
 tests:
   - it: should create service account for pre-delete hook
     asserts:
@@ -419,4 +429,129 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.priorityClassName
+        documentIndex: 3
+
+  - it: should only have helm hook annotations by default on Job
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+        documentIndex: 3
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+        documentIndex: 3
+  - it: should include Job annotations when configured
+    set:
+      mongodbHooks:
+        annotations:
+          argocd.argoproj.io/hook: Skip
+          example.com/custom-annotation: "custom-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["example.com/custom-annotation"]
+          value: "custom-value"
+        documentIndex: 3
+  - it: should include single Job annotation when configured
+    set:
+      mongodbHooks:
+        annotations:
+          argocd.argoproj.io/hook: Skip
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+        documentIndex: 3
+  - it: should only have helm hook annotations when mongodbHooks.annotations is empty
+    set:
+      mongodbHooks:
+        annotations: {}
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+        documentIndex: 3
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+        documentIndex: 3
+
+  - it: should use global annotations when mongodbHooks.annotations is not set
+    set:
+      annotations:
+        global.annotation: "global-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["global.annotation"]
+          value: "global-value"
+        documentIndex: 3
+
+  - it: should use mongodb.annotations when mongodbHooks.annotations is not set
+    set:
+      mongodb:
+        annotations:
+          component.annotation: "component-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+        documentIndex: 3
+      - equal:
+          path: metadata.annotations["component.annotation"]
+          value: "component-value"
+        documentIndex: 3
+
+  - it: should prefer mongodb.annotations over global annotations
+    set:
+      annotations:
+        test.annotation: "global"
+      mongodb:
+        annotations:
+          test.annotation: "component"
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "component"
+        documentIndex: 3
+
+  - it: should prefer mongodbHooks.annotations over mongodb.annotations and global annotations
+    set:
+      annotations:
+        test.annotation: "global"
+      mongodb:
+        annotations:
+          test.annotation: "component"
+      mongodbHooks:
+        annotations:
+          test.annotation: "specific"
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "specific"
         documentIndex: 3

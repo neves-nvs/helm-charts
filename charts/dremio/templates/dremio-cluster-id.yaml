@@ -51,11 +51,13 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: dremio-cluster-id
+  {{- include "dremio.telemetry.clusterId.annotations" . | nindent 2 }}
 spec:
   ttlSecondsAfterFinished: 900
   template:
     metadata:
       name: dremio-cluster-id
+      {{- include "dremio.telemetry.clusterId.podAnnotations" . | nindent 6 }}
     spec:
       serviceAccountName: dremio-cluster-id
       {{- include "dremio.telemetry.clusterId.priorityClassName" $ | nindent 6 }}

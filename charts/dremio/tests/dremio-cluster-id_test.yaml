@@ -325,3 +325,195 @@ tests:
             runAsUser: 999
             seccompProfile:
               type: RuntimeDefault
+
+  - it: should not include Job annotations by default
+    documentIndex: 4
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: should include Job annotations when configured
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          annotations:
+            argocd.argoproj.io/hook: Skip
+            example.com/custom-annotation: "custom-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+      - equal:
+          path: metadata.annotations["example.com/custom-annotation"]
+          value: "custom-value"
+  - it: should include single Job annotation when configured
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          annotations:
+            argocd.argoproj.io/hook: Skip
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+  - it: should not include Job annotations when empty
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          annotations: {}
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  # Pod annotations tests
+  - it: should not include pod annotations by default
+    documentIndex: 4
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+  - it: should include pod annotations when configured
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          podAnnotations:
+            prometheus.io/scrape: "true"
+            example.com/pod-annotation: "pod-value"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+      - equal:
+          path: spec.template.metadata.annotations["example.com/pod-annotation"]
+          value: "pod-value"
+  - it: should include single pod annotation when configured
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          podAnnotations:
+            prometheus.io/scrape: "true"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+  - it: should not include pod annotations when empty
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          podAnnotations: {}
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+  - it: should support both Job and pod annotations together
+    documentIndex: 4
+    set:
+      telemetry:
+        clusterId:
+          annotations:
+            argocd.argoproj.io/hook: Skip
+          podAnnotations:
+            prometheus.io/scrape: "true"
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+
+  - it: should use global annotations when clusterId.annotations is not set
+    documentIndex: 4
+    set:
+      annotations:
+        global.annotation: "global-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["global.annotation"]
+          value: "global-value"
+  - it: should use telemetry.annotations when clusterId.annotations is not set
+    documentIndex: 4
+    set:
+      telemetry:
+        annotations:
+          component.annotation: "component-value"
+    asserts:
+      - equal:
+          path: metadata.annotations["component.annotation"]
+          value: "component-value"
+  - it: should prefer telemetry.annotations over global annotations
+    documentIndex: 4
+    set:
+      annotations:
+        test.annotation: "global"
+      telemetry:
+        annotations:
+          test.annotation: "component"
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "component"
+  - it: should prefer clusterId.annotations over telemetry.annotations and global annotations
+    documentIndex: 4
+    set:
+      annotations:
+        test.annotation: "global"
+      telemetry:
+        annotations:
+          test.annotation: "component"
+        clusterId:
+          annotations:
+            test.annotation: "specific"
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "specific"
+  - it: should use global podAnnotations when clusterId.podAnnotations is not set
+    documentIndex: 4
+    set:
+      podAnnotations:
+        global.pod: "global-pod-value"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["global.pod"]
+          value: "global-pod-value"
+  - it: should use telemetry.podAnnotations when clusterId.podAnnotations is not set
+    documentIndex: 4
+    set:
+      telemetry:
+        podAnnotations:
+          component.pod: "component-pod-value"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["component.pod"]
+          value: "component-pod-value"
+  - it: should prefer telemetry.podAnnotations over global podAnnotations
+    documentIndex: 4
+    set:
+      podAnnotations:
+        test.pod: "global"
+      telemetry:
+        podAnnotations:
+          test.pod: "component"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["test.pod"]
+          value: "component"
+  - it: should prefer clusterId.podAnnotations over telemetry.podAnnotations and global podAnnotations
+    documentIndex: 4
+    set:
+      podAnnotations:
+        test.pod: "global"
+      telemetry:
+        podAnnotations:
+          test.pod: "component"
+        clusterId:
+          podAnnotations:
+            test.pod: "specific"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["test.pod"]
+          value: "specific"

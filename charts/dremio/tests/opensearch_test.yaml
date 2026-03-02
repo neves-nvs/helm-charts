@@ -8,6 +8,285 @@ templates:
 set:
   opensearch.enabled: true
 tests:
+  - it: should not include custom annotations on opensearch-pre-install Job by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+  - it: should include Job annotations on opensearch-pre-install when configured
+    set:
+      opensearch.preInstallJob.annotations:
+        argocd.argoproj.io/hook: Skip
+        example.com/custom: "value"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+      - equal:
+          path: metadata.annotations["example.com/custom"]
+          value: "value"
+  - it: should include pod annotations on opensearch-pre-install when configured
+    set:
+      opensearch.preInstallJob.podAnnotations:
+        prometheus.io/scrape: "true"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+
+  - it: should not include custom annotations on opensearch-keystore-creator Job by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-keystore-creator
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+  - it: should include Job annotations on opensearch-keystore-creator when configured
+    set:
+      opensearch.keystoreJob.annotations:
+        argocd.argoproj.io/hook: Skip
+    documentSelector:
+      path: metadata.name
+      value: opensearch-keystore-creator
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+  - it: should include pod annotations on opensearch-keystore-creator when configured
+    set:
+      opensearch.keystoreJob.podAnnotations:
+        prometheus.io/scrape: "false"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-keystore-creator
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "false"
+
+  - it: should not include custom annotations on opensearch-post-init-delay Job by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-post-init-delay
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: post-install,post-upgrade
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+  - it: should include Job annotations on opensearch-post-init-delay when configured
+    set:
+      opensearch.postInstallJob.annotations:
+        argocd.argoproj.io/hook: Skip
+    documentSelector:
+      path: metadata.name
+      value: opensearch-post-init-delay
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+  - it: should include pod annotations on opensearch-post-init-delay when configured
+    set:
+      opensearch.postInstallJob.podAnnotations:
+        sidecar.istio.io/inject: "false"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-post-init-delay
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["sidecar.istio.io/inject"]
+          value: "false"
+
+  - it: should not include custom annotations on opensearch-cert-rotation CronJob by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cert-rotation
+    asserts:
+      - notExists:
+          path: metadata.annotations
+  - it: should include CronJob annotations on opensearch-cert-rotation when configured
+    set:
+      opensearch.certRotationCronJob.annotations:
+        example.com/cronjob: "cert-rotation"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cert-rotation
+    asserts:
+      - equal:
+          path: metadata.annotations["example.com/cronjob"]
+          value: "cert-rotation"
+  - it: should include pod annotations on opensearch-cert-rotation when configured
+    set:
+      opensearch.certRotationCronJob.podAnnotations:
+        prometheus.io/scrape: "true"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cert-rotation
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+
+  - it: should not include custom annotations on delete-opensearchcluster Job by default
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+      - notExists:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+  - it: should include Job annotations on delete-opensearchcluster when configured
+    set:
+      opensearch.preDeleteJob.annotations:
+        argocd.argoproj.io/hook: Skip
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Skip
+  - it: should include pod annotations on delete-opensearchcluster when configured
+    set:
+      opensearch.preDeleteJob.podAnnotations:
+        cleanup: "true"
+    documentSelector:
+      path: metadata.name
+      value: delete-opensearchcluster
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["cleanup"]
+          value: "true"
+
+  # Coalesce tests - three-tier fallback for opensearch-pre-install (specific → component → global)
+  - it: should use global annotations for opensearch-pre-install when not set
+    set:
+      annotations:
+        global.annotation: "global-value"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["global.annotation"]
+          value: "global-value"
+  - it: should use opensearch.annotations when preInstallJob.annotations is not set
+    set:
+      opensearch:
+        annotations:
+          component.annotation: "component-value"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["component.annotation"]
+          value: "component-value"
+  - it: should prefer opensearch.annotations over global annotations
+    set:
+      annotations:
+        test.annotation: "global"
+      opensearch:
+        annotations:
+          test.annotation: "component"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "component"
+  - it: should prefer preInstallJob.annotations over opensearch.annotations and global annotations
+    set:
+      annotations:
+        test.annotation: "global"
+      opensearch:
+        annotations:
+          test.annotation: "component"
+        preInstallJob:
+          annotations:
+            test.annotation: "specific"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: metadata.annotations["test.annotation"]
+          value: "specific"
+  - it: should use global podAnnotations for opensearch-pre-install when not set
+    set:
+      podAnnotations:
+        global.pod: "global-pod"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["global.pod"]
+          value: "global-pod"
+  - it: should use opensearch.podAnnotations when preInstallJob.podAnnotations is not set
+    set:
+      opensearch:
+        podAnnotations:
+          component.pod: "component-pod"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["component.pod"]
+          value: "component-pod"
+  - it: should prefer opensearch.podAnnotations over global podAnnotations
+    set:
+      podAnnotations:
+        test.pod: "global"
+      opensearch:
+        podAnnotations:
+          test.pod: "component"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["test.pod"]
+          value: "component"
+  - it: should prefer preInstallJob.podAnnotations over opensearch.podAnnotations and global podAnnotations
+    set:
+      podAnnotations:
+        test.pod: "global"
+      opensearch:
+        podAnnotations:
+          test.pod: "component"
+        preInstallJob:
+          podAnnotations:
+            test.pod: "specific"
+    documentSelector:
+      path: metadata.name
+      value: opensearch-pre-install
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["test.pod"]
+          value: "specific"
+
   - it: should use custom pre-install job image
     set:
       opensearch.preInstallJob:

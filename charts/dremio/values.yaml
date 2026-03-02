@@ -684,6 +684,8 @@ opensearch:
       tag: 26.1.4
     nodeSelector: {}
     serviceAccountAnnotations: {}
+    annotations: {}
+    podAnnotations: {}
     keystoreCreator:
       resources:
         requests:
@@ -692,6 +694,18 @@ opensearch:
         limits:
           cpu: "100m"
           memory: "128Mi"
+  keystoreJob:
+    annotations: {}
+    podAnnotations: {}
+  postInstallJob:
+    annotations: {}
+    podAnnotations: {}
+  certRotationCronJob:
+    annotations: {}
+    podAnnotations: {}
+  preDeleteJob:
+    annotations: {}
+    podAnnotations: {}
   enableHttpBasicAuth: true
   bootstrap:
     nodeSelector: {}
@@ -777,9 +791,12 @@ telemetry:
   serviceAccountAnnotations: {}
   clusterId:
     serviceAccountAnnotations: {}
+    annotations: {}
+    podAnnotations: {}
 
 mongodbHooks:
   serviceAccountAnnotations: {}
+  annotations: {}
   nodeSelector: {}
   podSecurityContext:
     fsGroup: 65534
