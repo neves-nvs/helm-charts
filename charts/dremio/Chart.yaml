@@ -17,7 +17,7 @@ type: application
 dependencies:
 
   - name: dremio-mongodb-operator-helm
-    version: 1.21.2-dremio-20260126163058-1f46b33
+    version: 1.21.1-dremio-20251103174242-5f562d3
     repository: oci://quay.io/dremio
     alias: mongodbOperator
 
