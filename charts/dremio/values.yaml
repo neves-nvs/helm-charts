@@ -338,7 +338,7 @@ initResources:
     cpu: 10m
     memory: 10Mi
   limits:
-    cpu: 2000m
+    cpu: "2"
     memory: 512Mi
 
 extraVolumes: []

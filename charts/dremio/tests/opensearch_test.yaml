@@ -463,7 +463,7 @@ tests:
           value: 10Mi
       - equal:
           path: spec.initHelper.resources.limits.cpu
-          value: 2000m
+          value: "2"
       - equal:
           path: spec.initHelper.resources.limits.memory
           value: 512Mi
