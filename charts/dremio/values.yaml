@@ -720,6 +720,29 @@ opensearch:
 
 nats:
   enabled: true
+
+  # Client-side security for Dremio pods connecting to NATS.
+  # Server-side TLS is configured through the upstream NATS chart's config.nats.tls section.
+  client:
+    tls:
+      # Enable TLS for Dremio-to-NATS connections. Requires the NATS server to have TLS enabled.
+      enabled: false
+      # Kubernetes Secret containing the CA certificate used to verify the NATS server.
+      caSecret: ""
+      # Key within the secret that holds the CA certificate PEM file.
+      caSecretKey: "ca.crt"
+      # For mTLS: Kubernetes TLS Secret containing the client certificate and private key.
+      # The server must have --tlsverify enabled. Any standard PEM key format is supported.
+      clientSecret: ""
+      # Keys within the client secret that hold the certificate and private key PEM files.
+      clientSecretCertKey: "tls.crt"
+      clientSecretKeyKey: "tls.key"
+    auth:
+      # Kubernetes Secret containing the NATS authentication token.
+      tokenSecret: ""
+      # Key within the secret that holds the token value.
+      tokenSecretKey: "token"
+
   # The topologySpreadConstraints ensures NATS pods are distributed evenly across nodes
   # maxSkew: 1 means the difference between nodes with most and least pods can't exceed 1
   # whenUnsatisfiable: DoNotSchedule prevents pod scheduling if constraint can't be met

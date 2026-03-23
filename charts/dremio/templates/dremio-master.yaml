@@ -75,6 +75,7 @@ spec:
         - name: dremio-tls
           mountPath: /opt/dremio/tls
         {{- end }}
+        {{- include "dremio.nats.client.tls.volumeMount" $ | nindent 8 }}
         {{- if $.Values.opensearch.enabled }}
         - name: dremio-opensearch
           mountPath: /opt/dremio/opensearch
@@ -103,6 +104,7 @@ spec:
             -Dservices.coordinator.auto-upgrade={{ ne .Values.coordinator.autoUpgrade false }}
             -Dservices.nats.service-name={{ include "dremio.nats.serviceName" .}}
             -Dservices.nats.service-port={{ include "dremio.nats.servicePort" .}}
+            {{- include "dremio.nats.client.tls.javaOptions" $ | nindent 12 }}
             -Dservices.opensearch.service-name={{ include "dremio.opensearch.serviceName" .}}
             -Dservices.opensearch.service-port={{ include "dremio.opensearch.servicePort" .}}
             -XX:ActiveProcessorCount={{- include "dremio.coordinator.activeProcessorCount" $ }}
@@ -110,6 +112,7 @@ spec:
           value: "/opt/dremio/aws/credentials"
         - name: AWS_SHARED_CREDENTIALS_FILE
           value: "/opt/dremio/aws/credentials"
+        {{- include "dremio.nats.client.auth.env" $ | nindent 8 }}
         {{- include "dremio.coordinator.engine.envs" $ | nindent 8 }}
         {{- include "dremio.coordinator.log.path" $ | nindent 8 }}
         {{- include "dremio.coordinator.extraEnvs" $ | nindent 8 }}
@@ -347,6 +350,7 @@ spec:
           - key: tls.crt
             path: tls.crt
       {{- end }}
+      {{- include "dremio.nats.client.tls.volume" $ | nindent 6 }}
       {{- if $.Values.opensearch.enabled }}
       - name: {{ .Values.opensearch.tlsCertsSecretName }}
         secret:
