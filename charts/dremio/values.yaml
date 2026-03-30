@@ -769,7 +769,7 @@ nats:
   container:
     image:
       repository: quay.io/dremio/nats
-      tag: 2.11.8-alpine
+      tag: 2.11.15-alpine
       pullPolicy: IfNotPresent
     merge:
       resources:
