@@ -578,6 +578,9 @@ spec:
         name: {{ .Values.opensearch.tlsCertsSecretName }}-admin
       securityConfigSecret:
         name: opensearch-security-config
+      updateJob:
+        resources:
+          {{- $.Values.opensearch.security.config.updateJob.resources | toYaml | nindent 12 }}
     tls:
       http:
         secret:
