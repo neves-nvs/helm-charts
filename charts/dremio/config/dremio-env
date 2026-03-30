@@ -87,3 +87,9 @@
 
 # Warning: Do not set DREMIO_JAVA_SERVER_EXTRA_OPTS in dremio-env.
 # Please see the values.yaml extraStartParams for setting additional options for Dremio process startup.
+
+# Ensure JVM fatal error logs are written to the log directory with a unique
+# timestamp so successive crashes do not overwrite each other.
+# WARNING: This line appends to DREMIO_JAVA_SERVER_EXTRA_OPTS — it does not overwrite it.
+# Do not add additional DREMIO_JAVA_SERVER_EXTRA_OPTS assignments below this line.
+DREMIO_JAVA_SERVER_EXTRA_OPTS="${DREMIO_JAVA_SERVER_EXTRA_OPTS} -XX:ErrorFile=${DREMIO_LOG_DIR}/hs_err_$(date +%Y%m%d%H%M%S)_${$}.log"

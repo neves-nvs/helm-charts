@@ -322,7 +322,6 @@ data:
                     -XX:+UseG1GC
                     -XX:+AlwaysPreTouch
                     -XX:HeapDumpPath=/opt/dremio/data
-                    -XX:ErrorFile=/opt/dremio/data/hs_err_pid%p.log
                     -XX:MaxGCPauseMillis=500
                     -XX:InitiatingHeapOccupancyPercent=25
                     -Xlog:gc*,classhisto*=trace:file=/opt/dremio/data/log/gc.log:uptime,time,tags,level:filecount=1,filesize=4M
