@@ -78,6 +78,8 @@ spec:
           value: {{ .Values.engine.executor.volumes.log.pvc.name }}
         - name: LOG_PVC_DELETE_GRACE_PERIOD
           value: {{ .Values.engine.executor.volumes.log.pvc.deleteGracePeriod }}
+        - name: DREMIO_ENGINE_OPERATOR_CLUSTER_DOMAIN
+          value: {{ .Values.cluster.domain | default "cluster.local" | quote }}
         {{- include "dremio.engine.operator.extraEnvs" $ | nindent 8 }}
         ports:
         - containerPort: 8080

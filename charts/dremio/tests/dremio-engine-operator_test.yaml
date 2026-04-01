@@ -727,3 +727,24 @@ tests:
       - notMatchRegex:
           path: data["executor-statefulset-template.yaml"]
           pattern: "priorityClassName:"
+
+  # Cluster Domain Tests
+  - it: should set DREMIO_ENGINE_OPERATOR_CLUSTER_DOMAIN to default cluster.local
+    documentIndex: 1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_ENGINE_OPERATOR_CLUSTER_DOMAIN
+            value: "cluster.local"
+  - it: should set DREMIO_ENGINE_OPERATOR_CLUSTER_DOMAIN to custom domain
+    documentIndex: 1
+    set:
+      cluster:
+        domain: custom.domain
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DREMIO_ENGINE_OPERATOR_CLUSTER_DOMAIN
+            value: "custom.domain"
