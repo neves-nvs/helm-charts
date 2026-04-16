@@ -314,8 +314,7 @@ data:
                   mountPath: /opt/dremio/data
                 - name: dremio-license
                   mountPath: /opt/dremio/license
-                - name: dremio-default-executor-c3-0
-                  mountPath: /opt/dremio/cloudcache/c0
+                {{- include "dremio.c3VolumeMounts" . | nindent 16 }}
               env:
                 - name: DREMIO_MAX_MEMORY_SIZE_MB
                   value: "0"

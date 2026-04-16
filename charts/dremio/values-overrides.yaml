@@ -326,6 +326,16 @@ engine:
     #     type: "emptyDir"
     #     emptyDir:
     #       sizeLimit: "50Gi"
+    #
+    # 5. Multi-drive C3 cache (multiple volumes for increased IOPS):
+    # volumes:
+    #   c3:
+    #     - type: "pvc"
+    #       pvc:
+    #         storageClass: "fast-nvme"
+    #     - type: "pvc"
+    #       pvc:
+    #         storageClass: "fast-nvme"
 
     # Extra init containers for engine executors
     #

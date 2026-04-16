@@ -321,6 +321,164 @@ tests:
           path: data["executor-statefulset-template.yaml"]
           pattern: "storage: 100Gi"
 
+  # C3 Volume Tests
+  - it: should have default single C3 PVC volume and mount
+    documentIndex: 7
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "mountPath: /opt/dremio/cloudcache/c0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storage: 0Gi"
+
+  - it: should support multi-drive C3 PVC array
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              - type: "pvc"
+              - type: "pvc"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-1"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "mountPath: /opt/dremio/cloudcache/c0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "mountPath: /opt/dremio/cloudcache/c1"
+
+  - it: should support multi-drive C3 with per-volume storageClass
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              - type: "pvc"
+                pvc:
+                  storageClass: "fast-nvme-0"
+              - type: "pvc"
+                pvc:
+                  storageClass: "fast-nvme-1"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storageClassName: fast-nvme-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storageClassName: fast-nvme-1"
+
+  - it: should support backward-compatible single C3 object
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              type: "pvc"
+              pvc:
+                storageClass: "legacy-storage"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "storageClassName: legacy-storage"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "mountPath: /opt/dremio/cloudcache/c0"
+
+  - it: should support backward-compatible single C3 hostPath object
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              type: "hostPath"
+              hostPath:
+                path: "/mnt/single-cache"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "path: /mnt/single-cache"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "mountPath: /opt/dremio/cloudcache/c0"
+
+  - it: should support multi-drive C3 hostPath array
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              - type: "hostPath"
+                hostPath:
+                  path: "/mnt/cache0"
+              - type: "hostPath"
+                hostPath:
+                  path: "/mnt/cache1"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "path: /mnt/cache0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-1"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "path: /mnt/cache1"
+
+  - it: should support multi-drive C3 emptyDir array
+    documentIndex: 7
+    set:
+      engine:
+        executor:
+          volumes:
+            c3:
+              - type: "emptyDir"
+                emptyDir:
+                  sizeLimit: "50Gi"
+              - type: "emptyDir"
+                emptyDir:
+                  sizeLimit: "100Gi"
+                  medium: "Memory"
+    asserts:
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-0"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "sizeLimit: 50Gi"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "name: dremio-default-executor-c3-1"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "sizeLimit: 100Gi"
+      - matchRegex:
+          path: data["executor-statefulset-template.yaml"]
+          pattern: "medium: Memory"
+
   # podSecurityContext Tests
   - it: should have default podSecurityContext for engine operator
     documentIndex: 1

@@ -197,28 +197,38 @@ Usage:
 {{- end }}
 
 {{/*
-Generate a volume definition for the C3 cache volume (hostPath or emptyDir only)
+Generate volume definitions for C3 cache volumes (hostPath or emptyDir only).
+Supports both a single object (backward compat) and an array of volume configs.
 Usage:
   {{- include "dremio.c3Volume" . | nindent 8 }}
 */}}
 {{- define "dremio.c3Volume" -}}
-{{- if eq ((.Values.engine.executor.volumes).c3).type "hostPath" }}
-- name: dremio-default-executor-c3-0
+{{- $c3 := ((.Values.engine.executor.volumes).c3) -}}
+{{- $volumes := list -}}
+{{- if kindIs "slice" $c3 -}}
+  {{- $volumes = $c3 -}}
+{{- else if $c3 -}}
+  {{- $volumes = list $c3 -}}
+{{- end -}}
+{{- range $index, $vol := $volumes -}}
+{{- if eq $vol.type "hostPath" }}
+- name: dremio-default-executor-c3-{{ $index }}
   hostPath:
-    path: {{ .Values.engine.executor.volumes.c3.hostPath.path }}
-    {{- if .Values.engine.executor.volumes.c3.hostPath.type }}
-    type: {{ .Values.engine.executor.volumes.c3.hostPath.type }}
+    path: {{ $vol.hostPath.path }}
+    {{- if $vol.hostPath.type }}
+    type: {{ $vol.hostPath.type }}
     {{- end }}
-{{- else if eq ((.Values.engine.executor.volumes).c3).type "emptyDir" }}
-- name: dremio-default-executor-c3-0
+{{- else if eq $vol.type "emptyDir" }}
+- name: dremio-default-executor-c3-{{ $index }}
   emptyDir:
-    {{- if .Values.engine.executor.volumes.c3.emptyDir.sizeLimit }}
-    sizeLimit: {{ .Values.engine.executor.volumes.c3.emptyDir.sizeLimit }}
+    {{- if $vol.emptyDir.sizeLimit }}
+    sizeLimit: {{ $vol.emptyDir.sizeLimit }}
     {{- end }}
-    {{- if .Values.engine.executor.volumes.c3.emptyDir.medium }}
-    medium: {{ .Values.engine.executor.volumes.c3.emptyDir.medium }}
+    {{- if $vol.emptyDir.medium }}
+    medium: {{ $vol.emptyDir.medium }}
     {{- end }}
-{{- end }}
+{{- end -}}
+{{- end -}}
 {{- end }}
 
 {{/*
@@ -242,23 +252,58 @@ Usage:
 {{- end }}
 
 {{/*
-Generate a volumeClaimTemplate for the C3 cache volume (PVC only)
+Generate volumeClaimTemplates for C3 cache volumes (PVC only).
+Supports both a single object (backward compat) and an array of volume configs.
+Storage size is always 0Gi — the operator patches the real size at runtime.
 Usage:
   {{- include "dremio.c3VolumeClaimTemplate" . | nindent 4 }}
 */}}
 {{- define "dremio.c3VolumeClaimTemplate" -}}
-{{- if eq (((.Values.engine.executor.volumes).c3).type | default "pvc") "pvc" }}
+{{- $c3 := ((.Values.engine.executor.volumes).c3) -}}
+{{- $volumes := list -}}
+{{- if kindIs "slice" $c3 -}}
+  {{- $volumes = $c3 -}}
+{{- else if $c3 -}}
+  {{- $volumes = list $c3 -}}
+{{- else -}}
+  {{- $volumes = list (dict) -}}
+{{- end -}}
+{{- range $index, $vol := $volumes -}}
+{{- if eq ($vol.type | default "pvc") "pvc" }}
 - metadata:
-    name: dremio-default-executor-c3-0
+    name: dremio-default-executor-c3-{{ $index }}
   spec:
     accessModes: [ "ReadWriteOnce" ]
-    {{- if (((.Values.engine.executor.volumes).c3).pvc).storageClass }}
-    storageClassName: {{ .Values.engine.executor.volumes.c3.pvc.storageClass }}
+    {{- if (($vol).pvc).storageClass }}
+    storageClassName: {{ $vol.pvc.storageClass }}
     {{- end }}
     resources:
       requests:
         storage: 0Gi
+{{- end -}}
+{{- end -}}
 {{- end }}
+
+{{/*
+Generate volume mounts for C3 cache volumes.
+Supports both a single object (backward compat) and an array of volume configs.
+Usage:
+  {{- include "dremio.c3VolumeMounts" . | nindent 8 }}
+*/}}
+{{- define "dremio.c3VolumeMounts" -}}
+{{- $c3 := ((.Values.engine.executor.volumes).c3) -}}
+{{- $volumes := list -}}
+{{- if kindIs "slice" $c3 -}}
+  {{- $volumes = $c3 -}}
+{{- else if $c3 -}}
+  {{- $volumes = list $c3 -}}
+{{- else -}}
+  {{- $volumes = list (dict) -}}
+{{- end -}}
+{{- range $index, $vol := $volumes }}
+- name: dremio-default-executor-c3-{{ $index }}
+  mountPath: /opt/dremio/cloudcache/c{{ $index }}
+{{- end -}}
 {{- end }}
 
 {{/*

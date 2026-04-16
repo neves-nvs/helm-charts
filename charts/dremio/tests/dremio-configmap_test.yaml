@@ -251,6 +251,22 @@ tests:
           path: data["dremio.conf"]
           pattern: 'path\.fs:\s*\["/opt/dremio/cloudcache/c0"\]'
 
+  - it: should include additional C3 cache paths for multi-drive engine operator volumes
+    template: dremio-configmap.yaml
+    set:
+      engine:
+        enabled: true
+        executor:
+          volumes:
+            c3:
+              - type: "pvc"
+              - type: "pvc"
+    asserts:
+      - documentIndex: 0
+        matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'path\.fs \+= "/opt/dremio/cloudcache/c1"'
+
   - it: should allow disabling cloudCache per engine
     template: dremio-configmap.yaml
     set:
