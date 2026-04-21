@@ -380,3 +380,14 @@ Catalog - Pod Extra Init Containers
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Catalog Server - Dremio Catalog - External Access - Auth server URL
+*/}}
+{{- define "dremio.catalog.authServerUrl" -}}
+{{- if .Values.catalog.externalAccess.authentication.authServerUrl -}}
+{{ .Values.catalog.externalAccess.authentication.authServerUrl }}
+{{- else -}}
+http{{- if .Values.coordinator.web.tls.enabled }}s{{ end }}://dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}:{{ .Values.coordinator.web.port }}
+{{- end -}}
+{{- end -}}

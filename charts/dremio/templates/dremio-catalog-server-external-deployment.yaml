@@ -88,11 +88,12 @@ spec:
               value: "dremio-master-0.dremio-cluster-pod.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}"
             - name: quarkus.grpc.clients.fgac.port
               value: "45679"
-            {{- if $.Values.coordinator.web.tls.enabled }}
+            {{- $authServerUrl := include "dremio.catalog.authServerUrl" . }}
             - name: quarkus.oidc.auth-server-url
-              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
+              value: {{ $authServerUrl | quote }}
             - name: quarkus.oidc.jwks-path
-              value: "https://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
+              value: {{ printf "%s/oauth/discovery/jwks.json" $authServerUrl | quote }}
+            {{- if $.Values.coordinator.web.tls.enabled }}
             - name: quarkus.oidc.tls.tls-configuration-name
               value: "coordinator-web"
             - name: quarkus.tls.coordinator-web.trust-store.pem.certs
@@ -101,11 +102,6 @@ spec:
             - name: quarkus.tls.coordinator-web.hostname-verification-algorithm
               value: "NONE"
             {{- end }}
-            {{- else }}
-            - name: quarkus.oidc.auth-server-url
-              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047"
-            - name: quarkus.oidc.jwks-path
-              value: "http://{{ tpl .Values.catalog.externalAccess.authentication.authServerHostname . }}:9047/oauth/discovery/jwks.json"
             {{- end }}
             - name: quarkus.mongodb.database
               value: "{{ include "dremio.mongodb.db" $ }}"

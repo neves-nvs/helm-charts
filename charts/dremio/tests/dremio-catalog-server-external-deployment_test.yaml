@@ -42,6 +42,67 @@ tests:
       - notExists:
           path: spec.template.spec.nodeSelector
 
+  - it: should generate correct auth server URL when TLS is disabled
+    set:
+      coordinator.web.tls.enabled: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.auth-server-url
+            value: "http://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:9047"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.jwks-path
+            value: "http://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:9047/oauth/discovery/jwks.json"
+  - it: should generate correct auth server URL when TLS is enabled
+    set:
+      coordinator.web.tls.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.auth-server-url
+            value: "https://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:9047"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.jwks-path
+            value: "https://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:9047/oauth/discovery/jwks.json"
+  - it: should generate correct auth server URL with custom coordinator port
+    set:
+      coordinator.web.tls.enabled: true
+      coordinator.web.port: 443
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.auth-server-url
+            value: "https://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:443"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.jwks-path
+            value: "https://dremio-master-0.dremio-cluster-pod.my-namespace.svc.cluster.local:443/oauth/discovery/jwks.json"
+  - it: should use custom authServerUrl when provided
+    set:
+      catalog:
+        externalAccess:
+          authentication:
+            authServerUrl: "http://custom-auth-server:8080"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.auth-server-url
+            value: "http://custom-auth-server:8080"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: quarkus.oidc.jwks-path
+            value: "http://custom-auth-server:8080/oauth/discovery/jwks.json"
+
   - it: catalog.externalAccess should take priority
     set:
       catalog:

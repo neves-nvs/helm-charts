@@ -619,7 +619,13 @@
                 "enabled": { "type": "boolean" },
                 "image": { "type": "object" },
                 "replicas": { "type": "integer", "minimum": 0 },
-                "authentication": { "type": "object" },
+                "authentication": {
+                  "type": "object",
+                  "properties": {
+                    "authServerUrl": { "type": "string" },
+                    "disableHostnameVerification": { "type": "boolean" }
+                  }
+                },
                 "tls": {
                   "type": "object",
                   "properties": {
