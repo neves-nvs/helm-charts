@@ -12,13 +12,17 @@
 
 # set -e  # Exit on any error - disabled for better error handling
 
-# Configuration Dictionary: Maps dependency names to their new repository URLs
-# To add new dependencies, simply add new key-value pairs here
-declare -A DEPENDENCY_UPDATES=(
-    ["dremio-mongodb-operator-helm"]="oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm"
-    ["dremio-opensearch-operator-helm"]="oci://us-west1-docker.pkg.dev/dremio-1093/dremio"
-    # Add more dependencies here as needed:
-    # ["another-dependency"]="oci://new-repository-url"
+# Configuration: Maps dependency names to their new repository URLs
+# To add new dependencies, add a matching entry to both arrays (same index)
+DEPENDENCY_NAMES=(
+    "dremio-mongodb-operator-helm"
+    "dremio-opensearch-operator-helm"
+    # Add more dependencies here as needed
+)
+DEPENDENCY_REPOS=(
+    "oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm"
+    "oci://us-west1-docker.pkg.dev/dremio-1093/dremio"
+    # Add matching repository URLs here
 )
 
 CHART_FILE="charts/dremio/Chart.yaml"
@@ -32,7 +36,7 @@ if [ ! -f "$CHART_FILE" ]; then
 fi
 
 echo "Updating dependencies in $CHART_FILE..."
-echo "Dependencies to update: ${!DEPENDENCY_UPDATES[@]}"
+echo "Dependencies to update: ${DEPENDENCY_NAMES[*]}"
 echo ""
 
 # Create a backup of the original file
@@ -48,9 +52,10 @@ declare -a skipped_dependencies=()
 # Copy original file to temp file for processing
 cp "$CHART_FILE" "$TEMP_FILE"
 
-# Iterate through each dependency in the configuration dictionary
-for dependency_name in "${!DEPENDENCY_UPDATES[@]}"; do
-    new_repository="${DEPENDENCY_UPDATES[$dependency_name]}"
+# Iterate through each dependency in the configuration
+for i in "${!DEPENDENCY_NAMES[@]}"; do
+    dependency_name="${DEPENDENCY_NAMES[$i]}"
+    new_repository="${DEPENDENCY_REPOS[$i]}"
 
     echo "Processing dependency: $dependency_name"
 

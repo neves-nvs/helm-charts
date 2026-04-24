@@ -590,7 +590,7 @@ opensearchOperator:
     watchNamespace: ""
     image:
       repository: quay.io/dremio/dremio-opensearch-operator
-      tag: "2.8.0-dremio-20251224222641-ee3f1ce"
+      tag: "3.0.2-dremio-20260409141730-6b4d437"
   serviceAccount:
     create: false
     name: dremio-opensearch-operator
@@ -630,7 +630,7 @@ opensearch:
   image:
     repository: quay.io/dremio/dremio-search-opensearch
     tag: 26.1.6
-  version: "3.3.0"
+  version: "3.6.0"
   replicas: 3
   affinity:
     podAntiAffinity:
@@ -666,7 +666,7 @@ opensearch:
   dashboards:
     enable: false
     replicas: 1
-    version: "3.3.0"
+    version: "3.6.0"
 
   oidcProxy:
     nodeSelector: {}

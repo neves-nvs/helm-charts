@@ -125,6 +125,8 @@ spec:
                 path: generate_security_config.sh
         - name: workdir
           emptyDir: {}
+        - name: tmp
+          emptyDir: {}
       securityContext:
         {{- toYaml .Values.opensearch.podSecurityContext | nindent 8 }}
       containers:
@@ -136,6 +138,8 @@ spec:
               mountPath: /opensearch-config-scripts
             - name: workdir
               mountPath: /opensearch
+            - name: tmp
+              mountPath: /tmp
           command: ["/bin/bash", "-c"]
           args:
             - |

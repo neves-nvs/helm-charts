@@ -17,8 +17,8 @@ type: application
 dependencies:
 
   - name: dremio-mongodb-operator-helm
-    version: 1.21.1-dremio-20251103174242-5f562d3
-    repository: oci://quay.io/dremio
+    version: 1.22.0-dremio-20260309181927-8c0e4f1
+    repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-mongodb-operator-helm
     alias: mongodbOperator
 
   - condition: nats.enabled
@@ -28,6 +28,6 @@ dependencies:
 
   - condition: opensearch.enabled
     name: dremio-opensearch-operator-helm
-    version: 2.8.0-dremio-20251224222641-ee3f1ce
-    repository: oci://quay.io/dremio
+    version: 3.0.2-dremio-20260409141730-6b4d437
+    repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio
     alias: opensearchOperator

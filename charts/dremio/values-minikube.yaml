@@ -127,7 +127,7 @@ opensearchOperator:
   manager:
     image:
       repository: us-west1-docker.pkg.dev/dremio-1093/dremio/dremio-opensearch-operator
-      tag: "2.8.0-dremio-20251224222641-ee3f1ce"
+      tag: "3.0.2-dremio-20260409141730-6b4d437"
 
 # To update security configuration after the cluster is started, follow below steps. This example is for admin password.
 #  1. Reinstall helm chart ot make new security config available in opensearch pod
