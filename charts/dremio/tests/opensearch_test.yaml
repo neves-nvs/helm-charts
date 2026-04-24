@@ -114,36 +114,6 @@ tests:
           path: spec.template.metadata.annotations["sidecar.istio.io/inject"]
           value: "false"
 
-  - it: should not include custom annotations on opensearch-cert-rotation CronJob by default
-    documentSelector:
-      path: metadata.name
-      value: opensearch-cert-rotation
-    asserts:
-      - notExists:
-          path: metadata.annotations
-  - it: should include CronJob annotations on opensearch-cert-rotation when configured
-    set:
-      opensearch.certRotationCronJob.annotations:
-        example.com/cronjob: "cert-rotation"
-    documentSelector:
-      path: metadata.name
-      value: opensearch-cert-rotation
-    asserts:
-      - equal:
-          path: metadata.annotations["example.com/cronjob"]
-          value: "cert-rotation"
-  - it: should include pod annotations on opensearch-cert-rotation when configured
-    set:
-      opensearch.certRotationCronJob.podAnnotations:
-        prometheus.io/scrape: "true"
-    documentSelector:
-      path: metadata.name
-      value: opensearch-cert-rotation
-    asserts:
-      - equal:
-          path: spec.jobTemplate.spec.template.metadata.annotations["prometheus.io/scrape"]
-          value: "true"
-
   - it: should not include custom annotations on delete-opensearchcluster Job by default
     documentSelector:
       path: metadata.name
@@ -329,16 +299,6 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.nodeSelector
-          value: { node: "big" }
-  - it: should set nodeSelector on cert-rotation
-    set:
-      opensearch.preInstallJob.nodeSelector: { node: "big" }
-    documentSelector:
-      path: metadata.name
-      value: opensearch-cert-rotation
-    asserts:
-      - equal:
-          path: spec.jobTemplate.spec.template.spec.nodeSelector
           value: { node: "big" }
   - it: should set nodeSelector on opensearch pre install job
     set:
@@ -809,4 +769,57 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.tolerations
+
+  # TLS cert Secret tests
+  - it: should create node TLS cert Secret by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-tls-certs
+    asserts:
+      - isKind:
+          of: Secret
+      - exists:
+          path: data["ca.crt"]
+      - exists:
+          path: data["tls.crt"]
+      - exists:
+          path: data["tls.key"]
+  - it: should create admin TLS cert Secret by default
+    documentSelector:
+      path: metadata.name
+      value: opensearch-tls-certs-admin
+    asserts:
+      - isKind:
+          of: Secret
+      - exists:
+          path: data["ca.crt"]
+      - exists:
+          path: data["tls.crt"]
+      - exists:
+          path: data["tls.key"]
+  - it: should allowlist both CN-only and full DNs for nodes and admin
+    documentSelector:
+      path: kind
+      value: OpenSearchCluster
+    asserts:
+      - equal:
+          path: spec.security.tls.http.adminDn[0]
+          value: "CN=admin"
+      - equal:
+          path: spec.security.tls.http.adminDn[1]
+          value: "CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US"
+      - equal:
+          path: spec.security.tls.transport.adminDn[0]
+          value: "CN=admin"
+      - equal:
+          path: spec.security.tls.transport.adminDn[1]
+          value: "CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US"
+      - equal:
+          path: spec.security.tls.transport.nodesDn[0]
+          value: "CN=opensearch-cluster.NAMESPACE.svc.cluster.local"
+      - equal:
+          path: spec.security.tls.transport.nodesDn[1]
+          value: "CN=opensearch-cluster.NAMESPACE.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US"
+
+
 

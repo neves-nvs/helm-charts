@@ -36,7 +36,7 @@ metadata:
 rules:
 - apiGroups: [""]
   resources: ["secrets"]
-  verbs: ["get", "create", "delete"]
+  verbs: ["get", "create", "delete", "patch"]
 - apiGroups: ["opensearch.dremio.io"]
   resources: ["opensearchclusters"]
   verbs: ["get", "delete", "list", "watch", "patch"]
@@ -95,8 +95,6 @@ data:
     {{ .Files.Get "config/opensearch/roles-mapping.yaml" | nindent 4 }}
   generate_security_config.sh: |-
     {{ .Files.Get "scripts/opensearch/generate_security_config.sh" | nindent 4 }}
-  generate_tls_cert.sh: |-
-    {{ .Files.Get "scripts/opensearch/generate_tls_cert.sh" | nindent 4 }}
 ---
 # OpenSearch security config generator job.
 apiVersion: batch/v1
@@ -125,8 +123,6 @@ spec:
                 path: roles_mapping.yml
               - key: generate_security_config.sh
                 path: generate_security_config.sh
-              - key: generate_tls_cert.sh
-                path: generate_tls_cert.sh
         - name: workdir
           emptyDir: {}
       securityContext:
@@ -149,14 +145,6 @@ spec:
               cp /opensearch-config-scripts/* /opensearch
               chmod +x /opensearch/*.sh
               cd /opensearch
-
-              {{- if not $.Values.opensearch.disableTlsCertGeneration }}
-              # Generate TLS certificate.
-              TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
-              # Include name of the opensearch service into cert domain names.
-              DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}
-              /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
-              {{- end }}
 
               # Create admin password secret.
               ADMIN_CREDENTIALS_SECRET={{ .Values.opensearch.clusterName }}-admin-credentials
@@ -182,6 +170,24 @@ spec:
                 "$COORDINATOR_SERVICE_ACCOUNT" \
                 "$ROLES_MAPPING_TEMPLATE_PATH" \
                 "$CLUSTER_DOMAIN"
+
+              {{- if not $.Values.opensearch.disableTlsCertGeneration }}
+              # Helm's genPrivateKey produces PKCS#1 RSA keys ("BEGIN RSA PRIVATE KEY"),
+              # but OpenSearch's Java security layer requires PKCS#8 ("BEGIN PRIVATE KEY").
+              # Convert each key in-place by patching the Kubernetes Secret.
+              for SECRET_NAME in {{ .Values.opensearch.tlsCertsSecretName }} {{ .Values.opensearch.tlsCertsSecretName }}-admin; do
+                kubectl get secret "$SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.tls\.key}' | base64 -d > /tmp/current.key
+                if grep -q "BEGIN RSA PRIVATE KEY" /tmp/current.key; then
+                  openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in /tmp/current.key -out /tmp/pkcs8.key
+                  PKCS8_B64=$(base64 -w 0 /tmp/pkcs8.key)
+                  kubectl patch secret "$SECRET_NAME" -n "$NAMESPACE" --type=merge -p "{\"data\":{\"tls.key\":\"${PKCS8_B64}\"}}"
+                  echo "Converted ${SECRET_NAME} tls.key from PKCS#1 to PKCS#8"
+                else
+                  echo "${SECRET_NAME} tls.key is already in PKCS#8 format, skipping conversion"
+                fi
+              done
+              {{- end }}
+
           securityContext:
             {{- toYaml .Values.opensearch.containerSecurityContext | nindent 12 }}
           resources:
@@ -348,76 +354,68 @@ spec:
         secret:
           secretName: opensearch-tls-certs-admin   # contains ca.crt, tls.crt, tls.key
 ---
+{{- $adminDn := "CN=admin" -}}
+{{- $nodeDn := printf "CN=%s.%s.svc.%s" .Values.opensearch.serviceName .Release.Namespace .Values.cluster.domain -}}
 {{- if not $.Values.opensearch.disableTlsCertGeneration }}
-# OpenSearch TLS certificate rotation.
-apiVersion: batch/v1
-kind: CronJob
+{{- $secretName := .Values.opensearch.tlsCertsSecretName -}}
+{{- $adminSecretName := printf "%s-admin" $secretName -}}
+{{- $existingSecret := lookup "v1" "Secret" .Release.Namespace $secretName -}}
+{{- $existingAdminSecret := lookup "v1" "Secret" .Release.Namespace $adminSecretName -}}
+{{- $reusingExistingTlsSecrets := and $existingSecret $existingAdminSecret -}}
+{{- $caCrt := "" -}}
+{{- $tlsCrt := "" -}}
+{{- $tlsKey := "" -}}
+{{- $adminCrt := "" -}}
+{{- $adminKey := "" -}}
+{{- if $reusingExistingTlsSecrets -}}
+  {{- $caCrt = index $existingSecret.data "ca.crt" -}}
+  {{- $tlsCrt = index $existingSecret.data "tls.crt" -}}
+  {{- $tlsKey = index $existingSecret.data "tls.key" -}}
+  {{- $adminCrt = index $existingAdminSecret.data "tls.crt" -}}
+  {{- $adminKey = index $existingAdminSecret.data "tls.key" -}}
+{{- else -}}
+  {{- $caKey := genPrivateKey "rsa" -}}
+  {{- $ca := genCAWithKey "opensearch-ca" 3650 $caKey -}}
+  {{- $dnsName := printf "%s.%s.svc.%s" .Values.opensearch.serviceName .Release.Namespace .Values.cluster.domain -}}
+  {{- $nodeKey := genPrivateKey "rsa" -}}
+  {{- $nodeCert := genSignedCertWithKey $dnsName nil (list $dnsName) 365 $ca $nodeKey -}}
+  {{- $adminPrivKey := genPrivateKey "rsa" -}}
+  {{- $adminCert := genSignedCertWithKey "admin" nil (list "admin") 365 $ca $adminPrivKey -}}
+  {{- $caCrt = $ca.Cert | b64enc -}}
+  {{- $tlsCrt = $nodeCert.Cert | b64enc -}}
+  {{- $tlsKey = $nodeKey | b64enc -}}
+  {{- $adminCrt = $adminCert.Cert | b64enc -}}
+  {{- $adminKey = $adminPrivKey | b64enc -}}
+{{- end }}
+# OpenSearch node TLS certificate secret.
+apiVersion: v1
+kind: Secret
 metadata:
-  name: opensearch-cert-rotation
-  {{- include "dremio.opensearch.certRotationCronJob.annotations" . | nindent 2 }}
-spec:
-  # On the first of every month at midnight UTC.
-  schedule: "0 0 1 * *"
-  # Limits on number of finished jobs to keep.
-  successfulJobsHistoryLimit: 2
-  failedJobsHistoryLimit: 5
-  jobTemplate:
-    spec:
-      # At most two retries.
-      backoffLimit: 2
-      template:
-        metadata:
-          {{- include "dremio.opensearch.certRotationCronJob.podAnnotations" . | nindent 10 }}
-        spec:
-          serviceAccountName: dremio-opensearch-aux
-          {{- include "dremio.opensearch.preInstallJob.priorityClassName" $ | nindent 10 }}
-          {{- include "dremio.opensearch.preInstallJob.nodeSelector" $ | nindent 10 }}
-          volumes:
-            - name: opensearch-config-scripts
-              configMap:
-                name: opensearch-config-scripts
-                items:
-                  - key: generate_tls_cert.sh
-                    path: generate_tls_cert.sh
-            - name: workdir
-              emptyDir: {}
-          securityContext:
-            {{- toYaml .Values.opensearch.podSecurityContext | nindent 12 }}
-          containers:
-            - name: config-generator
-              image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
-              imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy }}
-              volumeMounts:
-                - name: opensearch-config-scripts
-                  mountPath: /opensearch-config-scripts
-                - name: workdir
-                  mountPath: /opensearch
-              command: ["/bin/bash", "-c"]
-              args:
-                - |
-                  set -e
-
-                  # Copy scripts from read-only volume and make them executable.
-                  cp /opensearch-config-scripts/* /opensearch
-                  chmod +x /opensearch/*.sh
-                  cd /opensearch
-
-                  # Generate TLS certificate.
-                  TLS_CERTS_SECRET_NAME={{ .Values.opensearch.tlsCertsSecretName }}
-                  # Include name of the opensearch service into cert domain names.
-                  DOMAIN_NAMES={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }}
-                  /opensearch/generate_tls_cert.sh "$TLS_CERTS_SECRET_NAME" "$DOMAIN_NAMES"
-              securityContext:
-                {{- toYaml .Values.opensearch.containerSecurityContext | nindent 16 }}
-              resources:
-                limits:
-                  cpu: 100m
-                  memory: 100Mi
-                requests:
-                  cpu: 100m
-                  memory: 100Mi
-          # Retry on failure.
-          restartPolicy: OnFailure
+  name: {{ $secretName }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+    "helm.sh/hook-weight": "-15"
+type: Opaque
+data:
+  ca.crt: {{ $caCrt }}
+  tls.crt: {{ $tlsCrt }}
+  tls.key: {{ $tlsKey }}
+---
+# OpenSearch admin TLS certificate secret.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $adminSecretName }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+    "helm.sh/hook-weight": "-15"
+type: Opaque
+data:
+  ca.crt: {{ $caCrt }}
+  tls.crt: {{ $adminCrt }}
+  tls.key: {{ $adminKey }}
 ---
 {{- end }}
 apiVersion: v1
@@ -586,13 +584,19 @@ spec:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
-        adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+        adminDn:
+          - '{{ $adminDn }}'
+          - '{{ $adminDn }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US'
       transport:
         secret:
           name: {{ .Values.opensearch.tlsCertsSecretName }}
         generate: false
-        adminDn: ['CN=admin,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
-        nodesDn: ['CN={{ .Values.opensearch.serviceName }}.{{ .Release.Namespace }}.svc.{{ .Values.cluster.domain }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US' ]
+        adminDn:
+          - '{{ $adminDn }}'
+          - '{{ $adminDn }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US'
+        nodesDn:
+          - '{{ $nodeDn }}'
+          - '{{ $nodeDn }},OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US'
   dashboards:
     enable: {{ .Values.opensearch.dashboards.enable }}
     version: {{ .Values.opensearch.dashboards.version }}
