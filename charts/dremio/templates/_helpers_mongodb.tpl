@@ -341,6 +341,12 @@ MongoDB - Backup - MonrogDB CRD Storage Configuration
 {{- $mongoStorageType = "gcs" }}
 {{- else if eq $.Values.distStorage.type "azureStorage" }}
 {{- $mongoStorageType = "azure" }}
+{{- else if and (eq $.Values.distStorage.type "aws") $.Values.distStorage.aws.s3Compatible }}
+{{- $mongoStorageType = "minio" }}
+{{- end }}
+{{- $tlsVerification := $.Values.distStorage.aws.tlsVerification }}
+{{- if eq $tlsVerification nil }}
+{{- $tlsVerification = $.Values.distStorage.aws.tls }}
 {{- end }}
 {{- include "dremio.mongodb.backup.storage.name" $ }}:
   type: {{ $mongoStorageType }}
@@ -352,8 +358,44 @@ MongoDB - Backup - MonrogDB CRD Storage Configuration
     {{- if $.Values.distStorage.aws.endpoint }}
     endpointUrl: {{ $.Values.distStorage.aws.endpoint | quote }}
     {{- end }}
-    {{- if not $.Values.distStorage.aws.tls }}
+    {{- if not $tlsVerification }}
     insecureSkipTLSVerify: true
+    {{- end }}
+    {{- if hasKey $.Values.distStorage.aws "pathStyleAccess" }}
+    forcePathStyle: {{ $.Values.distStorage.aws.pathStyleAccess }}
+    {{- end }}
+    prefix: {{ include "dremio.mongodb.backup.storage.prefix" $.Values.distStorage.aws.path | quote }}
+  {{- else if eq $mongoStorageType "minio" }}
+  {{- if not $.Values.distStorage.aws.endpoint }}
+  {{- fail "distStorage.aws.endpoint is required when distStorage.aws.s3Compatible is true" }}
+  {{- end }}
+  {{- if ne $.Values.distStorage.aws.authentication "accessKeySecret" }}
+  {{- fail "distStorage.aws.authentication must be accessKeySecret when distStorage.aws.s3Compatible is true" }}
+  {{- end }}
+  {{- $endpointUrl := urlParse $.Values.distStorage.aws.endpoint }}
+  {{- if not $endpointUrl.host }}
+  {{- fail "distStorage.aws.endpoint must include a host" }}
+  {{- end }}
+  {{- if and $endpointUrl.path (ne $endpointUrl.path "") (ne $endpointUrl.path "/") }}
+  {{- fail "distStorage.aws.endpoint must not include a path" }}
+  {{- end }}
+  {{- if not (and $.Values.distStorage.aws.credentials.accessKey $.Values.distStorage.aws.credentials.secret) }}
+  {{- fail "distStorage.aws.credentials.accessKey and distStorage.aws.credentials.secret are required when distStorage.aws.s3Compatible is true" }}
+  {{- end }}
+  minio:
+    bucket: {{ $.Values.distStorage.aws.bucketName | quote }}
+    {{- if $.Values.distStorage.aws.region }}
+    region: {{ $.Values.distStorage.aws.region | quote }}
+    {{- end }}
+    endpointUrl: {{ $endpointUrl.host | quote }}
+    {{- if hasKey $.Values.distStorage.aws "pathStyleAccess" }}
+    forcePathStyle: {{ $.Values.distStorage.aws.pathStyleAccess }}
+    {{- end }}
+    {{- if eq $endpointUrl.scheme "https" }}
+    secure: true
+    {{- if not $tlsVerification }}
+    insecureSkipTLSVerify: true
+    {{- end }}
     {{- end }}
     prefix: {{ include "dremio.mongodb.backup.storage.prefix" $.Values.distStorage.aws.path | quote }}
   {{- else if eq $mongoStorageType "gcs" }}

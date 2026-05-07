@@ -122,6 +122,18 @@
   {{- else -}}
     {{ fail "Unrecognized AWS authentication mode." }}
   {{- end -}}
+  {{- if hasKey $.Values.distStorage.aws "pathStyleAccess" }}
+  <property>
+    <name>fs.s3a.path.style.access</name>
+    <value>{{ $.Values.distStorage.aws.pathStyleAccess }}</value>
+  </property>
+  {{- end -}}
+  {{- if $.Values.distStorage.aws.s3Compatible }}
+  <property>
+    <name>dremio.s3.compat</name>
+    <value>true</value>
+  </property>
+  {{- end -}}
   {{- if $.Values.distStorage.aws.extraProperties -}}
   {{- $.Values.distStorage.aws.extraProperties | nindent 4 }}
   {{- end -}}

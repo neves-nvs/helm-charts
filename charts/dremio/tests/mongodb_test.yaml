@@ -121,6 +121,7 @@ tests:
   - it: should set replicaset service account
     set:
       mongodb.serviceAccount: my-service-account
+      mongodb.backup.enabled: true
     documentIndex: 2
     asserts:
       - equal: { path: "spec.replsets[0].serviceAccountName", value: "my-service-account" }
@@ -466,6 +467,22 @@ tests:
       mongodb.backup.enabled: true
     documentIndex: 2
     asserts: [ { exists: { path: spec.backup } }, { equal: { path: spec.backup.enabled, value: true } } ]
+  # The accessKeySecret restriction is intentionally scoped to PBM's MinIO-backed
+  # MongoDB backups. Dist storage itself may still use non-static AWS auth modes
+  # when MongoDB backups are disabled.
+  - it: should not require accessKeySecret for s3Compatible when backups are disabled
+    set:
+      mongodb.backup.enabled: false
+      distStorage:
+        type: aws
+        aws:
+          authentication: metadata
+          bucketName: my-s3-bucket
+          endpoint: https://example.com:9000
+          path: /dremio/data/
+          s3Compatible: true
+    documentIndex: 2
+    asserts: [ { notExists: { path: spec.backup } } ]
   - it: should set backup image
     set:
       mongodb.backup.enabled: true
@@ -798,7 +815,7 @@ tests:
                 prefix: dremio/data/catalog-backups
                 credentialsSecret: my-release-mongodb-backup
 
-  - it: should configure S3-compatible backup storage
+  - it: should configure native S3 backup storage with custom endpoint
     set:
       mongodb.backup.enabled: true
       distStorage:
@@ -806,7 +823,33 @@ tests:
         aws:
           bucketName: my-s3-bucket
           region: us-west-2
-          endpoint: https://example.com
+          endpoint: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                endpointUrl: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.s3.forcePathStyle
+
+  - it: should preserve deprecated tls=false behavior for native S3 backup storage
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          endpoint: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
           tls: false
           path: /dremio/data/
     documentIndex: 2
@@ -820,9 +863,453 @@ tests:
               s3:
                 bucket: my-s3-bucket
                 region: us-west-2
-                endpointUrl: https://example.com
+                endpointUrl: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
                 insecureSkipTLSVerify: true
                 prefix: dremio/data/catalog-backups
+
+  - it: should prefer tlsVerification over deprecated tls for native S3 backup storage
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          endpoint: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
+          tls: false
+          tlsVerification: true
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                endpointUrl: https://bucket.vpce-example.s3.us-east-1.vpce.amazonaws.com
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.s3.insecureSkipTLSVerify
+
+  - it: should configure native S3 backup storage with explicit pathStyleAccess
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          bucketName: my-s3-bucket
+          region: us-west-2
+          path: /dremio/data/
+          pathStyleAccess: false
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: s3
+              main: true
+              s3:
+                bucket: my-s3-bucket
+                region: us-west-2
+                forcePathStyle: false
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3-compatible backup storage as minio type (HTTP)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: http://example.com:9000
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.minio.forcePathStyle
+
+  - it: should configure S3-compatible backup storage with explicit pathStyleAccess
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: http://example.com:9000
+          pathStyleAccess: true
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                forcePathStyle: true
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3-compatible backup storage as minio type (HTTPS, default verification)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: https://example.com:9000
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                secure: true
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.minio.insecureSkipTLSVerify
+
+  - it: should configure S3-compatible backup storage as minio type (HTTPS, skip verification)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: https://example.com:9000
+          tlsVerification: false
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                secure: true
+                insecureSkipTLSVerify: true
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3-compatible backup storage as minio type (HTTPS, deprecated tls=false)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: https://example.com:9000
+          tls: false
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                secure: true
+                insecureSkipTLSVerify: true
+                prefix: dremio/data/catalog-backups
+
+  - it: should prefer tlsVerification over deprecated tls when both are set
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: https://example.com:9000
+          tls: false
+          tlsVerification: true
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                secure: true
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.minio.insecureSkipTLSVerify
+
+  - it: should configure S3-compatible backup storage as minio type (HTTP, endpoint with trailing slash)
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          region: us-west-2
+          s3Compatible: true
+          endpoint: http://example.com:9000/
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                region: us-west-2
+                endpointUrl: example.com:9000
+                prefix: dremio/data/catalog-backups
+
+  - it: should configure S3-compatible backup storage as minio type without region
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: http://example.com:9000
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                endpointUrl: example.com:9000
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.minio.region
+
+  - it: should fail when s3Compatible is true but endpoint is not set
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.endpoint is required when distStorage.aws.s3Compatible is true
+
+  - it: should fail when s3Compatible is true but endpoint includes a path
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: http://example.com:9000/minio
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.endpoint must not include a path
+
+  - it: should configure S3-compatible backup storage without forcing endpoint scheme validation
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: ftp://example.com:9000
+          path: /dremio/data/
+    documentIndex: 2
+    asserts:
+      - isSubset:
+          path: spec.backup.storages
+          content:
+            my-release-catalog-backups:
+              type: minio
+              main: true
+              minio:
+                bucket: my-s3-bucket
+                credentialsSecret: my-release-mongodb-backup
+                endpointUrl: example.com:9000
+                prefix: dremio/data/catalog-backups
+      - notExists:
+          path: spec.backup.storages.my-release-catalog-backups.minio.secure
+
+  - it: should fail when s3Compatible is true but endpoint is missing a host
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: example.com:9000
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.endpoint must include a host
+
+  - it: should fail when s3Compatible is true but endpoint host is empty
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: https://
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.endpoint must include a host
+
+  - it: should fail when s3Compatible is true but authentication is not accessKeySecret
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: metadata
+          bucketName: my-s3-bucket
+          credentials:
+            accessKey: access-key
+            secret: secret-key
+          s3Compatible: true
+          endpoint: http://example.com:9000
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.authentication must be accessKeySecret when distStorage.aws.s3Compatible is true
+
+  - it: should fail when s3Compatible is true but access key credentials are not set
+    set:
+      mongodb.backup.enabled: true
+      distStorage:
+        type: aws
+        aws:
+          authentication: accessKeySecret
+          bucketName: my-s3-bucket
+          s3Compatible: true
+          endpoint: http://example.com:9000
+          path: /dremio/data/
+    asserts:
+      - failedTemplate:
+          errorMessage: distStorage.aws.credentials.accessKey and distStorage.aws.credentials.secret are required when distStorage.aws.s3Compatible is true
 
   - it: should configure GCS backup storage with auto authentication (with secret)
     set:

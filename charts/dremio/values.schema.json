@@ -525,6 +525,29 @@
               "properties": {
                 "bucketName": { "type": "string" },
                 "path": { "type": "string" },
+                "region": { "type": "string" },
+                "s3Compatible": {
+                  "type": "boolean",
+                  "description": "Set to true when using S3-compatible storage (e.g. MinIO)",
+                  "default": false
+                },
+                "endpoint": {
+                  "type": "string",
+                  "description": "Custom endpoint URL including scheme (e.g. https://minio:9000). Required when s3Compatible is true, optional otherwise"
+                },
+                "pathStyleAccess": {
+                  "type": "boolean",
+                  "description": "Optional override for path-style bucket access in both Dremio core-site.xml and MongoDB backup storage config"
+                },
+                "tls": {
+                  "type": "boolean",
+                  "description": "Deprecated alias for tlsVerification on 3.2.x release branches",
+                  "default": true
+                },
+                "tlsVerification": {
+                  "type": "boolean",
+                  "description": "Enforce TLS certificate verification for MongoDB backup connections. Takes precedence over deprecated tls when set."
+                },
                 "authentication": { "type": "string", "enum": ["metadata", "accessKeySecret", "awsProfile", "podIdentity"] }
               }
             },
@@ -1241,7 +1264,12 @@
             "properties": {
               "distStorage": {
                 "properties": {
-                  "type": { "const": "aws" }
+                  "type": { "const": "aws" },
+                  "aws": {
+                    "properties": {
+                      "s3Compatible": { "const": false }
+                    }
+                  }
                 },
                 "required": ["type"]
               }

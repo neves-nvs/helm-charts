@@ -322,6 +322,7 @@ distStorage:
     bucketName: ""
     path: "/"
     region: ""
+    s3Compatible: false
     endpoint: ""
     tls: true
     authentication: "metadata"
@@ -518,7 +519,7 @@ mongodb:
     enabled: true
     image:
       repository: quay.io/dremio/percona/percona-backup-mongodb
-      tag: 2.11.0
+      tag: 2.13.0
     resources:
       requests:
         cpu: 300m
@@ -547,7 +548,7 @@ mongodb:
 mongodbOperator:
   image:
     repository: quay.io/dremio/dremio-mongodb-operator
-    tag: 1.21.1-dremio-20251103171954-1edf5999
+    tag: 1.22.0-dremio-20260309155537-5856026fe
   fullnameOverride: "dremio-mongodb-operator"
   podSecurityContext:
     runAsNonRoot: true

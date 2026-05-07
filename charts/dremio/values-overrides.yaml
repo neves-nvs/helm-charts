@@ -180,15 +180,27 @@ distStorage:
   aws:
     bucketName: "AWS Bucket Name"
     path: "/"
-    # region: The AWS region for the S3 bucket. Required for MongoDB backups.
+    # region: The AWS region for the S3 bucket. Required for MongoDB backups when s3Compatible is
+    # false (i.e. when using native AWS S3). Optional when s3Compatible is true.
     region: "AWS Region"
-    # The S3 endpoint to use. Required for MongoDB backups when using an S3-compatible storage solution.
-    # (You must also specify the endpoint in the extraProperties section below.)
-    #endpoint: "https://example.com"
-    # Enable or disable verification of the storage server TLS certificate. Disabling it may be
-    # useful e.g. to skip TLS verification for S3-compatible storages with a self-issued certificate.
-    # (You must also specify this in the extraProperties section below.)
+    # Set to true when using an S3-compatible storage solution (e.g. MinIO, Ceph) instead of native
+    # AWS S3. When true, endpoint must also be set.
+    #s3Compatible: false
+    # The endpoint URL, including scheme (e.g. http://example.com:9000 or https://example.com:9000).
+    # Required when s3Compatible is true; optional otherwise. You must also configure the endpoint in
+    # the extraProperties section below for Dremio's own S3A connections.
+    #endpoint: "http://example.com:9000"
+    # Optional override for path-style bucket access. When set, this populates both the MongoDB
+    # backup storage's forcePathStyle setting and fs.s3a.path.style.access in core-site.xml.
+    #pathStyleAccess: true
+    # Deprecated alias for tlsVerification. Kept for backward compatibility in 3.2.x.
+    # If both tls and tlsVerification are set, tlsVerification takes precedence.
     #tls: true
+    # Controls whether TLS certificate verification is enforced for MongoDB backup connections.
+    # When true (default), the server's TLS certificate is validated against trusted CAs.
+    # When false, certificate verification is skipped — useful for self-signed certificates.
+    # Relevant for native S3 backups and for S3-compatible endpoints that use HTTPS.
+    #tlsVerification: true
     authentication: "metadata"
     # If using accessKeySecret for authentication against S3, uncomment the lines below and use the values
     # to configure the appropriate credentials.
@@ -209,11 +221,49 @@ distStorage:
     # Extra Properties
     # Use the extra properties block to provide additional parameters to configure the distributed
     # storage in the generated core-site.xml file.
+    # When using an S3-compatible storage solution, you must configure at least the following
+    # properties. Note: fs.s3a.endpoint uses host:port format (without scheme);
+    # the fs.s3a.connection.ssl.enabled property controls HTTP vs HTTPS.
+    # Note: dremio.s3.compat is automatically set to true in core-site.xml when s3Compatible is true.
     #
+    # Example: S3-compatible storage over plain HTTP
+    #s3Compatible: true
+    #endpoint: "http://example.com:9000"
+    #authentication: "accessKeySecret"
+    #credentials:
+    #  accessKey: "MinIO Access Key"
+    #  secret: "MinIO Secret Key"
     #extraProperties: |
     #  <property>
-    #    <name></name>
-    #    <value></value>
+    #    <name>fs.s3a.endpoint</name>
+    #    <value>example.com:9000</value>
+    #  </property>
+    #  <property>
+    #    <name>fs.s3a.connection.ssl.enabled</name>
+    #    <value>false</value>
+    #  </property>
+    #
+    # Example: S3-compatible storage over HTTPS with self-signed certificate
+    # Note: tlsVerification only affects MongoDB backup connections (PBM).
+    # The deprecated tls property behaves the same when tlsVerification is unset.
+    # For Dremio's own S3A connections, import the CA into the Java truststore
+    # via dremio.advancedConfigs.trustStore.
+    #s3Compatible: true
+    #endpoint: "https://example.com:9000"
+    #tlsVerification: false
+    #pathStyleAccess: true
+    #authentication: "accessKeySecret"
+    #credentials:
+    #  accessKey: "MinIO Access Key"
+    #  secret: "MinIO Secret Key"
+    #extraProperties: |
+    #  <property>
+    #    <name>fs.s3a.endpoint</name>
+    #    <value>example.com:9000</value>
+    #  </property>
+    #  <property>
+    #    <name>fs.s3a.connection.ssl.enabled</name>
+    #    <value>true</value>
     #  </property>
 
   # Azure Storage Gen2

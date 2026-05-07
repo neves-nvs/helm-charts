@@ -407,6 +407,91 @@ tests:
           path: data["core-site.xml"]
           pattern: fs\.defaultFS
 
+  # core-site.xml S3 compat tests
+  - it: "should include dremio.s3.compat in core-site.xml when s3Compatible is true"
+    set:
+      distStorage:
+        type: aws
+        aws:
+          bucketName: test-bucket
+          region: us-east-1
+          s3Compatible: true
+          endpoint: http://minio:9000
+          authentication: metadata
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - matchRegex:
+          path: data["core-site.xml"]
+          pattern: "<name>dremio\\.s3\\.compat</name>\\s*<value>true</value>"
+
+  - it: "should not include fs.s3a.path.style.access in core-site.xml when pathStyleAccess is unset"
+    set:
+      distStorage:
+        type: aws
+        aws:
+          bucketName: test-bucket
+          region: us-east-1
+          authentication: metadata
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - notMatchRegex:
+          path: data["core-site.xml"]
+          pattern: "fs\\.s3a\\.path\\.style\\.access"
+
+  - it: "should include fs.s3a.path.style.access=true in core-site.xml when pathStyleAccess is true"
+    set:
+      distStorage:
+        type: aws
+        aws:
+          bucketName: test-bucket
+          region: us-east-1
+          authentication: metadata
+          pathStyleAccess: true
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - matchRegex:
+          path: data["core-site.xml"]
+          pattern: "<name>fs\\.s3a\\.path\\.style\\.access</name>\\s*<value>true</value>"
+
+  - it: "should include fs.s3a.path.style.access=false in core-site.xml when pathStyleAccess is false"
+    set:
+      distStorage:
+        type: aws
+        aws:
+          bucketName: test-bucket
+          region: us-east-1
+          authentication: metadata
+          pathStyleAccess: false
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - matchRegex:
+          path: data["core-site.xml"]
+          pattern: "<name>fs\\.s3a\\.path\\.style\\.access</name>\\s*<value>false</value>"
+
+  - it: "should not include dremio.s3.compat in core-site.xml when s3Compatible is false"
+    set:
+      distStorage:
+        type: aws
+        aws:
+          bucketName: test-bucket
+          region: us-east-1
+          authentication: metadata
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - notMatchRegex:
+          path: data["core-site.xml"]
+          pattern: "dremio\\.s3\\.compat"
+
   - it: "should allow for multiple files in Hive3 config"
     set:
       dremio:
