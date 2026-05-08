@@ -369,8 +369,8 @@ MongoDB - Backup - MonrogDB CRD Storage Configuration
   {{- if not $.Values.distStorage.aws.endpoint }}
   {{- fail "distStorage.aws.endpoint is required when distStorage.aws.s3Compatible is true" }}
   {{- end }}
-  {{- if ne $.Values.distStorage.aws.authentication "accessKeySecret" }}
-  {{- fail "distStorage.aws.authentication must be accessKeySecret when distStorage.aws.s3Compatible is true" }}
+  {{- if and (ne $.Values.distStorage.aws.authentication "accessKeySecret") (ne $.Values.distStorage.aws.authentication "awsProfile") }}
+  {{- fail "distStorage.aws.authentication must be accessKeySecret or awsProfile when distStorage.aws.s3Compatible is true" }}
   {{- end }}
   {{- $endpointUrl := urlParse $.Values.distStorage.aws.endpoint }}
   {{- if not $endpointUrl.host }}
