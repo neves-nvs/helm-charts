@@ -178,8 +178,13 @@ nodeSelector:
 
 {{/*
 Opensearch - Bootstrap Pod PriorityClassName 
-NOTE NOT USED or SUPPORTED by the OpenSearch Operator as of 2025-08-05 so we are not implementing it.
 */}}
+{{- define "dremio.opensearch.bootstrap.priorityClassName" -}}
+{{- $priorityClassName := coalesce $.Values.opensearch.bootstrap.priorityClassName $.Values.opensearch.priorityClassName -}}
+{{- if $priorityClassName -}}
+priorityClassName: {{ $priorityClassName }}
+{{- end -}}
+{{- end -}}
 
 {{/*
 Opensearch - Bootstrap Pod Tolerations

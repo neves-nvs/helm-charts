@@ -720,6 +720,7 @@ opensearch:
             memory: "512Mi"
   bootstrap:
     nodeSelector: {}
+    priorityClassName: ~ # high-priority
     tolerations: []
     resources:
       requests:

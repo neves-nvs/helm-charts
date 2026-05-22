@@ -704,6 +704,7 @@ spec:
     {{- include "dremio.opensearch.podLabels" $ | nindent 6 }}
   bootstrap:
     {{- include "dremio.opensearch.bootstrap.nodeSelector" $ | nindent 4 }}
+    {{- include "dremio.opensearch.bootstrap.priorityClassName" $ | nindent 4 }}
     {{- include "dremio.opensearch.bootstrap.tolerations" $ | nindent 4 }}
     {{- if .Values.opensearch.bootstrap.resources }}
     resources: {{ toYaml .Values.opensearch.bootstrap.resources | nindent 6 }}
