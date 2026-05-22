@@ -28,6 +28,6 @@ dependencies:
 
   - condition: opensearch.enabled
     name: dremio-opensearch-operator-helm
-    version: 3.0.2-dremio-20260409141730-6b4d437
+    version: 3.0.2-dremio-20260430052442-67bfca4
     repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio
     alias: opensearchOperator
