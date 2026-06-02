@@ -870,3 +870,87 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.priorityClassName
+
+  # Per-engine nodeSelector isolation: each executor StatefulSet must render
+  # only the nodeSelector that applies to its own engine (engineOverride value,
+  # or the base executor.nodeSelector fallback), never accumulating keys from
+  # another engine's engineOverride.
+  - it: per-engine nodeSelector keys must not accumulate across engines
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["engine-a", "engine-b"]
+        engineOverride:
+          engine-a:
+            nodeSelector:
+              node-role.kubernetes.io/dataplatform: "true"
+          engine-b:
+            nodeSelector:
+              node-role.kubernetes.io/dataplatform-domains: "true"
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        equal:
+          path: metadata.name
+          value: dremio-executor-engine-a
+      - documentIndex: 0
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            node-role.kubernetes.io/dataplatform: "true"
+      - documentIndex: 1
+        equal:
+          path: metadata.name
+          value: dremio-executor-engine-b
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            node-role.kubernetes.io/dataplatform-domains: "true"
+
+  - it: engines without their own nodeSelector should fall back to base, not leak from other engines
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["engine-a", "engine-b"]
+        nodeSelector:
+          tier: base
+        engineOverride:
+          engine-b:
+            nodeSelector:
+              tier: gpu
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            tier: base
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            tier: gpu
+
+  - it: engines with no nodeSelector at any level should render no nodeSelector field
+    template: dremio-executor.yaml
+    set:
+      executor:
+        engines: ["engine-a", "engine-b"]
+        engineOverride:
+          engine-b:
+            nodeSelector:
+              tier: gpu
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        notExists:
+          path: spec.template.spec.nodeSelector
+      - documentIndex: 1
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            tier: gpu

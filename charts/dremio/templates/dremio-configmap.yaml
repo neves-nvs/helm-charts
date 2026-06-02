@@ -37,8 +37,10 @@ data:
 {{ $val | indent 4 }}
     {{- end }}
   {{- end }}
-{{- /* Add binary config files (user provides base64-encoded content) */ -}}
-{{- $configBinaries := $.Values.dremio.configBinaries | default dict -}}
+{{- /* Add binary config files (user provides base64-encoded content).
+       Deep-copy so the `set` below does not mutate $.Values.dremio.configBinaries
+       and leak the truststore entry into subsequent template renders. */ -}}
+{{- $configBinaries := mustDeepCopy ($.Values.dremio.configBinaries | default dict) -}}
 
 {{- /* Add truststore from advancedConfigs if enabled */ -}}
 {{- if (($.Values.dremio.advancedConfigs).trustStore).enabled }}
@@ -85,24 +87,37 @@ data:
 {{ $val | indent 4 }}
   {{- end }}
 ---
-{{- $originalValues := mustDeepCopy $.Values -}}
-{{- range $engine := keys (default (dict) $.Values.executor.engineOverride) -}}
+{{- /*
+  Per-engine ConfigMap rendering. Must not mutate $.Values: each iteration
+  builds an isolated $engineAwareValues via mustDeepCopy and renders
+  config/* against a scoped tpl context, so engine overrides never leak
+  across iterations or into the caller. sortAlpha keeps iteration order
+  deterministic for reproducible chart output.
+*/ -}}
+{{- range $engine := sortAlpha (keys (default (dict) $.Values.executor.engineOverride)) -}}
 {{- if has $engine $.Values.executor.engines -}}
-{{- $_ := mustMergeOverwrite $.Values $originalValues -}}
-{{- $engineAwareConfig := mustDeepCopy $.Values -}}
-{{- $_ := set $engineAwareConfig "currentEngine" $engine }}
-{{- $_ := mustMergeOverwrite $engineAwareConfig.executor (get $.Values.executor.engineOverride $engine) -}}
-{{- $_ := mustMergeOverwrite $.Values $engineAwareConfig -}}
+{{- $engineAwareValues := mustDeepCopy $.Values -}}
+{{- $_ := set $engineAwareValues "currentEngine" $engine }}
+{{- $_ := mustMergeOverwrite $engineAwareValues.executor (get $.Values.executor.engineOverride $engine) -}}
+{{- $engineScope := dict
+    "Values" $engineAwareValues
+    "Files" $.Files
+    "Chart" $.Chart
+    "Release" $.Release
+    "Capabilities" $.Capabilities
+    "Template" $.Template
+-}}
 {{- $temp := dict -}}
 {{- range $key, $val := ($.Files.Glob "config/*").AsConfig | fromYaml }}
-{{- $_ := set $temp $key (tpl $val $) }}
+{{- $_ := set $temp $key (tpl $val $engineScope) }}
 {{- end }}
 {{- $mergedConfig := $temp }}
-{{- $_ := mergeOverwrite $mergedConfig (($.Values.dremio).configFiles) }}
-{{- /* Prepare binary configs (including truststore if enabled) */ -}}
-{{- $engineConfigBinaries := $.Values.dremio.configBinaries | default dict -}}
-{{- if (($.Values.dremio.advancedConfigs).trustStore).enabled }}
-  {{- $trustStoreData := (($.Values.dremio.advancedConfigs).trustStore).binaryData -}}
+{{- $_ := mergeOverwrite $mergedConfig (($engineAwareValues.dremio).configFiles) }}
+{{- /* Prepare binary configs (including truststore if enabled).
+       Deep-copy to avoid mutating $.Values.dremio.configBinaries. */ -}}
+{{- $engineConfigBinaries := mustDeepCopy ($engineAwareValues.dremio.configBinaries | default dict) -}}
+{{- if (($engineAwareValues.dremio.advancedConfigs).trustStore).enabled }}
+  {{- $trustStoreData := (($engineAwareValues.dremio.advancedConfigs).trustStore).binaryData -}}
   {{- $_ := set $engineConfigBinaries "truststore.jks" $trustStoreData }}
 {{- end }}
 apiVersion: v1
@@ -121,7 +136,6 @@ binaryData:
   {{- end }}
 {{- end }}
 ---
-{{- $_ := mustMergeOverwrite $.Values $originalValues -}}
 {{- end -}}
 {{- end -}}
 
