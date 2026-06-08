@@ -8,8 +8,5 @@ dependencies:
 - name: dremio-opensearch-operator-helm
   repository: oci://us-west1-docker.pkg.dev/dremio-1093/dremio
   version: 3.0.2-dremio-20260430052442-67bfca4
-- name: neo4j
-  repository: https://helm.neo4j.com/neo4j
-  version: 2025.10.1
-digest: sha256:f6733f93de30e50081c282ddc8a2a8d1a0f0665650c10036b5362f6c293a33b0
-generated: "2026-04-30T00:27:25.730293-05:00"
+digest: sha256:9a8ee5f15274872247eb1122919937b9c8d6cf4ec1dd218d04e096f6a4eef417
+generated: "2026-06-06T10:31:49.131569+09:00"
