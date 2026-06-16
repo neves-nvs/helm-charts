@@ -224,6 +224,15 @@
                 "enabled": { "type": "boolean" },
                 "replicas": { "type": "integer", "minimum": 1 }
               }
+            },
+            "security": {
+              "type": "object",
+              "properties": {
+                "immutable_admins": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
             }
           }
         },

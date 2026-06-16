@@ -110,6 +110,11 @@ coordinator:
       #     }
       #   }
       # }
+  # Usernames that cannot be removed from the ADMIN role.
+  # security:
+  #   immutable_admins:
+  #     - "adminone"
+  #     - "admintwo"
   resources:
     requests:
       cpu: "32"

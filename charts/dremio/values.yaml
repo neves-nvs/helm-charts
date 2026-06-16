@@ -127,6 +127,9 @@ coordinator:
   readinessProbe:
     failureThreshold: 12
     periodSeconds: 10
+  security:
+    # Usernames that cannot be removed from the ADMIN role.
+    immutable_admins: []
 
 executor:
   resources:

@@ -23,6 +23,34 @@ tests:
       - notMatchRegex:
           path: data["dremio.conf"]
           pattern: trustStore*
+  - it: "dremio.conf should not include immutable_admins when not configured"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - notMatchRegex:
+          path: data["dremio.conf"]
+          pattern: immutable_admins*
+  - it: "dremio.conf should include immutable_admins when configured"
+    set:
+      coordinator:
+        security:
+          immutable_admins:
+            - "john smith"
+            - "jane.doe"
+    documentSelector:
+      path: metadata.name
+      value: dremio-config
+    asserts:
+      - matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'services\.coordinator\.security\.immutable_admins'
+      - matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'john smith'
+      - matchRegex:
+          path: data["dremio.conf"]
+          pattern: 'jane\.doe'
   - it: "dremio.conf should be updated when trustStore is enabled"
     set:
       dremio:
