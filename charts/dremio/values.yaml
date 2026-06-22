@@ -21,6 +21,26 @@
 imagePullSecrets: []
 useOpenShiftRoles: false
 
+openshift:
+  scc:
+    # Render the Dremio SCC + ClusterRole + RoleBindings for every Dremio
+    # service account. Requires cluster-admin to apply.
+    create: false
+
+    # SCC name.
+    # - create=true,  name=""       -> render SCC named "dremio-scc"
+    # - create=true,  name="custom" -> render SCC named "custom"
+    # - create=false, name="my-scc" -> bind to admin-managed SCC "my-scc" (no SCC rendered)
+    # - create=false, name=""       -> bind to OpenShift's built-in nonroot/nonroot-v2
+    #                                  (current useOpenShiftRoles behavior -- backward compat)
+    name: ""
+
+    # SELinux confinement strategy. Default mirrors nonroot-v2.
+    # Set to RunAsAny on clusters with strict SELinux policies where Dremio
+    # workloads need to declare a non-default SELinux type (e.g., spc_t)
+    # via their own podSecurityContext.seLinuxOptions.
+    seLinuxStrategy: MustRunAs
+
 dremio:
   trialImagePullCredentials: ""
   license: ""

@@ -3,6 +3,43 @@
 #
 
 {{- if .Values.useOpenShiftRoles }}
+{{- $sccName := include "dremio.openshift.scc.name" . }}
+{{- if ne $sccName "" }}
+{{- $clusterRoleName := printf "system:openshift:scc:%s" $sccName }}
+{{- $serviceAccounts := include "dremio.openshift.serviceAccounts" . | fromYamlArray }}
+{{- range $i, $sa := $serviceAccounts }}
+{{- if $i }}
+---
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-{{ $sa.label }}-to-use-scc
+subjects:
+  - kind: ServiceAccount
+    name: {{ $sa.name }}
+    namespace: {{ $.Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $clusterRoleName }}
+{{- end }}
+{{- range $engineIndex, $engineName := $.Values.executor.engines }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-dremio-engine-{{ $engineName }}-to-use-scc
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "dremio.executor.serviceAccount" (list $ $engineName) }}
+    namespace: {{ $.Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $clusterRoleName }}
+{{- end }}
+{{- else }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -82,5 +119,6 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: system:openshift:scc:nonroot-v2
+{{- end }}
 {{- end }}
 {{- end -}}

@@ -16,6 +16,21 @@
           "description": "Array of image pull secret names. Must only be defined at the root level."
         },
         "useOpenShiftRoles": { "type": "boolean" },
+        "openshift": {
+          "type": "object",
+          "properties": {
+            "scc": {
+              "type": "object",
+              "properties": {
+                "create": { "type": "boolean", "description": "Render the Dremio SCC + ClusterRole + RoleBindings for every Dremio service account." },
+                "name": { "type": "string", "description": "SCC name. When empty and create=true, defaults to dremio-scc." },
+                "seLinuxStrategy": { "type": "string", "enum": ["MustRunAs", "RunAsAny"], "description": "SELinux confinement strategy for the SCC." }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
         "dremio": {
           "type": "object",
           "properties": {

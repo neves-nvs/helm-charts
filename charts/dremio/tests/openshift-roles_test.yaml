@@ -418,3 +418,198 @@ tests:
           path: metadata.name
           value: allow-dremio-engine-special-to-use-nonroot-v2
         documentIndex: 5
+
+  # --- New SCC-aware tests below ---
+
+  - it: should preserve default behavior when openshift.scc is not set
+    set:
+      useOpenShiftRoles: true
+    asserts:
+      - hasDocuments:
+          count: 4
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot
+        documentIndex: 0
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:nonroot-v2
+        documentIndex: 1
+
+  - it: should render bindings for all Dremio SAs when scc.create is true
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - hasDocuments:
+          count: 9
+      - equal:
+          path: subjects[0].name
+          value: dremio-coordinator
+        documentIndex: 0
+      - equal:
+          path: subjects[0].name
+          value: dremio-engine-executor
+        documentIndex: 1
+      - equal:
+          path: subjects[0].name
+          value: dremio-engine-operator
+        documentIndex: 2
+      - equal:
+          path: subjects[0].name
+          value: dremio-catalog-server
+        documentIndex: 3
+      - equal:
+          path: subjects[0].name
+          value: dremio-catalog-services
+        documentIndex: 4
+      - equal:
+          path: subjects[0].name
+          value: dremio-mongodb
+        documentIndex: 5
+      - equal:
+          path: subjects[0].name
+          value: opensearch-cluster
+        documentIndex: 6
+      - equal:
+          path: subjects[0].name
+          value: zookeeper
+        documentIndex: 7
+      - equal:
+          path: subjects[0].name
+          value: dremio-nats
+        documentIndex: 8
+
+  - it: should bind all SAs to custom SCC name when scc.name is set
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          name: my-scc
+    asserts:
+      - hasDocuments:
+          count: 9
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:my-scc
+        documentIndex: 0
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:my-scc
+        documentIndex: 4
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:my-scc
+        documentIndex: 8
+
+  - it: should use custom SCC name when scc.create is true and name is set
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+          name: custom
+    asserts:
+      - hasDocuments:
+          count: 9
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:custom
+        documentIndex: 0
+
+  - it: should include legacy executor engine bindings under custom SCC mode
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+      executor:
+        engines:
+          - default
+          - gpu
+    asserts:
+      - hasDocuments:
+          count: 11
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-default-to-use-scc
+        documentIndex: 9
+      - equal:
+          path: metadata.name
+          value: allow-dremio-engine-gpu-to-use-scc
+        documentIndex: 10
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:dremio-scc
+        documentIndex: 9
+      - equal:
+          path: roleRef.name
+          value: system:openshift:scc:dremio-scc
+        documentIndex: 10
+
+  - it: should use correct SA for legacy engines with engineOverride under custom SCC
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+      executor:
+        engines:
+          - default
+          - gpu
+        engineOverride:
+          gpu:
+            serviceAccount: custom-gpu-executor
+    asserts:
+      - equal:
+          path: subjects[0].name
+          value: dremio-executor
+        documentIndex: 9
+      - equal:
+          path: subjects[0].name
+          value: custom-gpu-executor
+        documentIndex: 10
+
+  - it: should have correct RoleBinding kind and roleRef for all new-mode bindings
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - isKind:
+          of: RoleBinding
+        documentIndex: 0
+      - equal:
+          path: roleRef.apiGroup
+          value: rbac.authorization.k8s.io
+        documentIndex: 0
+      - equal:
+          path: roleRef.kind
+          value: ClusterRole
+        documentIndex: 0
+
+  - it: should have correct subject namespace for new-mode bindings
+    release:
+      name: test-release
+      namespace: test-namespace
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: subjects[0].kind
+          value: ServiceAccount
+        documentIndex: 0
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 0
+      - equal:
+          path: subjects[0].namespace
+          value: test-namespace
+        documentIndex: 8

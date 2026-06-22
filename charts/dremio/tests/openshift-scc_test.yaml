@@ -1,0 +1,260 @@
+#
+# Copyright (C) 2017-2019 Dremio Corporation. This file is confidential and private property.
+#
+
+suite: Dremio EE Helm Chart.OpenShift SCC Tests
+templates:
+  - openshift-scc.yaml
+set:
+  distStorage:
+    type: gcp
+    gcp:
+      bucketName: test-bucket
+      authentication: auto
+      credentials:
+        clientEmail: test@example.com
+        privateKey: test-private-key
+tests:
+  - it: should not render when useOpenShiftRoles is false
+    set:
+      useOpenShiftRoles: false
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should not render when scc.create is false
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should render 2 documents (SCC + ClusterRole) when both flags are true
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - hasDocuments:
+          count: 2
+
+  - it: should render SCC with default name dremio-scc
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - isKind:
+          of: SecurityContextConstraints
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: dremio-scc
+        documentIndex: 0
+
+  - it: should render ClusterRole with default name
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - isKind:
+          of: ClusterRole
+        documentIndex: 1
+      - equal:
+          path: metadata.name
+          value: system:openshift:scc:dremio-scc
+        documentIndex: 1
+
+  - it: should honor custom SCC name
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+          name: my-custom-scc
+    asserts:
+      - equal:
+          path: metadata.name
+          value: my-custom-scc
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: system:openshift:scc:my-custom-scc
+        documentIndex: 1
+
+  - it: should default seLinuxStrategy to MustRunAs
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: seLinuxContext.type
+          value: MustRunAs
+        documentIndex: 0
+
+  - it: should render seLinuxStrategy RunAsAny when configured
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+          seLinuxStrategy: RunAsAny
+    asserts:
+      - equal:
+          path: seLinuxContext.type
+          value: RunAsAny
+        documentIndex: 0
+
+  - it: should have correct SCC security fields
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: allowHostDirVolumePlugin
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowHostIPC
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowHostNetwork
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowHostPID
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowHostPorts
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowPrivilegeEscalation
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowPrivilegedContainer
+          value: false
+        documentIndex: 0
+      - equal:
+          path: allowedCapabilities
+          value: []
+        documentIndex: 0
+      - equal:
+          path: defaultAddCapabilities
+          value: []
+        documentIndex: 0
+      - equal:
+          path: requiredDropCapabilities
+          value:
+            - ALL
+        documentIndex: 0
+      - equal:
+          path: readOnlyRootFilesystem
+          value: false
+        documentIndex: 0
+      - equal:
+          path: runAsUser.type
+          value: MustRunAsNonRoot
+        documentIndex: 0
+      - equal:
+          path: fsGroup.type
+          value: RunAsAny
+        documentIndex: 0
+      - equal:
+          path: supplementalGroups.type
+          value: RunAsAny
+        documentIndex: 0
+      - equal:
+          path: users
+          value: []
+        documentIndex: 0
+      - equal:
+          path: groups
+          value: []
+        documentIndex: 0
+
+  - it: should have correct SCC volume types
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: volumes
+          value:
+            - configMap
+            - downwardAPI
+            - emptyDir
+            - ephemeral
+            - persistentVolumeClaim
+            - projected
+            - secret
+        documentIndex: 0
+
+  - it: should have correct SCC seccompProfiles
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: seccompProfiles
+          value:
+            - runtime/default
+        documentIndex: 0
+
+  - it: should have correct ClusterRole rules
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+    asserts:
+      - equal:
+          path: rules[0].apiGroups
+          value: ["security.openshift.io"]
+        documentIndex: 1
+      - equal:
+          path: rules[0].resources
+          value: ["securitycontextconstraints"]
+        documentIndex: 1
+      - equal:
+          path: rules[0].resourceNames
+          value: ["dremio-scc"]
+        documentIndex: 1
+      - equal:
+          path: rules[0].verbs
+          value: ["use"]
+        documentIndex: 1
+
+  - it: should have correct ClusterRole rules with custom name
+    set:
+      useOpenShiftRoles: true
+      openshift:
+        scc:
+          create: true
+          name: custom-name
+    asserts:
+      - equal:
+          path: rules[0].resourceNames
+          value: ["custom-name"]
+        documentIndex: 1
