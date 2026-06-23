@@ -820,7 +820,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: quay.io/dremio/busybox:1.37.0-glibc
+          value: quay.io/dremio/busybox:latest-hardened
       - equal:
           path: spec.template.spec.initContainers[0].imagePullPolicy
           value: IfNotPresent

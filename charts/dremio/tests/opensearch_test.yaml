@@ -389,7 +389,7 @@ tests:
     asserts:
       - equal:
           path: spec.initHelper.image
-          value: quay.io/dremio/busybox:1.37.0-glibc
+          value: quay.io/dremio/busybox:latest-hardened
       - equal:
           path: spec.initHelper.imagePullPolicy
           value: IfNotPresent

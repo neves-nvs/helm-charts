@@ -22,7 +22,7 @@ devMode: true
 busyBox:
   image:
     repository: us-west1-docker.pkg.dev/dremio-1093/dremio-extra/busybox
-    tag: 1.37.0-glibc
+    tag: latest-hardened
     pullPolicy: IfNotPresent
 
 utils:

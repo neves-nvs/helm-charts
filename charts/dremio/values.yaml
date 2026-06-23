@@ -70,7 +70,7 @@ cluster:
 busyBox:
   image:
     repository: quay.io/dremio/busybox
-    tag: 1.37.0-glibc
+    tag: latest-hardened
     pullPolicy: IfNotPresent
 
 utils:
@@ -305,8 +305,8 @@ engine:
 
 zookeeper:
   image:
-    repository: quay.io/dremio/zookeeper
-    tag: 3.8.4-jre-17
+    repository: quay.io/dremio/zookeeper-iamguarded
+    tag: 3.8.6-hardened
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -474,7 +474,7 @@ mongodb:
   metrics:
     image:
       repository: quay.io/dremio/percona/mongodb_exporter
-      tag: 0.47.1
+      tag: 0.51.0-hardened
       pullPolicy: IfNotPresent
     resources:
       requests:
@@ -804,7 +804,7 @@ nats:
   container:
     image:
       repository: quay.io/dremio/nats
-      tag: 2.11.15-alpine
+      tag: 2.14.0-hardened
       pullPolicy: IfNotPresent
     merge:
       resources:
@@ -834,7 +834,7 @@ telemetry:
 
   image:
     repository: quay.io/dremio/otel/opentelemetry-collector-contrib
-    tag: 0.151.0
+    tag: 0.151.0-hardened
     pullPolicy: IfNotPresent
   goMemLimit: "1638MiB"
   resources:
