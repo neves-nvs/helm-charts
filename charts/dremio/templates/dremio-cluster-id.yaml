@@ -47,10 +47,41 @@ subjects:
   - kind: ServiceAccount
     name: dremio-cluster-id
 ---
+{{- if $.Values.DremioAdmin }}
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dremio-cluster-id
+  name: dremio-cluster-id-cleanup-{{ .Release.Revision }}
+spec:
+  ttlSecondsAfterFinished: 900
+  template:
+    spec:
+      serviceAccountName: dremio-cluster-id
+      {{- include "dremio.telemetry.clusterId.priorityClassName" $ | nindent 6 }}
+      {{- include "dremio.telemetry.podSecurityContext" $ | nindent 6 }}
+      restartPolicy: Never
+      containers:
+        - name: dremio-cluster-id-cleanup
+          {{- include "dremio.telemetry.containerSecurityContext" $ | nindent 10 }}
+          image: {{ .Values.utils.image.repository }}:{{ .Values.utils.image.tag }}
+          imagePullPolicy: {{ .Values.utils.image.pullPolicy }}
+          resources:
+            limits:
+              cpu: 100m
+              memory: 100Mi
+            requests:
+              cpu: 100m
+              memory: 100Mi
+          command: ["bash", "-c"]
+          args:
+            - |
+              kubectl patch configmap dremio-cluster-id --type=json \
+                -p '[{"op":"remove","path":"/data/cluster_id"}]' || true
+{{- else }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dremio-cluster-id-{{ .Release.Revision }}
   {{- include "dremio.telemetry.clusterId.annotations" . | nindent 2 }}
 spec:
   ttlSecondsAfterFinished: 900
@@ -91,3 +122,4 @@ spec:
                 kubectl patch configmap dremio-cluster-id \
                   --patch "{\"data\":{\"cluster_id\":\"$cluster_id\"}}"
               fi
+{{- end }}

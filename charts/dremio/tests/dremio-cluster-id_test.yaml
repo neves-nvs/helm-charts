@@ -146,7 +146,7 @@ tests:
     asserts:
       - equal:
           path: metadata.name
-          value: dremio-cluster-id
+          value: dremio-cluster-id-0
   - it: should not include priorityClassName by default
     documentIndex: 4
     asserts:
@@ -517,3 +517,47 @@ tests:
       - equal:
           path: spec.template.metadata.annotations["test.pod"]
           value: "specific"
+
+  # Admin mode tests
+  - it: should create ConfigMap, ServiceAccount, Role, RoleBinding, and cleanup Job in admin mode
+    set:
+      DremioAdmin: true
+    asserts:
+      - hasDocuments:
+          count: 5
+      - isKind:
+          of: ConfigMap
+        documentIndex: 0
+      - isKind:
+          of: ServiceAccount
+        documentIndex: 1
+      - isKind:
+          of: Role
+        documentIndex: 2
+      - isKind:
+          of: RoleBinding
+        documentIndex: 3
+      - isKind:
+          of: Job
+        documentIndex: 4
+  - it: should use correct cleanup Job name in admin mode
+    documentIndex: 4
+    set:
+      DremioAdmin: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: dremio-cluster-id-cleanup-0
+  - it: should not create populate Job in admin mode
+    set:
+      DremioAdmin: true
+    asserts:
+      - hasDocuments:
+          count: 5
+      - isKind:
+          of: Job
+        documentIndex: 4
+      - equal:
+          path: metadata.name
+          value: dremio-cluster-id-cleanup-0
+        documentIndex: 4
