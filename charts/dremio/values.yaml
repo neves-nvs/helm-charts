@@ -468,8 +468,8 @@ catalogservices:
 
 mongodb:
   image:
-    repository: quay.io/dremio/percona/percona-server-mongodb
-    tag: 8.0.19-7
+    repository: quay.io/dremio/dremio-percona-server-mongodb
+    tag: 8.0.23-10
     pullPolicy: IfNotPresent
   metrics:
     image:
@@ -541,8 +541,8 @@ mongodb:
   backup:
     enabled: true
     image:
-      repository: quay.io/dremio/percona/percona-backup-mongodb
-      tag: 2.13.0
+      repository: quay.io/dremio/dremio-percona-backup-mongodb
+      tag: 2.14.0
     resources:
       requests:
         cpu: 300m
