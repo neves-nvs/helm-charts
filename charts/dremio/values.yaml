@@ -473,7 +473,7 @@ mongodb:
     pullPolicy: IfNotPresent
   metrics:
     image:
-      repository: quay.io/dremio/percona/mongodb_exporter
+      repository: quay.io/dremio/prometheus/mongodb_exporter
       tag: 0.51.0-hardened
       pullPolicy: IfNotPresent
     resources:
@@ -833,7 +833,7 @@ telemetry:
       app: 1m
 
   image:
-    repository: quay.io/dremio/otel/opentelemetry-collector-contrib
+    repository: quay.io/dremio/opentelemetry-collector-contrib
     tag: 0.151.0-hardened
     pullPolicy: IfNotPresent
   goMemLimit: "1638MiB"
