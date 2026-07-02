@@ -382,18 +382,53 @@ tests:
       - equal:
           path: spec.nodePools[0].persistence.pvc.storageClass
           value: opensearch-storage-class
-  - it: should use default busyBox image for initHelper
+  - it: should use default pre-install job image for initHelper
     documentSelector:
       path: metadata.name
       value: opensearch-cluster
     asserts:
       - equal:
           path: spec.initHelper.image
-          value: quay.io/dremio/busybox:latest-hardened
+          value: quay.io/dremio/dremio-search-init:26.1.9
       - equal:
           path: spec.initHelper.imagePullPolicy
           value: IfNotPresent
-  - it: should use custom busyBox image for initHelper
+  - it: should use custom pre-install job image for initHelper
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      opensearch:
+        preInstallJob:
+          image:
+            repository: custom-search-init
+            tag: custom-tag
+            pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.initHelper.image
+          value: custom-search-init:custom-tag
+      - equal:
+          path: spec.initHelper.imagePullPolicy
+          value: Always
+  - it: should default initHelper imagePullPolicy when pre-install job image pullPolicy is not set
+    documentSelector:
+      path: metadata.name
+      value: opensearch-cluster
+    set:
+      opensearch:
+        preInstallJob:
+          image:
+            repository: custom-search-init
+            tag: custom-tag
+    asserts:
+      - equal:
+          path: spec.initHelper.image
+          value: custom-search-init:custom-tag
+      - equal:
+          path: spec.initHelper.imagePullPolicy
+          value: IfNotPresent
+  - it: should not use busyBox image for initHelper
     documentSelector:
       path: metadata.name
       value: opensearch-cluster
@@ -406,10 +441,10 @@ tests:
     asserts:
       - equal:
           path: spec.initHelper.image
-          value: custom-busybox:custom-tag
+          value: quay.io/dremio/dremio-search-init:26.1.9
       - equal:
           path: spec.initHelper.imagePullPolicy
-          value: Always
+          value: IfNotPresent
   - it: should use default initResources for initHelper
     documentSelector:
       path: metadata.name
@@ -820,6 +855,4 @@ tests:
       - equal:
           path: spec.security.tls.transport.nodesDn[1]
           value: "CN=opensearch-cluster.NAMESPACE.svc.cluster.local,OU=Engineering,O=Dremio,L=San Francisco,ST=CA,C=US"
-
-
 

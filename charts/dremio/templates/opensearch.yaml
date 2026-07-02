@@ -562,8 +562,8 @@ metadata:
   name: {{ .Values.opensearch.clusterName }}
 spec:
   initHelper:
-    image: {{ $.Values.busyBox.image.repository }}:{{ $.Values.busyBox.image.tag }}
-    imagePullPolicy: {{ $.Values.busyBox.image.pullPolicy }}
+    image: {{ $.Values.opensearch.preInstallJob.image.repository }}:{{ $.Values.opensearch.preInstallJob.image.tag }}
+    imagePullPolicy: {{ $.Values.opensearch.preInstallJob.image.pullPolicy | default "IfNotPresent" }}
     resources:
       {{- $.Values.initResources | toYaml | nindent 6 }}
 
