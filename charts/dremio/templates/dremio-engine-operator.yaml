@@ -318,6 +318,10 @@ data:
               env:
                 - name: DREMIO_MAX_MEMORY_SIZE_MB
                   value: "0"
+                - name: DREMIO_MAX_HEAP_MEMORY_SIZE_MB
+                  value: "0"
+                - name: DREMIO_MAX_DIRECT_MEMORY_SIZE_MB
+                  value: "0"
                 - name: DREMIO_JAVA_SERVER_EXTRA_OPTS
                   value: >-
                     -XX:+UseG1GC
@@ -338,11 +342,13 @@ data:
                   value: "0"
                 - name: DREMIO_LOG_DIR
                   value: "/opt/dremio/data/log"
+                - name: JAVA_TOOL_OPTIONS
+                  value: >-
+                    {{- include "dremio.daemonJavaToolOptions" (dict "extraOpts" "$(DREMIO_JAVA_SERVER_EXTRA_OPTS)" "logToFile" "1") | nindent 20 }}
                 - name: DREMIO_HELM_VERSION
                   value: "{{ .Chart.Version }}"
                 {{- include "dremio.executor.extraEnvs" (list $ "") | nindent 16 }}
-              command: [ "/opt/dremio/bin/dremio" ]
-              args: [ "start-fg" ]
+              {{- include "dremio.daemonJavaCommand" $ | nindent 14 }}
               ports:
                 - containerPort: 45678
                   name: server-fabric

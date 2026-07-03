@@ -41,6 +41,7 @@ spec:
       {{- include "dremio.coordinator.podSecurityContext" $ | nindent 6 }}
       containers:
       - name: dremio-coordinator
+        {{- $coordinatorLogToFile := include "dremio.booleanCoalesce" (list $.Values.coordinator.writeLogsToFile (($.Values.coordinator).log).enabled  $.Values.writeLogsToFile (($.Values.dremio).log).enabled 1) }}
         {{- include "dremio.coordinator.containerSecurityContext" $ | nindent 8 }}
         image: {{ $.Values.dremio.image.repository }}:{{ $.Values.dremio.image.tag }}
         imagePullPolicy: {{ $.Values.dremio.image.pullPolicy }}
@@ -105,11 +106,13 @@ spec:
         {{- include "dremio.nats.client.auth.env" $ | nindent 8 }}
         {{- include "dremio.coordinator.engine.envs" $ | nindent 8 }}
         {{- include "dremio.coordinator.log.path" $ | nindent 8 }}
+        - name: JAVA_TOOL_OPTIONS
+          value: >-
+            {{- include "dremio.daemonJavaToolOptions" (dict "extraOpts" "$(DREMIO_JAVA_SERVER_EXTRA_OPTS)" "logToFile" $coordinatorLogToFile) | nindent 12 }}
         {{- include "dremio.coordinator.extraEnvs" $ | nindent 8 }}
         - name: DREMIO_HELM_VERSION
           value: "{{ .Chart.Version }}"
-        command: ["/opt/dremio/bin/dremio"]
-        args: ["start-fg"]
+        {{- include "dremio.daemonJavaCommand" $ | nindent 8 }}
         ports:
         - containerPort: 31010
           name: client

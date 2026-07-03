@@ -230,6 +230,46 @@ for Dremio pods.
 {{- end -}}
 
 {{/*
+Shared - Shell-free Dremio daemon Java options.
+The JVM parses JAVA_TOOL_OPTIONS itself, which preserves existing multi-option
+configuration without requiring bash or another shell to split arguments.
+*/}}
+{{- define "dremio.daemonJavaToolOptions" -}}
+{{- $extraOpts := index . "extraOpts" -}}
+{{- $logToFile := index . "logToFile" -}}
+-Djava.util.logging.config.class=org.slf4j.bridge.SLF4JBridgeHandler
+-Djava.library.path=/opt/dremio/lib/x86_64:/opt/dremio/lib/aarch64
+--add-opens=java.base/java.lang=ALL-UNNAMED
+--add-opens=java.base/java.nio=ALL-UNNAMED
+--add-opens=java.base/java.util=ALL-UNNAMED
+--add-opens=java.base/java.net=ALL-UNNAMED
+--add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+-Ddremio.plugins.path=/opt/dremio/plugins
+-Xmx$(DREMIO_MAX_HEAP_MEMORY_SIZE_MB)m
+-XX:MaxDirectMemorySize=$(DREMIO_MAX_DIRECT_MEMORY_SIZE_MB)m
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:HeapDumpPath=/opt/dremio/data
+-XX:ErrorFile=/opt/dremio/data/hs_err_pid%p.log
+-Dio.netty.maxDirectMemory=-1
+-Dio.netty.tryReflectionSetAccessible=true
+{{- if $logToFile }}
+-Ddremio.log.path=$(DREMIO_LOG_DIR)
+{{- end }}
+{{ $extraOpts }}
+{{- end -}}
+
+{{/*
+Shared - Shell-free Dremio daemon command.
+*/}}
+{{- define "dremio.daemonJavaCommand" -}}
+command: ["java"]
+args:
+  - "-cp"
+  - "/opt/dremio/conf:/opt/dremio/jars/*:/opt/dremio/jars/ext/*:/opt/dremio/jars/3rdparty/*"
+  - "com.dremio.dac.daemon.DremioDaemon"
+{{- end -}}
+
+{{/*
 This helper function is used to coalesce a list of boolean values using "trilean" logic,
 i.e., returning the first non-nil value found, even if it is false.
 If a non-nil value is found and it is true, the function returns "1"; otherwise the function returns an empty string.
